@@ -1,0 +1,2770 @@
+{
+  "version": 1,
+  "actualizado": "2026-11-29",
+  "notaEntrenador": "Buen arranque de diciembre. Estas dos semanas toca asentar la técnica en sentadilla y press de banca; sube peso solo si completas todas las series con buena forma. Reserva el domingo para descansar y preparar la compra.",
+  "objetivos": {
+    "pesoInicial": 82,
+    "pesoObjetivo": 76,
+    "fechaObjetivo": "2027-04-01",
+    "kcal": 2200,
+    "proteina": 150,
+    "metas": [
+      "Bajar a 76 kg de forma gradual",
+      "Entrenar fuerza tres días por semana",
+      "Aprobar Física y Álgebra en enero"
+    ]
+  },
+  "habitos": [
+    {
+      "id": "agua",
+      "nombre": "Agua",
+      "tipo": "cantidad",
+      "meta": 2,
+      "unidad": "L"
+    },
+    {
+      "id": "pasos",
+      "nombre": "Pasos",
+      "tipo": "cantidad",
+      "meta": 8000,
+      "unidad": "pasos"
+    },
+    {
+      "id": "sueno",
+      "nombre": "Dormir 7 horas",
+      "tipo": "si-no"
+    },
+    {
+      "id": "lectura",
+      "nombre": "Lectura 20 minutos",
+      "tipo": "si-no"
+    }
+  ],
+  "examenes": [
+    {
+      "id": "fis1",
+      "asignatura": "Física",
+      "fecha": "2027-01-20",
+      "temas": [
+        {
+          "id": "fis1-t1",
+          "nombre": "Cinemática",
+          "limite": "2026-12-14"
+        },
+        {
+          "id": "fis1-t2",
+          "nombre": "Dinámica",
+          "limite": "2026-12-22"
+        },
+        {
+          "id": "fis1-t3",
+          "nombre": "Trabajo y energía",
+          "limite": "2027-01-05"
+        },
+        {
+          "id": "fis1-t4",
+          "nombre": "Oscilaciones",
+          "limite": "2027-01-12"
+        }
+      ]
+    },
+    {
+      "id": "alg1",
+      "asignatura": "Álgebra",
+      "fecha": "2027-01-27",
+      "temas": [
+        {
+          "id": "alg1-t1",
+          "nombre": "Matrices",
+          "limite": "2026-12-17"
+        },
+        {
+          "id": "alg1-t2",
+          "nombre": "Determinantes",
+          "limite": "2026-12-29"
+        },
+        {
+          "id": "alg1-t3",
+          "nombre": "Sistemas lineales",
+          "limite": "2027-01-08"
+        },
+        {
+          "id": "alg1-t4",
+          "nombre": "Espacios vectoriales",
+          "limite": "2027-01-18"
+        }
+      ]
+    }
+  ],
+  "ingredientes": {
+    "avena": {
+      "seccion": "Despensa"
+    },
+    "leche semidesnatada": {
+      "seccion": "Lácteos"
+    },
+    "plátano": {
+      "seccion": "Frutería"
+    },
+    "yogur natural": {
+      "seccion": "Lácteos"
+    },
+    "nueces": {
+      "seccion": "Despensa"
+    },
+    "pechuga de pollo": {
+      "seccion": "Carnicería"
+    },
+    "arroz integral": {
+      "seccion": "Despensa"
+    },
+    "brócoli": {
+      "seccion": "Frutería"
+    },
+    "aceite de oliva": {
+      "seccion": "Despensa"
+    },
+    "huevos": {
+      "seccion": "Huevos"
+    },
+    "pan integral": {
+      "seccion": "Panadería"
+    },
+    "tomate": {
+      "seccion": "Frutería"
+    },
+    "atún en lata": {
+      "seccion": "Conservas"
+    },
+    "lentejas": {
+      "seccion": "Despensa"
+    },
+    "zanahoria": {
+      "seccion": "Frutería"
+    },
+    "salmón": {
+      "seccion": "Pescadería"
+    },
+    "patata": {
+      "seccion": "Frutería"
+    },
+    "queso fresco batido": {
+      "seccion": "Lácteos"
+    },
+    "manzana": {
+      "seccion": "Frutería"
+    },
+    "merluza": {
+      "seccion": "Pescadería"
+    },
+    "pasta integral": {
+      "seccion": "Despensa"
+    },
+    "ternera picada": {
+      "seccion": "Carnicería"
+    },
+    "garbanzos cocidos": {
+      "seccion": "Conservas"
+    },
+    "espinacas": {
+      "seccion": "Frutería"
+    }
+  },
+  "ejercicios": {
+    "sentadilla": {
+      "nombre": "Sentadilla",
+      "tipo": "compuesto"
+    },
+    "press-banca": {
+      "nombre": "Press de banca",
+      "tipo": "compuesto"
+    },
+    "peso-muerto-rumano": {
+      "nombre": "Peso muerto rumano",
+      "tipo": "compuesto"
+    },
+    "remo-barra": {
+      "nombre": "Remo con barra",
+      "tipo": "compuesto"
+    },
+    "press-militar": {
+      "nombre": "Press militar",
+      "tipo": "compuesto"
+    },
+    "curl-biceps": {
+      "nombre": "Curl de bíceps",
+      "tipo": "aislamiento"
+    },
+    "extension-triceps": {
+      "nombre": "Extensión de tríceps en polea",
+      "tipo": "aislamiento"
+    },
+    "elevaciones-laterales": {
+      "nombre": "Elevaciones laterales",
+      "tipo": "aislamiento",
+      "incremento": 0.5
+    },
+    "curl-femoral": {
+      "nombre": "Curl femoral",
+      "tipo": "aislamiento"
+    }
+  },
+  "semanas": [
+    {
+      "inicio": "2026-11-30",
+      "dias": {
+        "2026-11-30": {
+          "comidas": [
+            {
+              "id": "d1",
+              "momento": "desayuno",
+              "nombre": "Porridge de avena con plátano",
+              "kcal": 430,
+              "proteina": 22,
+              "receta": "Calienta la avena con la leche 4 minutos, añade el plátano en rodajas y las nueces.",
+              "ingredientes": [
+                {
+                  "nombre": "avena",
+                  "cantidad": 60,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "leche semidesnatada",
+                  "cantidad": 0.25,
+                  "unidad": "l"
+                },
+                {
+                  "nombre": "plátano",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "nueces",
+                  "cantidad": 15,
+                  "unidad": "g"
+                }
+              ]
+            },
+            {
+              "id": "c1",
+              "momento": "comida",
+              "nombre": "Pollo con arroz integral y brócoli",
+              "kcal": 680,
+              "proteina": 52,
+              "receta": "Plancha el pollo con un chorro de aceite; cuece el arroz y el brócoli al vapor.",
+              "ingredientes": [
+                {
+                  "nombre": "pechuga de pollo",
+                  "cantidad": 180,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "arroz integral",
+                  "cantidad": 80,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "brócoli",
+                  "cantidad": 200,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "aceite de oliva",
+                  "cantidad": 10,
+                  "unidad": "ml"
+                }
+              ]
+            },
+            {
+              "id": "m1",
+              "momento": "merienda",
+              "nombre": "Yogur con manzana y nueces",
+              "kcal": 260,
+              "proteina": 18,
+              "receta": "Mezcla el queso fresco batido con el yogur y trocea la manzana.",
+              "ingredientes": [
+                {
+                  "nombre": "yogur natural",
+                  "cantidad": 125,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "queso fresco batido",
+                  "cantidad": 150,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "manzana",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "nueces",
+                  "cantidad": 10,
+                  "unidad": "g"
+                }
+              ]
+            },
+            {
+              "id": "n1",
+              "momento": "cena",
+              "nombre": "Salmón al horno con patata",
+              "kcal": 560,
+              "proteina": 40,
+              "receta": "Hornea el salmón y la patata en rodajas 20 minutos a 200 grados.",
+              "ingredientes": [
+                {
+                  "nombre": "salmón",
+                  "cantidad": 160,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "patata",
+                  "cantidad": 0.2,
+                  "unidad": "kg"
+                },
+                {
+                  "nombre": "espinacas",
+                  "cantidad": 100,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "aceite de oliva",
+                  "cantidad": 8,
+                  "unidad": "ml"
+                }
+              ]
+            },
+            {
+              "id": "s1",
+              "momento": "snack",
+              "nombre": "Tostada de atún y tomate",
+              "kcal": 240,
+              "proteina": 20,
+              "receta": "Tuesta el pan y cúbrelo con atún escurrido y rodajas de tomate.",
+              "ingredientes": [
+                {
+                  "nombre": "pan integral",
+                  "cantidad": 40,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "atún en lata",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "tomate",
+                  "cantidad": 100,
+                  "unidad": "g"
+                }
+              ]
+            }
+          ],
+          "entreno": {
+            "nombre": "Pierna",
+            "ejercicios": [
+              {
+                "ejercicio": "sentadilla",
+                "series": 4,
+                "reps": 8,
+                "peso": 60,
+                "descanso": 120,
+                "nota": "Baja controlado, rodillas alineadas."
+              },
+              {
+                "ejercicio": "peso-muerto-rumano",
+                "series": 3,
+                "reps": 10,
+                "peso": 50,
+                "descanso": 120
+              },
+              {
+                "ejercicio": "curl-femoral",
+                "series": 3,
+                "reps": 12,
+                "peso": 30,
+                "descanso": 75
+              }
+            ],
+            "cardio": []
+          },
+          "estudio": [
+            {
+              "id": "e1",
+              "asignatura": "Física",
+              "examen": "fis1",
+              "tema": "fis1-t1",
+              "minutos": 90,
+              "tipo": "teoria"
+            },
+            {
+              "id": "e2",
+              "asignatura": "Álgebra",
+              "examen": "alg1",
+              "tema": "alg1-t1",
+              "minutos": 60,
+              "tipo": "ejercicios"
+            }
+          ]
+        },
+        "2026-12-01": {
+          "comidas": [
+            {
+              "id": "d1",
+              "momento": "desayuno",
+              "nombre": "Porridge de avena con plátano",
+              "kcal": 430,
+              "proteina": 22,
+              "receta": "Calienta la avena con la leche 4 minutos, añade el plátano en rodajas y las nueces.",
+              "ingredientes": [
+                {
+                  "nombre": "avena",
+                  "cantidad": 60,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "leche semidesnatada",
+                  "cantidad": 0.25,
+                  "unidad": "l"
+                },
+                {
+                  "nombre": "plátano",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "nueces",
+                  "cantidad": 15,
+                  "unidad": "g"
+                }
+              ]
+            },
+            {
+              "id": "c1",
+              "momento": "comida",
+              "nombre": "Lentejas con verduras",
+              "kcal": 640,
+              "proteina": 38,
+              "receta": "Cuece las lentejas con zanahoria y patata; sirve con un huevo cocido.",
+              "ingredientes": [
+                {
+                  "nombre": "lentejas",
+                  "cantidad": 90,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "zanahoria",
+                  "cantidad": 100,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "patata",
+                  "cantidad": 0.15,
+                  "unidad": "kg"
+                },
+                {
+                  "nombre": "huevos",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "aceite de oliva",
+                  "cantidad": 10,
+                  "unidad": "ml"
+                }
+              ]
+            },
+            {
+              "id": "m1",
+              "momento": "merienda",
+              "nombre": "Yogur con manzana y nueces",
+              "kcal": 260,
+              "proteina": 18,
+              "receta": "Mezcla el queso fresco batido con el yogur y trocea la manzana.",
+              "ingredientes": [
+                {
+                  "nombre": "yogur natural",
+                  "cantidad": 125,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "queso fresco batido",
+                  "cantidad": 150,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "manzana",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "nueces",
+                  "cantidad": 10,
+                  "unidad": "g"
+                }
+              ]
+            },
+            {
+              "id": "n1",
+              "momento": "cena",
+              "nombre": "Merluza con ensalada de tomate",
+              "kcal": 430,
+              "proteina": 38,
+              "receta": "Haz la merluza a la plancha y acompáñala con tomate aliñado y pan integral.",
+              "ingredientes": [
+                {
+                  "nombre": "merluza",
+                  "cantidad": 200,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "tomate",
+                  "cantidad": 250,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "pan integral",
+                  "cantidad": 60,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "aceite de oliva",
+                  "cantidad": 10,
+                  "unidad": "ml"
+                }
+              ]
+            },
+            {
+              "id": "s1",
+              "momento": "snack",
+              "nombre": "Tostada de atún y tomate",
+              "kcal": 240,
+              "proteina": 20,
+              "receta": "Tuesta el pan y cúbrelo con atún escurrido y rodajas de tomate.",
+              "ingredientes": [
+                {
+                  "nombre": "pan integral",
+                  "cantidad": 40,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "atún en lata",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "tomate",
+                  "cantidad": 100,
+                  "unidad": "g"
+                }
+              ]
+            }
+          ],
+          "entreno": null,
+          "estudio": [
+            {
+              "id": "e1",
+              "asignatura": "Física",
+              "examen": "fis1",
+              "tema": "fis1-t1",
+              "minutos": 90,
+              "tipo": "ejercicios"
+            },
+            {
+              "id": "e2",
+              "asignatura": "Álgebra",
+              "examen": "alg1",
+              "tema": "alg1-t1",
+              "minutos": 60,
+              "tipo": "teoria"
+            }
+          ]
+        },
+        "2026-12-02": {
+          "comidas": [
+            {
+              "id": "d1",
+              "momento": "desayuno",
+              "nombre": "Porridge de avena con plátano",
+              "kcal": 430,
+              "proteina": 22,
+              "receta": "Calienta la avena con la leche 4 minutos, añade el plátano en rodajas y las nueces.",
+              "ingredientes": [
+                {
+                  "nombre": "avena",
+                  "cantidad": 60,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "leche semidesnatada",
+                  "cantidad": 0.25,
+                  "unidad": "l"
+                },
+                {
+                  "nombre": "plátano",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "nueces",
+                  "cantidad": 15,
+                  "unidad": "g"
+                }
+              ]
+            },
+            {
+              "id": "c1",
+              "momento": "comida",
+              "nombre": "Pollo con arroz integral y brócoli",
+              "kcal": 680,
+              "proteina": 52,
+              "receta": "Plancha el pollo con un chorro de aceite; cuece el arroz y el brócoli al vapor.",
+              "ingredientes": [
+                {
+                  "nombre": "pechuga de pollo",
+                  "cantidad": 180,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "arroz integral",
+                  "cantidad": 80,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "brócoli",
+                  "cantidad": 200,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "aceite de oliva",
+                  "cantidad": 10,
+                  "unidad": "ml"
+                }
+              ]
+            },
+            {
+              "id": "m1",
+              "momento": "merienda",
+              "nombre": "Yogur con manzana y nueces",
+              "kcal": 260,
+              "proteina": 18,
+              "receta": "Mezcla el queso fresco batido con el yogur y trocea la manzana.",
+              "ingredientes": [
+                {
+                  "nombre": "yogur natural",
+                  "cantidad": 125,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "queso fresco batido",
+                  "cantidad": 150,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "manzana",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "nueces",
+                  "cantidad": 10,
+                  "unidad": "g"
+                }
+              ]
+            },
+            {
+              "id": "n1",
+              "momento": "cena",
+              "nombre": "Salmón al horno con patata",
+              "kcal": 560,
+              "proteina": 40,
+              "receta": "Hornea el salmón y la patata en rodajas 20 minutos a 200 grados.",
+              "ingredientes": [
+                {
+                  "nombre": "salmón",
+                  "cantidad": 160,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "patata",
+                  "cantidad": 0.2,
+                  "unidad": "kg"
+                },
+                {
+                  "nombre": "espinacas",
+                  "cantidad": 100,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "aceite de oliva",
+                  "cantidad": 8,
+                  "unidad": "ml"
+                }
+              ]
+            },
+            {
+              "id": "s1",
+              "momento": "snack",
+              "nombre": "Tostada de atún y tomate",
+              "kcal": 240,
+              "proteina": 20,
+              "receta": "Tuesta el pan y cúbrelo con atún escurrido y rodajas de tomate.",
+              "ingredientes": [
+                {
+                  "nombre": "pan integral",
+                  "cantidad": 40,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "atún en lata",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "tomate",
+                  "cantidad": 100,
+                  "unidad": "g"
+                }
+              ]
+            }
+          ],
+          "entreno": {
+            "nombre": "Empuje",
+            "ejercicios": [
+              {
+                "ejercicio": "press-banca",
+                "series": 4,
+                "reps": 8,
+                "peso": 50,
+                "descanso": 120
+              },
+              {
+                "ejercicio": "press-militar",
+                "series": 3,
+                "reps": 10,
+                "peso": 30,
+                "descanso": 90
+              },
+              {
+                "ejercicio": "elevaciones-laterales",
+                "series": 3,
+                "reps": 15,
+                "peso": 8,
+                "descanso": 60
+              },
+              {
+                "ejercicio": "extension-triceps",
+                "series": 3,
+                "reps": 12,
+                "peso": 25,
+                "descanso": 60
+              }
+            ],
+            "cardio": []
+          },
+          "estudio": [
+            {
+              "id": "e1",
+              "asignatura": "Física",
+              "examen": "fis1",
+              "tema": "fis1-t2",
+              "minutos": 90,
+              "tipo": "teoria"
+            },
+            {
+              "id": "e2",
+              "asignatura": "Álgebra",
+              "examen": "alg1",
+              "tema": "alg1-t2",
+              "minutos": 60,
+              "tipo": "ejercicios"
+            }
+          ]
+        },
+        "2026-12-03": {
+          "comidas": [
+            {
+              "id": "d1",
+              "momento": "desayuno",
+              "nombre": "Porridge de avena con plátano",
+              "kcal": 430,
+              "proteina": 22,
+              "receta": "Calienta la avena con la leche 4 minutos, añade el plátano en rodajas y las nueces.",
+              "ingredientes": [
+                {
+                  "nombre": "avena",
+                  "cantidad": 60,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "leche semidesnatada",
+                  "cantidad": 0.25,
+                  "unidad": "l"
+                },
+                {
+                  "nombre": "plátano",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "nueces",
+                  "cantidad": 15,
+                  "unidad": "g"
+                }
+              ]
+            },
+            {
+              "id": "c1",
+              "momento": "comida",
+              "nombre": "Lentejas con verduras",
+              "kcal": 640,
+              "proteina": 38,
+              "receta": "Cuece las lentejas con zanahoria y patata; sirve con un huevo cocido.",
+              "ingredientes": [
+                {
+                  "nombre": "lentejas",
+                  "cantidad": 90,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "zanahoria",
+                  "cantidad": 100,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "patata",
+                  "cantidad": 0.15,
+                  "unidad": "kg"
+                },
+                {
+                  "nombre": "huevos",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "aceite de oliva",
+                  "cantidad": 10,
+                  "unidad": "ml"
+                }
+              ]
+            },
+            {
+              "id": "m1",
+              "momento": "merienda",
+              "nombre": "Yogur con manzana y nueces",
+              "kcal": 260,
+              "proteina": 18,
+              "receta": "Mezcla el queso fresco batido con el yogur y trocea la manzana.",
+              "ingredientes": [
+                {
+                  "nombre": "yogur natural",
+                  "cantidad": 125,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "queso fresco batido",
+                  "cantidad": 150,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "manzana",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "nueces",
+                  "cantidad": 10,
+                  "unidad": "g"
+                }
+              ]
+            },
+            {
+              "id": "n1",
+              "momento": "cena",
+              "nombre": "Merluza con ensalada de tomate",
+              "kcal": 430,
+              "proteina": 38,
+              "receta": "Haz la merluza a la plancha y acompáñala con tomate aliñado y pan integral.",
+              "ingredientes": [
+                {
+                  "nombre": "merluza",
+                  "cantidad": 200,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "tomate",
+                  "cantidad": 250,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "pan integral",
+                  "cantidad": 60,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "aceite de oliva",
+                  "cantidad": 10,
+                  "unidad": "ml"
+                }
+              ]
+            },
+            {
+              "id": "s1",
+              "momento": "snack",
+              "nombre": "Tostada de atún y tomate",
+              "kcal": 240,
+              "proteina": 20,
+              "receta": "Tuesta el pan y cúbrelo con atún escurrido y rodajas de tomate.",
+              "ingredientes": [
+                {
+                  "nombre": "pan integral",
+                  "cantidad": 40,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "atún en lata",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "tomate",
+                  "cantidad": 100,
+                  "unidad": "g"
+                }
+              ]
+            }
+          ],
+          "entreno": null,
+          "estudio": [
+            {
+              "id": "e1",
+              "asignatura": "Física",
+              "examen": "fis1",
+              "tema": "fis1-t2",
+              "minutos": 90,
+              "tipo": "ejercicios"
+            },
+            {
+              "id": "e2",
+              "asignatura": "Álgebra",
+              "examen": "alg1",
+              "tema": "alg1-t2",
+              "minutos": 60,
+              "tipo": "teoria"
+            }
+          ]
+        },
+        "2026-12-04": {
+          "comidas": [
+            {
+              "id": "d1",
+              "momento": "desayuno",
+              "nombre": "Porridge de avena con plátano",
+              "kcal": 430,
+              "proteina": 22,
+              "receta": "Calienta la avena con la leche 4 minutos, añade el plátano en rodajas y las nueces.",
+              "ingredientes": [
+                {
+                  "nombre": "avena",
+                  "cantidad": 60,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "leche semidesnatada",
+                  "cantidad": 0.25,
+                  "unidad": "l"
+                },
+                {
+                  "nombre": "plátano",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "nueces",
+                  "cantidad": 15,
+                  "unidad": "g"
+                }
+              ]
+            },
+            {
+              "id": "c1",
+              "momento": "comida",
+              "nombre": "Pollo con arroz integral y brócoli",
+              "kcal": 680,
+              "proteina": 52,
+              "receta": "Plancha el pollo con un chorro de aceite; cuece el arroz y el brócoli al vapor.",
+              "ingredientes": [
+                {
+                  "nombre": "pechuga de pollo",
+                  "cantidad": 180,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "arroz integral",
+                  "cantidad": 80,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "brócoli",
+                  "cantidad": 200,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "aceite de oliva",
+                  "cantidad": 10,
+                  "unidad": "ml"
+                }
+              ]
+            },
+            {
+              "id": "m1",
+              "momento": "merienda",
+              "nombre": "Yogur con manzana y nueces",
+              "kcal": 260,
+              "proteina": 18,
+              "receta": "Mezcla el queso fresco batido con el yogur y trocea la manzana.",
+              "ingredientes": [
+                {
+                  "nombre": "yogur natural",
+                  "cantidad": 125,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "queso fresco batido",
+                  "cantidad": 150,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "manzana",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "nueces",
+                  "cantidad": 10,
+                  "unidad": "g"
+                }
+              ]
+            },
+            {
+              "id": "n1",
+              "momento": "cena",
+              "nombre": "Salmón al horno con patata",
+              "kcal": 560,
+              "proteina": 40,
+              "receta": "Hornea el salmón y la patata en rodajas 20 minutos a 200 grados.",
+              "ingredientes": [
+                {
+                  "nombre": "salmón",
+                  "cantidad": 160,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "patata",
+                  "cantidad": 0.2,
+                  "unidad": "kg"
+                },
+                {
+                  "nombre": "espinacas",
+                  "cantidad": 100,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "aceite de oliva",
+                  "cantidad": 8,
+                  "unidad": "ml"
+                }
+              ]
+            },
+            {
+              "id": "s1",
+              "momento": "snack",
+              "nombre": "Tostada de atún y tomate",
+              "kcal": 240,
+              "proteina": 20,
+              "receta": "Tuesta el pan y cúbrelo con atún escurrido y rodajas de tomate.",
+              "ingredientes": [
+                {
+                  "nombre": "pan integral",
+                  "cantidad": 40,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "atún en lata",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "tomate",
+                  "cantidad": 100,
+                  "unidad": "g"
+                }
+              ]
+            }
+          ],
+          "entreno": {
+            "nombre": "Tirón",
+            "ejercicios": [
+              {
+                "ejercicio": "remo-barra",
+                "series": 4,
+                "reps": 8,
+                "peso": 50,
+                "descanso": 120
+              },
+              {
+                "ejercicio": "curl-biceps",
+                "series": 3,
+                "reps": 12,
+                "peso": 12,
+                "descanso": 60,
+                "nota": "Sin balanceo."
+              }
+            ],
+            "cardio": []
+          },
+          "estudio": [
+            {
+              "id": "e1",
+              "asignatura": "Física",
+              "examen": "fis1",
+              "tema": "fis1-t3",
+              "minutos": 90,
+              "tipo": "teoria"
+            },
+            {
+              "id": "e2",
+              "asignatura": "Álgebra",
+              "examen": "alg1",
+              "tema": "alg1-t3",
+              "minutos": 60,
+              "tipo": "ejercicios"
+            }
+          ]
+        },
+        "2026-12-05": {
+          "comidas": [
+            {
+              "id": "d1",
+              "momento": "desayuno",
+              "nombre": "Porridge de avena con plátano",
+              "kcal": 430,
+              "proteina": 22,
+              "receta": "Calienta la avena con la leche 4 minutos, añade el plátano en rodajas y las nueces.",
+              "ingredientes": [
+                {
+                  "nombre": "avena",
+                  "cantidad": 60,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "leche semidesnatada",
+                  "cantidad": 0.25,
+                  "unidad": "l"
+                },
+                {
+                  "nombre": "plátano",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "nueces",
+                  "cantidad": 15,
+                  "unidad": "g"
+                }
+              ]
+            },
+            {
+              "id": "c1",
+              "momento": "comida",
+              "nombre": "Lentejas con verduras",
+              "kcal": 640,
+              "proteina": 38,
+              "receta": "Cuece las lentejas con zanahoria y patata; sirve con un huevo cocido.",
+              "ingredientes": [
+                {
+                  "nombre": "lentejas",
+                  "cantidad": 90,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "zanahoria",
+                  "cantidad": 100,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "patata",
+                  "cantidad": 0.15,
+                  "unidad": "kg"
+                },
+                {
+                  "nombre": "huevos",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "aceite de oliva",
+                  "cantidad": 10,
+                  "unidad": "ml"
+                }
+              ]
+            },
+            {
+              "id": "m1",
+              "momento": "merienda",
+              "nombre": "Yogur con manzana y nueces",
+              "kcal": 260,
+              "proteina": 18,
+              "receta": "Mezcla el queso fresco batido con el yogur y trocea la manzana.",
+              "ingredientes": [
+                {
+                  "nombre": "yogur natural",
+                  "cantidad": 125,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "queso fresco batido",
+                  "cantidad": 150,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "manzana",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "nueces",
+                  "cantidad": 10,
+                  "unidad": "g"
+                }
+              ]
+            },
+            {
+              "id": "n1",
+              "momento": "cena",
+              "nombre": "Merluza con ensalada de tomate",
+              "kcal": 430,
+              "proteina": 38,
+              "receta": "Haz la merluza a la plancha y acompáñala con tomate aliñado y pan integral.",
+              "ingredientes": [
+                {
+                  "nombre": "merluza",
+                  "cantidad": 200,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "tomate",
+                  "cantidad": 250,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "pan integral",
+                  "cantidad": 60,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "aceite de oliva",
+                  "cantidad": 10,
+                  "unidad": "ml"
+                }
+              ]
+            },
+            {
+              "id": "s1",
+              "momento": "snack",
+              "nombre": "Tostada de atún y tomate",
+              "kcal": 240,
+              "proteina": 20,
+              "receta": "Tuesta el pan y cúbrelo con atún escurrido y rodajas de tomate.",
+              "ingredientes": [
+                {
+                  "nombre": "pan integral",
+                  "cantidad": 40,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "atún en lata",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "tomate",
+                  "cantidad": 100,
+                  "unidad": "g"
+                }
+              ]
+            }
+          ],
+          "entreno": {
+            "nombre": "Cardio suave",
+            "ejercicios": [],
+            "cardio": [
+              {
+                "nombre": "Carrera continua",
+                "minutos": 35,
+                "km": 5
+              }
+            ]
+          },
+          "estudio": [
+            {
+              "id": "e1",
+              "asignatura": "Física",
+              "examen": "fis1",
+              "tema": "fis1-t3",
+              "minutos": 60,
+              "tipo": "repaso"
+            },
+            {
+              "id": "e2",
+              "asignatura": "Álgebra",
+              "examen": "alg1",
+              "tema": "alg1-t3",
+              "minutos": 60,
+              "tipo": "repaso"
+            }
+          ]
+        },
+        "2026-12-06": {
+          "comidas": [
+            {
+              "id": "d1",
+              "momento": "desayuno",
+              "nombre": "Porridge de avena con plátano",
+              "kcal": 430,
+              "proteina": 22,
+              "receta": "Calienta la avena con la leche 4 minutos, añade el plátano en rodajas y las nueces.",
+              "ingredientes": [
+                {
+                  "nombre": "avena",
+                  "cantidad": 60,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "leche semidesnatada",
+                  "cantidad": 0.25,
+                  "unidad": "l"
+                },
+                {
+                  "nombre": "plátano",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "nueces",
+                  "cantidad": 15,
+                  "unidad": "g"
+                }
+              ]
+            },
+            {
+              "id": "c1",
+              "momento": "comida",
+              "nombre": "Pollo con arroz integral y brócoli",
+              "kcal": 680,
+              "proteina": 52,
+              "receta": "Plancha el pollo con un chorro de aceite; cuece el arroz y el brócoli al vapor.",
+              "ingredientes": [
+                {
+                  "nombre": "pechuga de pollo",
+                  "cantidad": 180,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "arroz integral",
+                  "cantidad": 80,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "brócoli",
+                  "cantidad": 200,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "aceite de oliva",
+                  "cantidad": 10,
+                  "unidad": "ml"
+                }
+              ]
+            },
+            {
+              "id": "m1",
+              "momento": "merienda",
+              "nombre": "Yogur con manzana y nueces",
+              "kcal": 260,
+              "proteina": 18,
+              "receta": "Mezcla el queso fresco batido con el yogur y trocea la manzana.",
+              "ingredientes": [
+                {
+                  "nombre": "yogur natural",
+                  "cantidad": 125,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "queso fresco batido",
+                  "cantidad": 150,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "manzana",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "nueces",
+                  "cantidad": 10,
+                  "unidad": "g"
+                }
+              ]
+            },
+            {
+              "id": "n1",
+              "momento": "cena",
+              "nombre": "Salmón al horno con patata",
+              "kcal": 560,
+              "proteina": 40,
+              "receta": "Hornea el salmón y la patata en rodajas 20 minutos a 200 grados.",
+              "ingredientes": [
+                {
+                  "nombre": "salmón",
+                  "cantidad": 160,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "patata",
+                  "cantidad": 0.2,
+                  "unidad": "kg"
+                },
+                {
+                  "nombre": "espinacas",
+                  "cantidad": 100,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "aceite de oliva",
+                  "cantidad": 8,
+                  "unidad": "ml"
+                }
+              ]
+            },
+            {
+              "id": "s1",
+              "momento": "snack",
+              "nombre": "Tostada de atún y tomate",
+              "kcal": 240,
+              "proteina": 20,
+              "receta": "Tuesta el pan y cúbrelo con atún escurrido y rodajas de tomate.",
+              "ingredientes": [
+                {
+                  "nombre": "pan integral",
+                  "cantidad": 40,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "atún en lata",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "tomate",
+                  "cantidad": 100,
+                  "unidad": "g"
+                }
+              ]
+            }
+          ],
+          "entreno": null,
+          "estudio": [
+            {
+              "id": "e1",
+              "asignatura": "Física",
+              "examen": "fis1",
+              "tema": "fis1-t4",
+              "minutos": 60,
+              "tipo": "simulacro"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "inicio": "2026-12-07",
+      "dias": {
+        "2026-12-07": {
+          "comidas": [
+            {
+              "id": "d1",
+              "momento": "desayuno",
+              "nombre": "Porridge de avena con plátano",
+              "kcal": 430,
+              "proteina": 22,
+              "receta": "Calienta la avena con la leche 4 minutos, añade el plátano en rodajas y las nueces.",
+              "ingredientes": [
+                {
+                  "nombre": "avena",
+                  "cantidad": 60,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "leche semidesnatada",
+                  "cantidad": 0.25,
+                  "unidad": "l"
+                },
+                {
+                  "nombre": "plátano",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "nueces",
+                  "cantidad": 15,
+                  "unidad": "g"
+                }
+              ]
+            },
+            {
+              "id": "c1",
+              "momento": "comida",
+              "nombre": "Pollo con arroz integral y brócoli",
+              "kcal": 680,
+              "proteina": 52,
+              "receta": "Plancha el pollo con un chorro de aceite; cuece el arroz y el brócoli al vapor.",
+              "ingredientes": [
+                {
+                  "nombre": "pechuga de pollo",
+                  "cantidad": 180,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "arroz integral",
+                  "cantidad": 80,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "brócoli",
+                  "cantidad": 200,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "aceite de oliva",
+                  "cantidad": 10,
+                  "unidad": "ml"
+                }
+              ]
+            },
+            {
+              "id": "m1",
+              "momento": "merienda",
+              "nombre": "Yogur con manzana y nueces",
+              "kcal": 260,
+              "proteina": 18,
+              "receta": "Mezcla el queso fresco batido con el yogur y trocea la manzana.",
+              "ingredientes": [
+                {
+                  "nombre": "yogur natural",
+                  "cantidad": 125,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "queso fresco batido",
+                  "cantidad": 150,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "manzana",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "nueces",
+                  "cantidad": 10,
+                  "unidad": "g"
+                }
+              ]
+            },
+            {
+              "id": "n1",
+              "momento": "cena",
+              "nombre": "Salmón al horno con patata",
+              "kcal": 560,
+              "proteina": 40,
+              "receta": "Hornea el salmón y la patata en rodajas 20 minutos a 200 grados.",
+              "ingredientes": [
+                {
+                  "nombre": "salmón",
+                  "cantidad": 160,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "patata",
+                  "cantidad": 0.2,
+                  "unidad": "kg"
+                },
+                {
+                  "nombre": "espinacas",
+                  "cantidad": 100,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "aceite de oliva",
+                  "cantidad": 8,
+                  "unidad": "ml"
+                }
+              ]
+            },
+            {
+              "id": "s1",
+              "momento": "snack",
+              "nombre": "Tostada de atún y tomate",
+              "kcal": 240,
+              "proteina": 20,
+              "receta": "Tuesta el pan y cúbrelo con atún escurrido y rodajas de tomate.",
+              "ingredientes": [
+                {
+                  "nombre": "pan integral",
+                  "cantidad": 40,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "atún en lata",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "tomate",
+                  "cantidad": 100,
+                  "unidad": "g"
+                }
+              ]
+            }
+          ],
+          "entreno": {
+            "nombre": "Pierna",
+            "ejercicios": [
+              {
+                "ejercicio": "sentadilla",
+                "series": 4,
+                "reps": 8,
+                "peso": 62.5,
+                "descanso": 120,
+                "nota": "Baja controlado, rodillas alineadas."
+              },
+              {
+                "ejercicio": "peso-muerto-rumano",
+                "series": 3,
+                "reps": 10,
+                "peso": 52.5,
+                "descanso": 120
+              },
+              {
+                "ejercicio": "curl-femoral",
+                "series": 3,
+                "reps": 12,
+                "peso": 31,
+                "descanso": 75
+              }
+            ],
+            "cardio": []
+          },
+          "estudio": [
+            {
+              "id": "e1",
+              "asignatura": "Física",
+              "examen": "fis1",
+              "tema": "fis1-t1",
+              "minutos": 90,
+              "tipo": "teoria"
+            },
+            {
+              "id": "e2",
+              "asignatura": "Álgebra",
+              "examen": "alg1",
+              "tema": "alg1-t1",
+              "minutos": 60,
+              "tipo": "ejercicios"
+            }
+          ]
+        },
+        "2026-12-08": {
+          "comidas": [
+            {
+              "id": "d1",
+              "momento": "desayuno",
+              "nombre": "Porridge de avena con plátano",
+              "kcal": 430,
+              "proteina": 22,
+              "receta": "Calienta la avena con la leche 4 minutos, añade el plátano en rodajas y las nueces.",
+              "ingredientes": [
+                {
+                  "nombre": "avena",
+                  "cantidad": 60,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "leche semidesnatada",
+                  "cantidad": 0.25,
+                  "unidad": "l"
+                },
+                {
+                  "nombre": "plátano",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "nueces",
+                  "cantidad": 15,
+                  "unidad": "g"
+                }
+              ]
+            },
+            {
+              "id": "c1",
+              "momento": "comida",
+              "nombre": "Lentejas con verduras",
+              "kcal": 640,
+              "proteina": 38,
+              "receta": "Cuece las lentejas con zanahoria y patata; sirve con un huevo cocido.",
+              "ingredientes": [
+                {
+                  "nombre": "lentejas",
+                  "cantidad": 90,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "zanahoria",
+                  "cantidad": 100,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "patata",
+                  "cantidad": 0.15,
+                  "unidad": "kg"
+                },
+                {
+                  "nombre": "huevos",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "aceite de oliva",
+                  "cantidad": 10,
+                  "unidad": "ml"
+                }
+              ]
+            },
+            {
+              "id": "m1",
+              "momento": "merienda",
+              "nombre": "Yogur con manzana y nueces",
+              "kcal": 260,
+              "proteina": 18,
+              "receta": "Mezcla el queso fresco batido con el yogur y trocea la manzana.",
+              "ingredientes": [
+                {
+                  "nombre": "yogur natural",
+                  "cantidad": 125,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "queso fresco batido",
+                  "cantidad": 150,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "manzana",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "nueces",
+                  "cantidad": 10,
+                  "unidad": "g"
+                }
+              ]
+            },
+            {
+              "id": "n1",
+              "momento": "cena",
+              "nombre": "Merluza con ensalada de tomate",
+              "kcal": 430,
+              "proteina": 38,
+              "receta": "Haz la merluza a la plancha y acompáñala con tomate aliñado y pan integral.",
+              "ingredientes": [
+                {
+                  "nombre": "merluza",
+                  "cantidad": 200,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "tomate",
+                  "cantidad": 250,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "pan integral",
+                  "cantidad": 60,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "aceite de oliva",
+                  "cantidad": 10,
+                  "unidad": "ml"
+                }
+              ]
+            },
+            {
+              "id": "s1",
+              "momento": "snack",
+              "nombre": "Tostada de atún y tomate",
+              "kcal": 240,
+              "proteina": 20,
+              "receta": "Tuesta el pan y cúbrelo con atún escurrido y rodajas de tomate.",
+              "ingredientes": [
+                {
+                  "nombre": "pan integral",
+                  "cantidad": 40,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "atún en lata",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "tomate",
+                  "cantidad": 100,
+                  "unidad": "g"
+                }
+              ]
+            }
+          ],
+          "entreno": null,
+          "estudio": [
+            {
+              "id": "e1",
+              "asignatura": "Física",
+              "examen": "fis1",
+              "tema": "fis1-t1",
+              "minutos": 90,
+              "tipo": "ejercicios"
+            },
+            {
+              "id": "e2",
+              "asignatura": "Álgebra",
+              "examen": "alg1",
+              "tema": "alg1-t1",
+              "minutos": 60,
+              "tipo": "teoria"
+            }
+          ]
+        },
+        "2026-12-09": {
+          "comidas": [
+            {
+              "id": "d1",
+              "momento": "desayuno",
+              "nombre": "Porridge de avena con plátano",
+              "kcal": 430,
+              "proteina": 22,
+              "receta": "Calienta la avena con la leche 4 minutos, añade el plátano en rodajas y las nueces.",
+              "ingredientes": [
+                {
+                  "nombre": "avena",
+                  "cantidad": 60,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "leche semidesnatada",
+                  "cantidad": 0.25,
+                  "unidad": "l"
+                },
+                {
+                  "nombre": "plátano",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "nueces",
+                  "cantidad": 15,
+                  "unidad": "g"
+                }
+              ]
+            },
+            {
+              "id": "c1",
+              "momento": "comida",
+              "nombre": "Pollo con arroz integral y brócoli",
+              "kcal": 680,
+              "proteina": 52,
+              "receta": "Plancha el pollo con un chorro de aceite; cuece el arroz y el brócoli al vapor.",
+              "ingredientes": [
+                {
+                  "nombre": "pechuga de pollo",
+                  "cantidad": 180,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "arroz integral",
+                  "cantidad": 80,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "brócoli",
+                  "cantidad": 200,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "aceite de oliva",
+                  "cantidad": 10,
+                  "unidad": "ml"
+                }
+              ]
+            },
+            {
+              "id": "m1",
+              "momento": "merienda",
+              "nombre": "Yogur con manzana y nueces",
+              "kcal": 260,
+              "proteina": 18,
+              "receta": "Mezcla el queso fresco batido con el yogur y trocea la manzana.",
+              "ingredientes": [
+                {
+                  "nombre": "yogur natural",
+                  "cantidad": 125,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "queso fresco batido",
+                  "cantidad": 150,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "manzana",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "nueces",
+                  "cantidad": 10,
+                  "unidad": "g"
+                }
+              ]
+            },
+            {
+              "id": "n1",
+              "momento": "cena",
+              "nombre": "Salmón al horno con patata",
+              "kcal": 560,
+              "proteina": 40,
+              "receta": "Hornea el salmón y la patata en rodajas 20 minutos a 200 grados.",
+              "ingredientes": [
+                {
+                  "nombre": "salmón",
+                  "cantidad": 160,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "patata",
+                  "cantidad": 0.2,
+                  "unidad": "kg"
+                },
+                {
+                  "nombre": "espinacas",
+                  "cantidad": 100,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "aceite de oliva",
+                  "cantidad": 8,
+                  "unidad": "ml"
+                }
+              ]
+            },
+            {
+              "id": "s1",
+              "momento": "snack",
+              "nombre": "Tostada de atún y tomate",
+              "kcal": 240,
+              "proteina": 20,
+              "receta": "Tuesta el pan y cúbrelo con atún escurrido y rodajas de tomate.",
+              "ingredientes": [
+                {
+                  "nombre": "pan integral",
+                  "cantidad": 40,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "atún en lata",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "tomate",
+                  "cantidad": 100,
+                  "unidad": "g"
+                }
+              ]
+            }
+          ],
+          "entreno": {
+            "nombre": "Empuje",
+            "ejercicios": [
+              {
+                "ejercicio": "press-banca",
+                "series": 4,
+                "reps": 8,
+                "peso": 52.5,
+                "descanso": 120
+              },
+              {
+                "ejercicio": "press-militar",
+                "series": 3,
+                "reps": 10,
+                "peso": 32.5,
+                "descanso": 90
+              },
+              {
+                "ejercicio": "elevaciones-laterales",
+                "series": 3,
+                "reps": 15,
+                "peso": 8.5,
+                "descanso": 60
+              },
+              {
+                "ejercicio": "extension-triceps",
+                "series": 3,
+                "reps": 12,
+                "peso": 26,
+                "descanso": 60
+              }
+            ],
+            "cardio": []
+          },
+          "estudio": [
+            {
+              "id": "e1",
+              "asignatura": "Física",
+              "examen": "fis1",
+              "tema": "fis1-t2",
+              "minutos": 90,
+              "tipo": "teoria"
+            },
+            {
+              "id": "e2",
+              "asignatura": "Álgebra",
+              "examen": "alg1",
+              "tema": "alg1-t2",
+              "minutos": 60,
+              "tipo": "ejercicios"
+            }
+          ]
+        },
+        "2026-12-10": {
+          "comidas": [
+            {
+              "id": "d1",
+              "momento": "desayuno",
+              "nombre": "Porridge de avena con plátano",
+              "kcal": 430,
+              "proteina": 22,
+              "receta": "Calienta la avena con la leche 4 minutos, añade el plátano en rodajas y las nueces.",
+              "ingredientes": [
+                {
+                  "nombre": "avena",
+                  "cantidad": 60,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "leche semidesnatada",
+                  "cantidad": 0.25,
+                  "unidad": "l"
+                },
+                {
+                  "nombre": "plátano",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "nueces",
+                  "cantidad": 15,
+                  "unidad": "g"
+                }
+              ]
+            },
+            {
+              "id": "c1",
+              "momento": "comida",
+              "nombre": "Lentejas con verduras",
+              "kcal": 640,
+              "proteina": 38,
+              "receta": "Cuece las lentejas con zanahoria y patata; sirve con un huevo cocido.",
+              "ingredientes": [
+                {
+                  "nombre": "lentejas",
+                  "cantidad": 90,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "zanahoria",
+                  "cantidad": 100,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "patata",
+                  "cantidad": 0.15,
+                  "unidad": "kg"
+                },
+                {
+                  "nombre": "huevos",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "aceite de oliva",
+                  "cantidad": 10,
+                  "unidad": "ml"
+                }
+              ]
+            },
+            {
+              "id": "m1",
+              "momento": "merienda",
+              "nombre": "Yogur con manzana y nueces",
+              "kcal": 260,
+              "proteina": 18,
+              "receta": "Mezcla el queso fresco batido con el yogur y trocea la manzana.",
+              "ingredientes": [
+                {
+                  "nombre": "yogur natural",
+                  "cantidad": 125,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "queso fresco batido",
+                  "cantidad": 150,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "manzana",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "nueces",
+                  "cantidad": 10,
+                  "unidad": "g"
+                }
+              ]
+            },
+            {
+              "id": "n1",
+              "momento": "cena",
+              "nombre": "Merluza con ensalada de tomate",
+              "kcal": 430,
+              "proteina": 38,
+              "receta": "Haz la merluza a la plancha y acompáñala con tomate aliñado y pan integral.",
+              "ingredientes": [
+                {
+                  "nombre": "merluza",
+                  "cantidad": 200,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "tomate",
+                  "cantidad": 250,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "pan integral",
+                  "cantidad": 60,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "aceite de oliva",
+                  "cantidad": 10,
+                  "unidad": "ml"
+                }
+              ]
+            },
+            {
+              "id": "s1",
+              "momento": "snack",
+              "nombre": "Tostada de atún y tomate",
+              "kcal": 240,
+              "proteina": 20,
+              "receta": "Tuesta el pan y cúbrelo con atún escurrido y rodajas de tomate.",
+              "ingredientes": [
+                {
+                  "nombre": "pan integral",
+                  "cantidad": 40,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "atún en lata",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "tomate",
+                  "cantidad": 100,
+                  "unidad": "g"
+                }
+              ]
+            }
+          ],
+          "entreno": null,
+          "estudio": [
+            {
+              "id": "e1",
+              "asignatura": "Física",
+              "examen": "fis1",
+              "tema": "fis1-t2",
+              "minutos": 90,
+              "tipo": "ejercicios"
+            },
+            {
+              "id": "e2",
+              "asignatura": "Álgebra",
+              "examen": "alg1",
+              "tema": "alg1-t2",
+              "minutos": 60,
+              "tipo": "teoria"
+            }
+          ]
+        },
+        "2026-12-11": {
+          "comidas": [
+            {
+              "id": "d1",
+              "momento": "desayuno",
+              "nombre": "Porridge de avena con plátano",
+              "kcal": 430,
+              "proteina": 22,
+              "receta": "Calienta la avena con la leche 4 minutos, añade el plátano en rodajas y las nueces.",
+              "ingredientes": [
+                {
+                  "nombre": "avena",
+                  "cantidad": 60,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "leche semidesnatada",
+                  "cantidad": 0.25,
+                  "unidad": "l"
+                },
+                {
+                  "nombre": "plátano",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "nueces",
+                  "cantidad": 15,
+                  "unidad": "g"
+                }
+              ]
+            },
+            {
+              "id": "c1",
+              "momento": "comida",
+              "nombre": "Pollo con arroz integral y brócoli",
+              "kcal": 680,
+              "proteina": 52,
+              "receta": "Plancha el pollo con un chorro de aceite; cuece el arroz y el brócoli al vapor.",
+              "ingredientes": [
+                {
+                  "nombre": "pechuga de pollo",
+                  "cantidad": 180,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "arroz integral",
+                  "cantidad": 80,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "brócoli",
+                  "cantidad": 200,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "aceite de oliva",
+                  "cantidad": 10,
+                  "unidad": "ml"
+                }
+              ]
+            },
+            {
+              "id": "m1",
+              "momento": "merienda",
+              "nombre": "Yogur con manzana y nueces",
+              "kcal": 260,
+              "proteina": 18,
+              "receta": "Mezcla el queso fresco batido con el yogur y trocea la manzana.",
+              "ingredientes": [
+                {
+                  "nombre": "yogur natural",
+                  "cantidad": 125,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "queso fresco batido",
+                  "cantidad": 150,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "manzana",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "nueces",
+                  "cantidad": 10,
+                  "unidad": "g"
+                }
+              ]
+            },
+            {
+              "id": "n1",
+              "momento": "cena",
+              "nombre": "Salmón al horno con patata",
+              "kcal": 560,
+              "proteina": 40,
+              "receta": "Hornea el salmón y la patata en rodajas 20 minutos a 200 grados.",
+              "ingredientes": [
+                {
+                  "nombre": "salmón",
+                  "cantidad": 160,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "patata",
+                  "cantidad": 0.2,
+                  "unidad": "kg"
+                },
+                {
+                  "nombre": "espinacas",
+                  "cantidad": 100,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "aceite de oliva",
+                  "cantidad": 8,
+                  "unidad": "ml"
+                }
+              ]
+            },
+            {
+              "id": "s1",
+              "momento": "snack",
+              "nombre": "Tostada de atún y tomate",
+              "kcal": 240,
+              "proteina": 20,
+              "receta": "Tuesta el pan y cúbrelo con atún escurrido y rodajas de tomate.",
+              "ingredientes": [
+                {
+                  "nombre": "pan integral",
+                  "cantidad": 40,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "atún en lata",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "tomate",
+                  "cantidad": 100,
+                  "unidad": "g"
+                }
+              ]
+            }
+          ],
+          "entreno": {
+            "nombre": "Tirón",
+            "ejercicios": [
+              {
+                "ejercicio": "remo-barra",
+                "series": 4,
+                "reps": 8,
+                "peso": 52.5,
+                "descanso": 120
+              },
+              {
+                "ejercicio": "curl-biceps",
+                "series": 3,
+                "reps": 12,
+                "peso": 13,
+                "descanso": 60,
+                "nota": "Sin balanceo."
+              }
+            ],
+            "cardio": []
+          },
+          "estudio": [
+            {
+              "id": "e1",
+              "asignatura": "Física",
+              "examen": "fis1",
+              "tema": "fis1-t3",
+              "minutos": 90,
+              "tipo": "teoria"
+            },
+            {
+              "id": "e2",
+              "asignatura": "Álgebra",
+              "examen": "alg1",
+              "tema": "alg1-t3",
+              "minutos": 60,
+              "tipo": "ejercicios"
+            }
+          ]
+        },
+        "2026-12-12": {
+          "comidas": [
+            {
+              "id": "d1",
+              "momento": "desayuno",
+              "nombre": "Porridge de avena con plátano",
+              "kcal": 430,
+              "proteina": 22,
+              "receta": "Calienta la avena con la leche 4 minutos, añade el plátano en rodajas y las nueces.",
+              "ingredientes": [
+                {
+                  "nombre": "avena",
+                  "cantidad": 60,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "leche semidesnatada",
+                  "cantidad": 0.25,
+                  "unidad": "l"
+                },
+                {
+                  "nombre": "plátano",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "nueces",
+                  "cantidad": 15,
+                  "unidad": "g"
+                }
+              ]
+            },
+            {
+              "id": "c1",
+              "momento": "comida",
+              "nombre": "Lentejas con verduras",
+              "kcal": 640,
+              "proteina": 38,
+              "receta": "Cuece las lentejas con zanahoria y patata; sirve con un huevo cocido.",
+              "ingredientes": [
+                {
+                  "nombre": "lentejas",
+                  "cantidad": 90,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "zanahoria",
+                  "cantidad": 100,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "patata",
+                  "cantidad": 0.15,
+                  "unidad": "kg"
+                },
+                {
+                  "nombre": "huevos",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "aceite de oliva",
+                  "cantidad": 10,
+                  "unidad": "ml"
+                }
+              ]
+            },
+            {
+              "id": "m1",
+              "momento": "merienda",
+              "nombre": "Yogur con manzana y nueces",
+              "kcal": 260,
+              "proteina": 18,
+              "receta": "Mezcla el queso fresco batido con el yogur y trocea la manzana.",
+              "ingredientes": [
+                {
+                  "nombre": "yogur natural",
+                  "cantidad": 125,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "queso fresco batido",
+                  "cantidad": 150,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "manzana",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "nueces",
+                  "cantidad": 10,
+                  "unidad": "g"
+                }
+              ]
+            },
+            {
+              "id": "n1",
+              "momento": "cena",
+              "nombre": "Merluza con ensalada de tomate",
+              "kcal": 430,
+              "proteina": 38,
+              "receta": "Haz la merluza a la plancha y acompáñala con tomate aliñado y pan integral.",
+              "ingredientes": [
+                {
+                  "nombre": "merluza",
+                  "cantidad": 200,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "tomate",
+                  "cantidad": 250,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "pan integral",
+                  "cantidad": 60,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "aceite de oliva",
+                  "cantidad": 10,
+                  "unidad": "ml"
+                }
+              ]
+            },
+            {
+              "id": "s1",
+              "momento": "snack",
+              "nombre": "Tostada de atún y tomate",
+              "kcal": 240,
+              "proteina": 20,
+              "receta": "Tuesta el pan y cúbrelo con atún escurrido y rodajas de tomate.",
+              "ingredientes": [
+                {
+                  "nombre": "pan integral",
+                  "cantidad": 40,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "atún en lata",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "tomate",
+                  "cantidad": 100,
+                  "unidad": "g"
+                }
+              ]
+            }
+          ],
+          "entreno": {
+            "nombre": "Cardio suave",
+            "ejercicios": [],
+            "cardio": [
+              {
+                "nombre": "Carrera continua",
+                "minutos": 35,
+                "km": 5
+              }
+            ]
+          },
+          "estudio": [
+            {
+              "id": "e1",
+              "asignatura": "Física",
+              "examen": "fis1",
+              "tema": "fis1-t3",
+              "minutos": 60,
+              "tipo": "repaso"
+            },
+            {
+              "id": "e2",
+              "asignatura": "Álgebra",
+              "examen": "alg1",
+              "tema": "alg1-t3",
+              "minutos": 60,
+              "tipo": "repaso"
+            }
+          ]
+        },
+        "2026-12-13": {
+          "comidas": [
+            {
+              "id": "d1",
+              "momento": "desayuno",
+              "nombre": "Porridge de avena con plátano",
+              "kcal": 430,
+              "proteina": 22,
+              "receta": "Calienta la avena con la leche 4 minutos, añade el plátano en rodajas y las nueces.",
+              "ingredientes": [
+                {
+                  "nombre": "avena",
+                  "cantidad": 60,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "leche semidesnatada",
+                  "cantidad": 0.25,
+                  "unidad": "l"
+                },
+                {
+                  "nombre": "plátano",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "nueces",
+                  "cantidad": 15,
+                  "unidad": "g"
+                }
+              ]
+            },
+            {
+              "id": "c1",
+              "momento": "comida",
+              "nombre": "Pollo con arroz integral y brócoli",
+              "kcal": 680,
+              "proteina": 52,
+              "receta": "Plancha el pollo con un chorro de aceite; cuece el arroz y el brócoli al vapor.",
+              "ingredientes": [
+                {
+                  "nombre": "pechuga de pollo",
+                  "cantidad": 180,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "arroz integral",
+                  "cantidad": 80,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "brócoli",
+                  "cantidad": 200,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "aceite de oliva",
+                  "cantidad": 10,
+                  "unidad": "ml"
+                }
+              ]
+            },
+            {
+              "id": "m1",
+              "momento": "merienda",
+              "nombre": "Yogur con manzana y nueces",
+              "kcal": 260,
+              "proteina": 18,
+              "receta": "Mezcla el queso fresco batido con el yogur y trocea la manzana.",
+              "ingredientes": [
+                {
+                  "nombre": "yogur natural",
+                  "cantidad": 125,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "queso fresco batido",
+                  "cantidad": 150,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "manzana",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "nueces",
+                  "cantidad": 10,
+                  "unidad": "g"
+                }
+              ]
+            },
+            {
+              "id": "n1",
+              "momento": "cena",
+              "nombre": "Salmón al horno con patata",
+              "kcal": 560,
+              "proteina": 40,
+              "receta": "Hornea el salmón y la patata en rodajas 20 minutos a 200 grados.",
+              "ingredientes": [
+                {
+                  "nombre": "salmón",
+                  "cantidad": 160,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "patata",
+                  "cantidad": 0.2,
+                  "unidad": "kg"
+                },
+                {
+                  "nombre": "espinacas",
+                  "cantidad": 100,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "aceite de oliva",
+                  "cantidad": 8,
+                  "unidad": "ml"
+                }
+              ]
+            },
+            {
+              "id": "s1",
+              "momento": "snack",
+              "nombre": "Tostada de atún y tomate",
+              "kcal": 240,
+              "proteina": 20,
+              "receta": "Tuesta el pan y cúbrelo con atún escurrido y rodajas de tomate.",
+              "ingredientes": [
+                {
+                  "nombre": "pan integral",
+                  "cantidad": 40,
+                  "unidad": "g"
+                },
+                {
+                  "nombre": "atún en lata",
+                  "cantidad": 1,
+                  "unidad": "ud"
+                },
+                {
+                  "nombre": "tomate",
+                  "cantidad": 100,
+                  "unidad": "g"
+                }
+              ]
+            }
+          ],
+          "entreno": null,
+          "estudio": [
+            {
+              "id": "e1",
+              "asignatura": "Física",
+              "examen": "fis1",
+              "tema": "fis1-t4",
+              "minutos": 60,
+              "tipo": "simulacro"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

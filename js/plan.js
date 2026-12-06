@@ -1,0 +1,148 @@
+/* El plan: validación, búsqueda del día y de la semana siguiente, y peso objetivo efectivo. */
+import { lunesDe, sumarDias, diasEntre } from './fechas.js';
+
+const UNIDADES = ['g', 'kg', 'ml', 'l', 'ud'];
+const MOMENTOS = ['desayuno', 'comida', 'merienda', 'cena', 'snack'];
+const TIPOS_EJERCICIO = ['compuesto', 'aislamiento'];
+const TIPOS_HABITO = ['cantidad', 'si-no'];
+const TIPOS_ESTUDIO = ['teoria', 'ejercicios', 'repaso', 'simulacro'];
+const RE_FECHA = /^\d{4}-\d{2}-\d{2}$/;
+
+const esFecha = f => typeof f === 'string' && RE_FECHA.test(f) &&
+  sumarDias(f, 0) === f; // descarta fechas imposibles como 2026-02-30
+const esObjeto = x => x !== null && typeof x === 'object' && !Array.isArray(x);
+
+export function validarPlan(plan) {
+  const errores = [];
+  const err = t => errores.push(t);
+
+  if (!esObjeto(plan)) return { ok: false, errores: ['El plan no es un objeto válido.'] };
+
+  if (plan.version !== 1) err('La versión del plan no es compatible: se esperaba 1 y llegó ' + JSON.stringify(plan.version) + '.');
+  if (!esFecha(plan.actualizado)) err('La fecha «actualizado» del plan no es válida (AAAA-MM-DD).');
+
+  const habitos = Array.isArray(plan.habitos) ? plan.habitos : [];
+  if (!Array.isArray(plan.habitos)) err('Faltan los hábitos del plan.');
+  const idsHabito = new Set();
+  habitos.forEach(h => {
+    if (!h || !h.id) return err('Hay un hábito sin id.');
+    if (idsHabito.has(h.id)) err('El hábito «' + h.id + '» está repetido.');
+    idsHabito.add(h.id);
+    if (!TIPOS_HABITO.includes(h.tipo)) err('El hábito «' + h.id + '» tiene un tipo no válido: ' + h.tipo + '.');
+    if (h.tipo === 'cantidad' && !(h.meta > 0)) err('El hábito «' + h.id + '» necesita una meta mayor que cero.');
+  });
+
+  const ejercicios = esObjeto(plan.ejercicios) ? plan.ejercicios : {};
+  if (!esObjeto(plan.ejercicios)) err('Falta el catálogo de ejercicios.');
+  for (const [clave, e] of Object.entries(ejercicios)) {
+    if (!e || !e.nombre) err('El ejercicio «' + clave + '» no tiene nombre.');
+    if (!e || !TIPOS_EJERCICIO.includes(e.tipo)) err('El ejercicio «' + clave + '» tiene un tipo no válido (compuesto o aislamiento).');
+  }
+
+  const ingredientes = esObjeto(plan.ingredientes) ? plan.ingredientes : {};
+  if (!esObjeto(plan.ingredientes)) err('Falta el catálogo de ingredientes.');
+  for (const [clave, i] of Object.entries(ingredientes)) {
+    if (clave !== clave.toLowerCase()) err('El ingrediente «' + clave + '» debe escribirse en minúsculas.');
+    if (!i || !i.seccion) err('El ingrediente «' + clave + '» no tiene sección del supermercado.');
+  }
+
+  const temas = new Set();
+  const examenes = Array.isArray(plan.examenes) ? plan.examenes : [];
+  if (!Array.isArray(plan.examenes)) err('Faltan los exámenes del plan.');
+  const idsExamen = new Set();
+  examenes.forEach(x => {
+    if (!x || !x.id) return err('Hay un examen sin id.');
+    if (idsExamen.has(x.id)) err('El examen «' + x.id + '» está repetido.');
+    idsExamen.add(x.id);
+    if (!esFecha(x.fecha)) err('El examen «' + x.id + '» tiene una fecha no válida.');
+    (Array.isArray(x.temas) ? x.temas : []).forEach(t => {
+      if (!t || !t.id) return err('El examen «' + x.id + '» tiene un tema sin id.');
+      if (temas.has(t.id)) err('El tema «' + t.id + '» está repetido.');
+      temas.add(t.id);
+      if (!esFecha(t.limite)) err('El tema «' + t.id + '» tiene una fecha límite no válida.');
+    });
+  });
+
+  if (!Array.isArray(plan.semanas) || plan.semanas.length === 0) {
+    err('El plan no tiene semanas.');
+    return { ok: errores.length === 0, errores };
+  }
+
+  const iniciosVistos = new Set();
+  plan.semanas.forEach(s => {
+    if (!s || !esFecha(s.inicio)) return err('Hay una semana con fecha de inicio no válida.');
+    if (lunesDe(s.inicio) !== s.inicio) err('La semana que empieza el ' + s.inicio + ' no empieza en lunes.');
+    if (iniciosVistos.has(s.inicio)) err('La semana del ' + s.inicio + ' está repetida.');
+    iniciosVistos.add(s.inicio);
+    if (!esObjeto(s.dias)) return err('La semana del ' + s.inicio + ' no tiene días.');
+
+    for (const [fecha, dia] of Object.entries(s.dias)) {
+      if (!esFecha(fecha) || lunesDe(fecha) !== s.inicio) {
+        err('El día ' + fecha + ' no pertenece a la semana del ' + s.inicio + '.');
+      }
+      if (!esObjeto(dia)) { err('El día ' + fecha + ' no es válido.'); continue; }
+
+      const idsComida = new Set();
+      (Array.isArray(dia.comidas) ? dia.comidas : []).forEach(c => {
+        const nombre = c && c.nombre ? c.nombre : '(sin nombre)';
+        if (!c || !c.id) return err('Una comida del ' + fecha + ' («' + nombre + '») no tiene id.');
+        if (idsComida.has(c.id)) err('El id de comida «' + c.id + '» está repetido el ' + fecha + '.');
+        idsComida.add(c.id);
+        if (!MOMENTOS.includes(c.momento)) err('La comida «' + nombre + '» (' + fecha + ') tiene un momento no válido: ' + c.momento + '.');
+        (Array.isArray(c.ingredientes) ? c.ingredientes : []).forEach(i => {
+          if (!i || !i.nombre) return err('La comida «' + nombre + '» (' + fecha + ') tiene un ingrediente sin nombre.');
+          if (!UNIDADES.includes(i.unidad)) err('La comida «' + nombre + '» (' + fecha + '): el ingrediente «' + i.nombre + '» usa la unidad «' + i.unidad + '», que no es válida.');
+          if (!(i.cantidad > 0)) err('La comida «' + nombre + '» (' + fecha + '): el ingrediente «' + i.nombre + '» necesita una cantidad mayor que cero.');
+          if (!ingredientes[String(i.nombre).toLowerCase()]) err('La comida «' + nombre + '» (' + fecha + '): el ingrediente «' + i.nombre + '» no está en el catálogo de ingredientes.');
+        });
+      });
+
+      if (dia.entreno) {
+        (Array.isArray(dia.entreno.ejercicios) ? dia.entreno.ejercicios : []).forEach(e => {
+          if (!e || !ejercicios[e.ejercicio]) err('El entreno del ' + fecha + ' usa el ejercicio «' + (e && e.ejercicio) + '», que no está en plan.ejercicios.');
+        });
+      }
+
+      const idsEstudio = new Set();
+      (Array.isArray(dia.estudio) ? dia.estudio : []).forEach(b => {
+        if (!b || !b.id) return err('Un bloque de estudio del ' + fecha + ' no tiene id.');
+        if (idsEstudio.has(b.id)) err('El id de estudio «' + b.id + '» está repetido el ' + fecha + '.');
+        idsEstudio.add(b.id);
+        if (b.examen && !idsExamen.has(b.examen)) err('El bloque de estudio «' + b.id + '» (' + fecha + ') apunta al examen «' + b.examen + '», que no existe.');
+        if (b.tema && !temas.has(b.tema)) err('El bloque de estudio «' + b.id + '» (' + fecha + ') apunta al tema «' + b.tema + '», que no existe.');
+        if (b.tipo && !TIPOS_ESTUDIO.includes(b.tipo)) err('El bloque de estudio «' + b.id + '» (' + fecha + ') tiene un tipo no válido: ' + b.tipo + '.');
+      });
+    }
+  });
+
+  return { ok: errores.length === 0, errores };
+}
+
+/* Día del plan para una fecha. Pasadas las semanas del plan se repite el mismo día de la última. */
+export function diaDelPlan(plan, fecha) {
+  const semanas = plan && Array.isArray(plan.semanas) ? plan.semanas : [];
+  if (semanas.length === 0) return null;
+  const lunes = lunesDe(fecha);
+  const exacta = semanas.find(s => s.inicio === lunes);
+  if (exacta) {
+    const dia = exacta.dias[fecha];
+    return dia ? { dia, semanaInicio: exacta.inicio, repetida: false } : null;
+  }
+  const ultima = semanas.reduce((a, b) => (b.inicio > a.inicio ? b : a));
+  if (lunes < ultima.inicio) return null; // antes del plan, o hueco entre semanas
+  const dia = ultima.dias[sumarDias(ultima.inicio, diasEntre(lunes, fecha))];
+  return dia ? { dia, semanaInicio: ultima.inicio, repetida: true } : null;
+}
+
+export function semanaSiguiente(plan, fecha) {
+  const inicio = sumarDias(lunesDe(fecha), 7);
+  const semanas = plan && Array.isArray(plan.semanas) ? plan.semanas : [];
+  return semanas.find(s => s.inicio === inicio) || null;
+}
+
+/* El peso aceptado de un aviso solo vale si no es anterior a la última publicación del plan. */
+export function pesoObjetivoEfectivo(plan, ejercicioPlan, ajustesEntreno) {
+  const ajuste = ajustesEntreno && ajustesEntreno[ejercicioPlan.ejercicio];
+  if (ajuste && ajuste.fecha >= plan.actualizado) return ajuste.peso;
+  return ejercicioPlan.peso;
+}
