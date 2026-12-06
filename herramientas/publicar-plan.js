@@ -10,6 +10,7 @@ import { Writable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { cifrarPlan } from '../js/cifrado.js';
 import { validarPlan } from '../js/plan.js';
+import { codificarParaLlavero, decodificarDeLlavero } from './codificar-llavero.js';
 
 const raiz = fileURLToPath(new URL('..', import.meta.url));
 const rutaPlan = raiz + 'plan/plan.json';
@@ -33,8 +34,8 @@ function enGit(ruta) {
 
 function leerLlavero() {
   try {
-    return execFileSync('security', ['find-generic-password', '-s', SERVICIO, '-a', CUENTA, '-w'],
-      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).replace(/\n$/, '');
+    return decodificarDeLlavero(execFileSync('security', ['find-generic-password', '-s', SERVICIO, '-a', CUENTA, '-w'],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).replace(/\n$/, ''));
   } catch {
     return null;
   }
@@ -74,7 +75,7 @@ async function pedirContraseñaNueva() {
 }
 
 function guardarLlavero(contraseña) {
-  execFileSync('security', ['add-generic-password', '-U', '-s', SERVICIO, '-a', CUENTA, '-w', contraseña], { stdio: 'ignore' });
+  execFileSync('security', ['add-generic-password', '-U', '-s', SERVICIO, '-a', CUENTA, '-w', codificarParaLlavero(contraseña)], { stdio: 'ignore' });
 }
 
 async function principal() {
