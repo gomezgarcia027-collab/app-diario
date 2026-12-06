@@ -30,7 +30,7 @@ function crearFetch(tabla) {
     llamadas.push({ url, opciones });
     const r = typeof tabla[url] === 'function' ? tabla[url]() : tabla[url];
     if (!r) return { ok: false, status: 404, json: async () => { throw new Error('sin cuerpo'); } };
-    return { ok: r.status >= 200 && r.status < 300, status: r.status, json: async () => r.cuerpo };
+    return { ok: r.status >= 200 && r.status < 300, status: r.status, headers: { get: k => (r.desdeCache && k.toLowerCase() === 'x-desde-cache' ? '1' : null) }, json: async () => r.cuerpo };
   };
   f.llamadas = llamadas;
   return f;
@@ -157,6 +157,22 @@ const registrosIntactos = a => assert.deepEqual(a.leerDia('2026-12-07'), registr
   assert.equal(r2.origen, 'ejemplo');
   assert.equal(r2.pideContraseña, false);
   ok('fetch que lanza error: origen «copia» (o «ejemplo» sin caché)');
+}
+
+// 6b. Sin conexión con el service worker: el sobre viene de su caché (cabecera)
+{
+  const a = nuevoAlmacen();
+  const f = crearFetch({ [SOBRE]: { status: 200, cuerpo: sobreA, desdeCache: true }, [EJ]: { status: 200, cuerpo: ejemplo } });
+  const r0 = await introducirContraseña({ fetch: f, almacen: a }, 'secreta');
+  assert.deepEqual(r0, { ok: true });
+  const r = await cargarPlan({ fetch: f, almacen: a });
+  assert.equal(r.origen, 'copia');
+  assert.equal(r.pideContraseña, false);
+  assert.equal(r.plan.notaEntrenador, 'plan de la red');
+  const r2 = await cargarPlan({ fetch: conSobre(sobreA), almacen: a });
+  assert.equal(r2.origen, 'red');
+  registrosIntactos(a);
+  ok('sobre servido desde la caché del service worker: plan descifrado con origen «copia»');
 }
 
 // 7. 404: aún no hay plan publicado

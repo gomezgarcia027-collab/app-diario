@@ -32,7 +32,7 @@ self.addEventListener("install", evento => {
   evento.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     // Uno a uno: si falta un archivo, la instalación no se rompe.
-    await Promise.all(ARCHIVOS.map(a => cache.add(a).catch(() => {})));
+    await Promise.all(ARCHIVOS.map(a => cache.add(new Request(a, { cache: "reload" })).catch(() => {})));
     await self.skipWaiting();
   })());
 });
@@ -53,8 +53,11 @@ async function primeroLaRed(peticion) {
     return respuesta;
   } catch (e) {
     const copia = await cache.match(peticion);
-    if (copia) return copia;
-    throw e;
+    if (!copia) throw e;
+    // Marca la respuesta para que la app sepa que es una copia sin conexión.
+    const cabeceras = new Headers(copia.headers);
+    cabeceras.set("X-Desde-Cache", "1");
+    return new Response(copia.body, { status: copia.status, statusText: copia.statusText, headers: cabeceras });
   }
 }
 
@@ -62,7 +65,7 @@ async function primeroLaCache(peticion) {
   const cache = await caches.open(CACHE);
   const copia = await cache.match(peticion);
   if (copia) return copia;
-  const respuesta = await fetch(peticion);
+  const respuesta = await fetch(new Request(peticion, { cache: "reload" }));
   if (respuesta.ok) await cache.put(peticion, respuesta.clone());
   return respuesta;
 }

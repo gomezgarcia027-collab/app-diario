@@ -8,7 +8,8 @@ import { validarPlan } from './plan.js';
 const URL_SOBRE = 'plan/plan.cifrado.json';
 const URL_EJEMPLO = 'plan/ejemplo.json';
 
-// Descarga el sobre cifrado. Devuelve { sobre } o { sinPlan: true, error? }.
+// Descarga el sobre cifrado. Devuelve { sobre, desdeCache } (desdeCache: lo sirvió el
+// service worker desde su caché por falta de red) o { sinPlan: true, error? }.
 async function pedirSobre(fetch) {
   let respuesta;
   try {
@@ -19,7 +20,8 @@ async function pedirSobre(fetch) {
   if (respuesta.status === 404) return { sinPlan: true };
   if (!respuesta.ok) return { sinPlan: true, error: 'No se pudo descargar el plan (error ' + respuesta.status + ').' };
   try {
-    return { sobre: await respuesta.json() };
+    const desdeCache = !!respuesta.headers && respuesta.headers.get('X-Desde-Cache') === '1';
+    return { sobre: await respuesta.json(), desdeCache };
   } catch {
     return { sinPlan: true, error: 'El plan descargado está dañado.' };
   }
@@ -48,7 +50,7 @@ async function reserva(fetch, almacen, extra) {
 }
 
 export async function cargarPlan({ fetch, almacen }) {
-  const { sobre, sinPlan, error } = await pedirSobre(fetch);
+  const { sobre, sinPlan, error, desdeCache } = await pedirSobre(fetch);
   if (sinPlan) return reserva(fetch, almacen, error ? { error } : {});
 
   const clave = almacen.leerAjuste('clavePlan');
@@ -65,7 +67,7 @@ export async function cargarPlan({ fetch, almacen }) {
   if (!validacion.ok) return reserva(fetch, almacen, { error: textoInvalido(validacion) });
 
   guardarPlan(almacen, plan);
-  return { plan, origen: 'red', pideContraseña: false };
+  return { plan, origen: desdeCache ? 'copia' : 'red', pideContraseña: false };
 }
 
 export async function introducirContraseña({ fetch, almacen }, contraseña) {
