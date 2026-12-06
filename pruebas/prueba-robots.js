@@ -1,0 +1,75 @@
+/* Pruebas del coordinador de robots. Uso: node pruebas/prueba-robots.js */
+import assert from 'node:assert/strict';
+import { todosLosAvisos, ejecutarRobots, resolverAviso } from '../js/robots/index.js';
+import { sumarDias } from '../js/fechas.js';
+
+let n = 0;
+const ok = t => { n++; console.log('  ✓ ' + t); };
+
+const HOY = '2026-12-07';
+const AHORA = HOY + 'T09:00';
+const planVacio = { objetivos: { pesoObjetivo: 76 }, habitos: [], examenes: [], semanas: [] };
+const planExamen = {
+  ...planVacio,
+  examenes: [{ id: 'fis1', asignatura: 'Física', fecha: '2027-01-20',
+    temas: [{ id: 'fis1-t1', nombre: 'Cinemática', limite: '2026-12-06' }] }]
+};
+const reciente = { dias: {}, ultimaCopia: HOY, resueltos: {} };
+const sinCopia = { dias: {}, ultimaCopia: null, resueltos: {} };
+const ids = avisos => avisos.map(a => a.id);
+
+// Aviso de copia
+let a = todosLosAvisos(planVacio, { ...reciente, ultimaCopia: sumarDias(HOY, -15) }, HOY);
+assert.equal(a.length, 1);
+assert.equal(a[0].id, 'copia:2026-12-07');
+assert.equal(a[0].robot, 'copia');
+assert.equal(a[0].nivel, 'info');
+assert.deepEqual(a[0].accion, { tipo: 'ir', pantalla: 'ajustes' });
+ok('ultimaCopia a 15 días: aviso de copia');
+
+assert.equal(todosLosAvisos(planVacio, { ...reciente, ultimaCopia: sumarDias(HOY, -14) }, HOY).length, 0);
+ok('ultimaCopia a 14 días: sin aviso');
+
+assert.equal(todosLosAvisos(planVacio, sinCopia, HOY).length, 1);
+ok('ultimaCopia null: aviso de copia');
+
+// todosLosAvisos incluye resueltos y no ordena
+let datos = { ...sinCopia, resueltos: {} };
+resolverAviso(datos, 'copia:2026-12-07', 'hecho', HOY);
+a = todosLosAvisos(planExamen, datos, HOY);
+assert.deepEqual(ids(a), ['examen:tema:fis1-t1', 'copia:2026-12-07']);
+ok('todosLosAvisos incluye los resueltos');
+
+// Ordenación y filtro
+datos = { ...sinCopia, resueltos: {} };
+a = ejecutarRobots(planExamen, datos, HOY, AHORA);
+assert.deepEqual(a.map(x => x.nivel), ['atencion', 'info']);
+ok('orden: atencion primero y después info');
+
+// Resuelto "hecho"
+resolverAviso(datos, 'copia:2026-12-07', 'hecho', HOY);
+assert.deepEqual(datos.resueltos['copia:2026-12-07'], { estado: 'hecho' });
+for (const ahora of [AHORA, '2027-03-01T10:00']) {
+  assert.ok(!ids(ejecutarRobots(planExamen, datos, HOY, ahora)).includes('copia:2026-12-07'));
+}
+assert.ok(ids(ejecutarRobots(planExamen, datos, HOY, AHORA)).includes('examen:tema:fis1-t1'));
+ok('un aviso resuelto con "hecho" no reaparece');
+
+// Resuelto "mañana"
+datos = { ...sinCopia, resueltos: {} };
+resolverAviso(datos, 'copia:2026-12-07', 'manana', HOY);
+assert.deepEqual(datos.resueltos['copia:2026-12-07'], { estado: 'manana', hasta: '2026-12-08T07:00' });
+assert.ok(!ids(ejecutarRobots(planVacio, datos, HOY, AHORA)).includes('copia:2026-12-07'));
+assert.ok(!ids(ejecutarRobots(planVacio, datos, HOY, '2026-12-08T06:59')).includes('copia:2026-12-07'));
+assert.ok(ids(ejecutarRobots(planVacio, datos, HOY, '2026-12-08T07:00')).includes('copia:2026-12-07'));
+ok('"manana" esconde el aviso hasta las 07:00 del día siguiente');
+
+// Los robots se unen
+datos = { dias: {}, ultimaCopia: null, resueltos: {} };
+for (let i = 1; i <= 3; i++) datos.dias[sumarDias(HOY, -i)] = { habitos: { agua: 1 } };
+const plan = { ...planExamen, habitos: [{ id: 'agua', nombre: 'Agua', tipo: 'cantidad', meta: 2, unidad: 'L' }] };
+a = ejecutarRobots(plan, datos, HOY, AHORA);
+assert.deepEqual(a.map(x => x.robot), ['examenes', 'peso-habitos', 'copia']);
+ok('se unen los robots de exámenes, peso-hábitos y copia (orden estable)');
+
+console.log(n + ' pruebas correctas');
