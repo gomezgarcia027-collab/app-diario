@@ -93,7 +93,6 @@ export function validarPlan(plan) {
           if (!i || !i.nombre) return err('La comida «' + nombre + '» (' + fecha + ') tiene un ingrediente sin nombre.');
           if (!UNIDADES.includes(i.unidad)) err('La comida «' + nombre + '» (' + fecha + '): el ingrediente «' + i.nombre + '» usa la unidad «' + i.unidad + '», que no es válida.');
           if (!(i.cantidad > 0)) err('La comida «' + nombre + '» (' + fecha + '): el ingrediente «' + i.nombre + '» necesita una cantidad mayor que cero.');
-          if (!ingredientes[String(i.nombre).toLowerCase()]) err('La comida «' + nombre + '» (' + fecha + '): el ingrediente «' + i.nombre + '» no está en el catálogo de ingredientes.');
         });
       });
 

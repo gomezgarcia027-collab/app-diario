@@ -47,6 +47,10 @@ p = copia(); p.version = 2; p.semanas[0].inicio = '2026-12-01'; primerDia(p).com
 assert.ok(errores(p).length >= 3);
 ok('se acumulan todos los errores');
 
+p = copia(); primerDia(p).comidas[0].ingredientes[0].nombre = 'ingrediente fuera de catálogo';
+assert.equal(validarPlan(p).ok, true);
+ok('un ingrediente fuera del catálogo no invalida el plan');
+
 assert.equal(validarPlan(null).ok, false);
 assert.equal(validarPlan({}).ok, false);
 ok('entradas vacías no lanzan excepción');
