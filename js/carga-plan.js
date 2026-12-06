@@ -1,0 +1,88 @@
+/* Carga del plan: red -> copia guardada -> plan de ejemplo.
+   Nunca toca los registros del móvil; solo escribe los ajustes
+   «clavePlan», «planCache», «planesAnteriores» y «usarEjemplo». */
+
+import { descifrarConClave, descifrarConContraseña } from './cifrado.js';
+import { validarPlan } from './plan.js';
+
+const URL_SOBRE = 'plan/plan.cifrado.json';
+const URL_EJEMPLO = 'plan/ejemplo.json';
+
+// Descarga el sobre cifrado. Devuelve { sobre } o { sinPlan: true, error? }.
+async function pedirSobre(fetch) {
+  let respuesta;
+  try {
+    respuesta = await fetch(URL_SOBRE, { cache: 'no-store' });
+  } catch {
+    return { sinPlan: true, error: 'No se pudo descargar el plan (sin conexión).' };
+  }
+  if (respuesta.status === 404) return { sinPlan: true };
+  if (!respuesta.ok) return { sinPlan: true, error: 'No se pudo descargar el plan (error ' + respuesta.status + ').' };
+  try {
+    return { sobre: await respuesta.json() };
+  } catch {
+    return { sinPlan: true, error: 'El plan descargado está dañado.' };
+  }
+}
+
+function guardarPlan(almacen, plan) {
+  almacen.guardarAjuste('planCache', plan);
+  const anteriores = { ...(almacen.leerAjuste('planesAnteriores') || {}) };
+  for (const semana of plan.semanas || []) anteriores[semana.inicio] = semana;
+  almacen.guardarAjuste('planesAnteriores', anteriores);
+}
+
+function textoInvalido(validacion) {
+  return 'El plan recibido no es válido: ' + validacion.errores.slice(0, 3).join(' ');
+}
+
+// Plan de reserva: la copia guardada o, si no hay, el de ejemplo.
+async function reserva(fetch, almacen, extra) {
+  const copia = almacen.leerAjuste('planCache');
+  if (copia) return { plan: copia, origen: 'copia', pideContraseña: false, ...extra };
+  try {
+    const respuesta = await fetch(URL_EJEMPLO);
+    if (respuesta.ok) return { plan: await respuesta.json(), origen: 'ejemplo', pideContraseña: false, ...extra };
+  } catch { /* se informa abajo */ }
+  return { plan: null, origen: 'ejemplo', pideContraseña: false, error: 'No se pudo cargar ningún plan.', ...extra };
+}
+
+export async function cargarPlan({ fetch, almacen }) {
+  const { sobre, sinPlan, error } = await pedirSobre(fetch);
+  if (sinPlan) return reserva(fetch, almacen, error ? { error } : {});
+
+  const clave = almacen.leerAjuste('clavePlan');
+  if (!clave || clave.sal !== sobre.sal) return reserva(fetch, almacen, { pideContraseña: true });
+
+  let plan;
+  try {
+    plan = await descifrarConClave(sobre, clave.claveB64);
+  } catch (e) {
+    if (e.message === 'clave') return reserva(fetch, almacen, { pideContraseña: true });
+    return reserva(fetch, almacen, { error: 'No se pudo leer el plan: ' + e.message });
+  }
+  const validacion = validarPlan(plan);
+  if (!validacion.ok) return reserva(fetch, almacen, { error: textoInvalido(validacion) });
+
+  guardarPlan(almacen, plan);
+  return { plan, origen: 'red', pideContraseña: false };
+}
+
+export async function introducirContraseña({ fetch, almacen }, contraseña) {
+  const { sobre, sinPlan, error } = await pedirSobre(fetch);
+  if (sinPlan) return { ok: false, error: error || 'Todavía no hay un plan publicado.' };
+
+  let resultado;
+  try {
+    resultado = await descifrarConContraseña(sobre, contraseña);
+  } catch (e) {
+    return { ok: false, error: e.message === 'clave' ? 'Contraseña incorrecta' : 'No se pudo leer el plan: ' + e.message };
+  }
+  const validacion = validarPlan(resultado.plan);
+  if (!validacion.ok) return { ok: false, error: textoInvalido(validacion) };
+
+  almacen.guardarAjuste('clavePlan', { sal: sobre.sal, claveB64: resultado.claveB64 });
+  guardarPlan(almacen, resultado.plan);
+  almacen.guardarAjuste('usarEjemplo', false);
+  return { ok: true };
+}
