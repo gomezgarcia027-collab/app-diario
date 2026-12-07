@@ -230,7 +230,6 @@ button { cursor: pointer; }
 }
 textarea.campo { resize: vertical; }
 .campo:focus { border-color: var(--pino); outline: none; box-shadow: 0 0 0 3px var(--pino-tenue); }
-.campo-numero { font-size: 1.5rem; font-weight: 650; font-variant-numeric: tabular-nums; width: 7.5ch; text-align: right; }
 .campo-corto { width: 5.5ch; text-align: center; font-variant-numeric: tabular-nums; padding-inline: 6px; }
 
 .etiqueta { font-weight: 600; }
@@ -240,8 +239,7 @@ textarea.campo { resize: vertical; }
 .con-unidad { display: inline-flex; align-items: center; gap: 6px; }
 .unidad { color: var(--suave); }
 
-.segmentos, .escala { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.escala { grid-template-columns: repeat(5, 1fr); }
+.segmentos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .segmento {
   min-height: 44px;
   border: 1px solid var(--linea);
@@ -251,21 +249,88 @@ textarea.campo { resize: vertical; }
   font-weight: 600;
 }
 .segmento[aria-pressed="true"] { background: var(--pino); border-color: var(--pino); color: var(--sobre-pino); }
-.escala .segmento { font-size: 1.125rem; min-height: 48px; }
-.escala-pie { display: flex; justify-content: space-between; margin-top: -6px; font-size: 0.8125rem; }
 
 /* ---------- Tu día ---------- */
 
 .cabecera-dia { padding-top: 4px; }
 
+/* Cabecera de Hoy: fecha y racha a la izquierda, anillo del día a la derecha. */
+.cabecera-hoy { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 4px; }
+.cabecera-hoy .titulo { font-size: 1.625rem; }
+.racha { margin-top: 2px; color: var(--comida); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.anillo { position: relative; width: 64px; height: 64px; flex: none; }
+.anillo-svg { width: 100%; height: 100%; display: block; }
+.anillo-pista, .anillo-tramo { fill: none; stroke-width: 7; }
+.anillo-pista { stroke: var(--linea); }
+.anillo-tramo { stroke: var(--area); }
+.anillo-texto {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.05;
+}
+.anillo-texto strong { font-size: 1.1875rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.anillo-texto span { color: var(--suave); font-size: 0.6875rem; font-weight: 600; }
+.anillo.completo .anillo-texto strong { color: var(--habitos); }
+
+/* Ahora / siguiente: el fondo tenue y la franja del área de lo que toca. */
+.ahora {
+  padding: 12px 16px 14px;
+  border-radius: var(--radio);
+  background: var(--area-tenue, var(--superficie));
+  border: 1px solid var(--linea);
+  border-left: 6px solid var(--area, var(--linea));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ahora-vacia { background: var(--superficie); border-left-color: var(--habitos); }
+.ahora-cuando { color: var(--area, var(--suave)); font-size: 0.8125rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ahora-titulo { font-size: 1.25rem; line-height: 1.25; font-weight: 700; }
+.ahora-dato { font-size: 0.9375rem; }
+.ahora-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.ahora-acciones .boton { min-height: 44px; flex: 1 1 auto; }
+.ahora-despues {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--area, var(--linea)) 30%, transparent);
+  font-size: 0.9375rem;
+}
+
+/* Nota del entrenador: dos líneas y «Ver más». */
 .nota-entrenador {
-  padding: 16px 18px;
+  padding: 12px 16px 2px;
   border-radius: 18px;
   background: var(--pino);
   color: var(--sobre-pino);
 }
-.nota-entrenador p { font-size: 1.0625rem; line-height: 1.5; }
-.nota-entrenador figcaption { margin-top: 8px; font-size: 0.8125rem; font-weight: 600; opacity: 0.8; }
+.nota-texto {
+  font-size: 1rem;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.nota-entrenador.abierta .nota-texto { display: block; -webkit-line-clamp: unset; line-clamp: none; overflow: visible; }
+.nota-entrenador figcaption { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 0.8125rem; font-weight: 600; }
+.nota-entrenador figcaption > span { opacity: 0.85; }
+.nota-boton {
+  min-height: 44px;
+  padding: 0 2px 0 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
 .rotulos { display: flex; flex-direction: column; gap: 6px; }
 .rotulo {
@@ -288,6 +353,37 @@ textarea.campo { resize: vertical; }
 }
 .aviso-atencion { border-left-color: var(--ambar-borde); background: var(--ambar-tenue); }
 .aviso h2 { font-size: 1.0625rem; font-weight: 700; }
+.avisos-compactos { display: flex; flex-direction: column; gap: 10px; }
+.avisos-fila {
+  position: relative;
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 40px 10px 14px;
+  border: 1px solid var(--linea);
+  border-left: 5px solid var(--pino);
+  border-radius: 14px;
+  background: var(--superficie);
+  text-align: left;
+}
+.avisos-fila::after {
+  content: "";
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--suave);
+  border-bottom: 2px solid var(--suave);
+  transform: translateY(-70%) rotate(45deg);
+  transition: transform 0.18s ease;
+}
+.avisos-fila[aria-expanded="true"]::after { transform: translateY(-30%) rotate(225deg); }
+.avisos-titulo { flex: 1; min-width: 0; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.avisos-mas { flex: none; color: var(--suave); font-size: 0.9375rem; }
+.aviso-atencion .avisos-mas { color: var(--tinta); }
 .aviso p { margin-top: 4px; }
 .botones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 .botones .boton:not(.secundario) { grid-column: 1 / -1; }
@@ -445,68 +541,6 @@ button.agenda-texto[aria-expanded="true"]::after { transform: translateY(-30%) r
 .agenda-sin-hora { display: flex; flex-direction: column; gap: 8px; }
 .agenda-seccion { font-size: 1rem; font-weight: 700; color: var(--suave); padding-left: 4px; }
 
-.fila-peso { padding: 10px 16px; min-height: 60px; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
-
-/* Tarjetas plegables: una lista agrupada, no tarjetas sueltas. */
-.tarjetas {
-  border-radius: var(--radio);
-  background: var(--superficie);
-  border: 1px solid var(--linea);
-  overflow: hidden;
-}
-.tarjeta + .tarjeta { border-top: 1px solid var(--linea); }
-
-.tarjeta summary {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 60px;
-  padding: 10px 16px;
-  list-style: none;
-  cursor: pointer;
-}
-.tarjeta summary::-webkit-details-marker { display: none; }
-.tarjeta summary::after {
-  content: "";
-  width: 9px;
-  height: 9px;
-  flex: none;
-  border-right: 2px solid var(--suave);
-  border-bottom: 2px solid var(--suave);
-  transform: translateY(-2px) rotate(45deg);
-  transition: transform 0.18s ease;
-}
-.tarjeta[open] summary::after { transform: translateY(2px) rotate(225deg); }
-
-.tarjeta-marca {
-  width: 24px;
-  height: 24px;
-  flex: none;
-  border-radius: 50%;
-  border: 2px solid var(--linea);
-  display: grid;
-  place-items: center;
-}
-.tarjeta.completa .tarjeta-marca { background: var(--pino); border-color: var(--pino); }
-.tarjeta.completa .tarjeta-marca::after {
-  content: "";
-  width: 9px;
-  height: 5px;
-  border-left: 2.5px solid var(--sobre-pino);
-  border-bottom: 2.5px solid var(--sobre-pino);
-  transform: translateY(-1px) rotate(-45deg);
-}
-.tarjeta-titulo { flex: 1; font-size: 1.125rem; font-weight: 650; }
-.tarjeta-estado { color: var(--suave); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
-.tarjeta.completa .tarjeta-estado { color: var(--pino); font-weight: 600; }
-
-.tarjeta-cuerpo {
-  padding: 4px 16px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
 .fila-campo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 
 .lista > li + li { border-top: 1px solid var(--linea); }
@@ -528,13 +562,113 @@ button.agenda-texto[aria-expanded="true"]::after { transform: translateY(-30%) r
 .casilla-titulo { font-weight: 600; }
 .marcada .casilla-titulo { color: var(--pino); }
 
-.habito-cantidad { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; }
-.habito-cantidad > span { display: flex; flex-direction: column; }
-.habito-cantidad .pista { grid-column: 1 / -1; }
-.contador { display: flex; align-items: center; gap: 6px; }
-.contador .campo-corto { width: 6.5ch; }
 
 .ejercicio-resumen.hecho > span:first-child { color: var(--pino); font-weight: 600; }
+
+/* ---------- Registro rápido ---------- */
+
+.registro { display: flex; flex-direction: column; gap: 8px; }
+.registro-caja {
+  border-radius: var(--radio);
+  background: var(--superficie);
+  border: 1px solid var(--linea);
+  overflow: hidden;
+}
+.registro-fila { padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 8px; }
+.registro-fila + .registro-fila { border-top: 1px solid var(--linea); }
+.registro-cabeza { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.registro-titulo { font-weight: 650; }
+.registro-estado { color: var(--suave); font-size: 0.9375rem; font-variant-numeric: tabular-nums; text-align: right; }
+.cumplida .registro-estado { color: var(--habitos); font-weight: 600; }
+
+.paso-peso { display: flex; align-items: center; gap: 8px; }
+.campo-peso { width: 6.5ch; padding-inline: 6px; text-align: center; font-size: 1.25rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.paso-peso .boton { margin-left: auto; }
+
+.barra-habito { display: block; height: 10px; border-radius: 999px; background: var(--habitos-tenue); overflow: hidden; }
+.barra-relleno { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--habitos); transition: width 0.25s ease; }
+.registro-botones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.boton-suma {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--habitos);
+  border-radius: 12px;
+  background: var(--habitos-tenue);
+  color: var(--tinta);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.boton-suma:active { transform: scale(0.97); }
+.registro-deshacer { margin-left: auto; }
+.registro-botones .campo-corto { width: 8ch; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  background: var(--fondo);
+  font-weight: 600;
+}
+.chip[aria-pressed="true"] { background: var(--habitos); border-color: var(--habitos); color: var(--sobre-area); }
+.chip[aria-pressed="true"]::before { content: "✓ "; }
+
+.caras { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.cara {
+  min-height: 52px;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  background: var(--fondo);
+  font-size: 1.625rem;
+  line-height: 1;
+}
+.cara[aria-pressed="true"] { background: var(--habitos-tenue); border: 2px solid var(--habitos); }
+.caras:has([aria-pressed="true"]) .cara[aria-pressed="false"] { opacity: 0.55; }
+
+/* ---------- Celebración: confeti y «¡Día completo!» ---------- */
+
+.celebracion {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+.celebracion-texto {
+  padding: 14px 28px;
+  border-radius: 999px;
+  background: var(--superficie);
+  color: var(--habitos);
+  border: 2px solid var(--habitos);
+  font-size: 1.75rem;
+  font-weight: 800;
+  box-shadow: 0 12px 36px rgb(10 25 20 / 0.25);
+  animation: celebrar 2.5s ease both;
+}
+.confeti {
+  position: absolute;
+  top: -20px;
+  left: var(--x);
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  animation: caer 2.2s var(--retraso) cubic-bezier(0.25, 0.6, 0.45, 1) both;
+}
+@keyframes caer {
+  from { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  80% { opacity: 1; }
+  to { transform: translate(var(--deriva), 105vh) rotate(var(--giro)); opacity: 0; }
+}
+@keyframes celebrar {
+  0% { opacity: 0; transform: scale(0.8); }
+  12% { opacity: 1; transform: scale(1.05); }
+  20% { transform: scale(1); }
+  85% { opacity: 1; }
+  100% { opacity: 0; }
+}
 
 /* ---------- Modo gimnasio ---------- */
 
