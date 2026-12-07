@@ -9,12 +9,11 @@ const DIAS_PRONTO = 14;
 const fechaCorta = f => fechaLarga(f).split(' ').slice(1).join(' ');
 const plural = (n, uno, varios) => n + ' ' + (n === 1 ? uno : varios);
 
-// Bloques del plan (fechas reales, no semanas repetidas) con ese tema, hasta hoy.
-function bloquesDelTema(plan, temaId, hoy) {
+// Bloques del plan (fechas reales, no semanas repetidas) con ese tema.
+function bloquesDelTema(plan, temaId) {
   const salida = [];
   for (const semana of plan.semanas || []) {
     for (const [fecha, dia] of Object.entries(semana.dias || {})) {
-      if (fecha > hoy) continue;
       for (const b of dia.estudio || []) {
         if (b.tema === temaId) salida.push({ fecha, bloque: b });
       }
@@ -23,11 +22,17 @@ function bloquesDelTema(plan, temaId, hoy) {
   return salida;
 }
 
-function temaEstudiado(plan, datos, temaId, hoy) {
-  if (datos.temasEstudiados?.[temaId]) return true;
-  const bloques = bloquesDelTema(plan, temaId, hoy);
-  return bloques.length > 0 &&
-    bloques.every(({ fecha, bloque }) => datos.dias?.[fecha]?.estudio?.[bloque.id]?.hecho === true);
+const todosHechos = (datos, bloques) => bloques.length > 0 &&
+  bloques.every(({ fecha, bloque }) => datos.dias?.[fecha]?.estudio?.[bloque.id]?.hecho === true);
+
+/* Estudiado: marcado a mano o con todos sus bloques hechos (también los que aún no han llegado).
+   Vencido: pasó el límite y no está al día, es decir, falta algún bloque de hasta hoy. */
+function estadoTema(plan, datos, tema, hoy) {
+  const manual = datos.temasEstudiados?.[tema.id] === true;
+  const bloques = bloquesDelTema(plan, tema.id);
+  const estudiado = manual || todosHechos(datos, bloques);
+  const alDia = estudiado || todosHechos(datos, bloques.filter(b => b.fecha <= hoy));
+  return { tema, estudiado, vencido: tema.limite < hoy && !alDia };
 }
 
 export function estadoExamenes(plan, datos, hoy) {
@@ -37,10 +42,7 @@ export function estadoExamenes(plan, datos, hoy) {
     .map(examen => ({
       examen,
       dias: diasEntre(hoy, examen.fecha),
-      temas: (examen.temas || []).map(tema => {
-        const estudiado = temaEstudiado(plan, datos, tema.id, hoy);
-        return { tema, estudiado, vencido: tema.limite < hoy && !estudiado };
-      })
+      temas: (examen.temas || []).map(tema => estadoTema(plan, datos, tema, hoy))
     }));
 }
 

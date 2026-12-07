@@ -116,4 +116,23 @@ assert.deepEqual(est[0].temas, [
 assert.equal(est[1].temas[0].vencido, false);
 ok('estadoExamenes: ordenado, sin pasados, con días y temas');
 
+// Estudiado solo con todos sus bloques hechos, también los que aún no han llegado
+{
+  const ex = examen('2027-01-20', [tema('fis1-t2', 'Dinámica', '2026-12-20')]);
+  const p = plan(ex, { '2026-12-02': [bloque('e1', 60, { tema: 'fis1-t2' })] }, { '2026-12-09': [bloque('e1', 60, { tema: 'fis1-t2' })] });
+  const soloPrimero = { dias: { '2026-12-02': { estudio: hecho('e1', 60) } } };
+  assert.equal(estadoExamenes(p, soloPrimero, HOY)[0].temas[0].estudiado, false);
+  const ambos = { dias: { '2026-12-02': { estudio: hecho('e1', 60) }, '2026-12-09': { estudio: hecho('e1', 60) } } };
+  assert.equal(estadoExamenes(p, ambos, HOY)[0].temas[0].estudiado, true);
+  ok('un tema con bloques futuros sin hacer no está estudiado; hechos por adelantado, sí');
+
+  // Límite ya pasado, pero el plan aún le reserva un bloque: al día si lo pasado está hecho.
+  const exV = examen('2027-01-20', [tema('fis1-t2', 'Dinámica', '2026-12-06')]);
+  const pV = plan(exV, { '2026-12-02': [bloque('e1', 60, { tema: 'fis1-t2' })] }, { '2026-12-09': [bloque('e1', 60, { tema: 'fis1-t2' })] });
+  assert.deepEqual(estadoExamenes(pV, soloPrimero, HOY)[0].temas.map(t => [t.estudiado, t.vencido]), [[false, false]]);
+  assert.equal(robotExamenes(pV, soloPrimero, HOY).filter(x => x.id.startsWith('examen:tema')).length, 0);
+  assert.deepEqual(estadoExamenes(pV, { dias: {} }, HOY)[0].temas.map(t => [t.estudiado, t.vencido]), [[false, true]]);
+  ok('vencido solo mira los bloques hasta hoy');
+}
+
 console.log(n + ' pruebas correctas');
