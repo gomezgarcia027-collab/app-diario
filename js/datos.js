@@ -7,7 +7,7 @@ const CLAVE_INDICE = 'diario:ajustes-indice';
 const FORMATO = 'app-diario-copia';
 const VERSION = 1;
 // Ajustes privados de este móvil (clave que descifra el plan, enlace y copia del calendario): nunca salen en la copia ni se importan.
-const AJUSTES_PRIVADOS = ['clavePlan', 'calendarioEnlace', 'calendarioCopia'];
+const AJUSTES_PRIVADOS = ['clavePlan', 'calendarioEnlace', 'calendarioCopia', 'temporizador'];
 
 const datosVacios = () => ({
   dias: {}, temasEstudiados: {}, ajustesEntreno: {}, resueltos: {}, compraTachada: {}, ultimaCopia: null,

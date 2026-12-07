@@ -99,6 +99,7 @@ const vacio = { dias: {}, temasEstudiados: {}, ajustesEntreno: {}, resueltos: {}
   a.guardarAjuste('clavePlan', 'SECRETA');
   a.guardarAjuste('calendarioEnlace', 'https://ENLACE_SECRETO');
   a.guardarAjuste('calendarioCopia', { eventos: ['COPIA_SECRETA'] });
+  a.guardarAjuste('temporizador', { fecha: 'TEMP_LOCAL', bloque: 'e1', minutos: 30 });
   const texto = a.exportar('2026-12-10');
   const c = JSON.parse(texto);
   assert.equal(c.formato, 'app-diario-copia');
@@ -118,7 +119,12 @@ const vacio = { dias: {}, temasEstudiados: {}, ajustesEntreno: {}, resueltos: {}
   assert.equal(c.ajustes.calendarioCopia, undefined);
   ok('exportar NO incluye calendarioEnlace ni calendarioCopia');
 
+  assert.ok(!texto.includes('TEMP_LOCAL'));
+  assert.equal(c.ajustes.temporizador, undefined);
+  ok('exportar NO incluye el temporizador');
+
   const b = crearAlmacen(falso());
+  b.guardarAjuste('temporizador', { fecha: 'MIO', bloque: 'e2', minutos: 10 });
   b.guardarAjuste('clavePlan', 'LOCAL');
   b.guardarAjuste('calendarioEnlace', 'ENLACE_LOCAL');
   b.guardarAjuste('calendarioCopia', { local: 1 });
@@ -146,6 +152,12 @@ const vacio = { dias: {}, temasEstudiados: {}, ajustesEntreno: {}, resueltos: {}
   assert.equal(b.leerAjuste('calendarioEnlace'), 'ENLACE_LOCAL');
   assert.deepEqual(b.leerAjuste('calendarioCopia'), { local: 1 });
   ok('importar ignora calendarioEnlace y calendarioCopia del archivo y conserva los actuales');
+
+  assert.deepEqual(b.leerAjuste('temporizador'), { fecha: 'MIO', bloque: 'e2', minutos: 10 });
+  mala2.ajustes.temporizador = { fecha: 'DEL_ARCHIVO', bloque: 'x', minutos: 1 };
+  assert.equal(b.importar(JSON.stringify(mala2)).ok, true);
+  assert.deepEqual(b.leerAjuste('temporizador'), { fecha: 'MIO', bloque: 'e2', minutos: 10 });
+  ok('importar ignora el temporizador del archivo y conserva el local');
 
   let avisos = 0;
   b.alCambiar(() => { avisos++; });
