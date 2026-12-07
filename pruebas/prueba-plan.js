@@ -153,6 +153,7 @@ const conEntreno = p => Object.values(p.semanas[0].dias).find(d => d.entreno);
 assert.ok(primerDia(ejemplo).comidas.every(c => esHora(c.hora)));
 assert.ok(esHora(conEntreno(ejemplo).entreno.hora) && conEntreno(ejemplo).entreno.duracion > 0);
 assert.ok(Object.values(ejemplo.ingredientes).every(i => i.precio && i.precio.euros > 0));
+assert.deepEqual(errores(ejemplo), []);
 ok('el plan de ejemplo trae horas, duración y precios, y es válido');
 
 for (const mala of ['7:30', '24:00', '12:60', 1230, '']) {
@@ -177,6 +178,10 @@ p = copia(); p.ingredientes.avena.precio.cantidad = -5;
 assert.ok(errores(p).some(e => e.includes('avena') && e.includes('precio')));
 p = copia(); p.ingredientes.avena.precio.unidad = 'paquete';
 assert.ok(errores(p).some(e => e.includes('avena') && e.includes('paquete')));
+p = copia(); p.ingredientes.avena.precio.unidad = 'ud';
+assert.ok(errores(p).some(e => e.includes('avena') && e.includes('«ud»') && e.includes('«g»')));
+p = copia(); p.ingredientes.avena.precio.unidad = 'kg';
+assert.deepEqual(errores(p), []);
 p = copia(); p.ingredientes.avena.precio = 3;
 assert.ok(errores(p).some(e => e.includes('avena') && e.includes('precio')));
 ok('un precio con euros o cantidad no positivos, unidad desconocida o sin forma de objeto da error');

@@ -121,6 +121,8 @@ export function validarPlan(plan) {
     }
   });
 
+  validarUnidadesDePrecio(ingredientes, plan.semanas, err);
+
   return { ok: errores.length === 0, errores };
 }
 
@@ -147,6 +149,33 @@ function validarEntreno(entreno, fecha, catalogo, err) {
       if (c[campo] !== undefined && !(esNumero(c[campo]) && c[campo] >= 0)) err('El cardio «' + c.nombre + '» del ' + fecha + ' tiene ' + campo + ' no numéricos.');
     }
   });
+}
+
+const FAMILIA_UNIDAD = { g: 'peso', kg: 'peso', ml: 'volumen', l: 'volumen', ud: 'unidades' };
+
+/* La unidad del precio debe poder convertirse a la que usan las comidas (g↔kg, ml↔l, ud). */
+function validarUnidadesDePrecio(ingredientes, semanas, err) {
+  const usadas = {}; // clave del ingrediente → unidades que usan las comidas
+  for (const s of semanas) {
+    if (!s || !esObjeto(s.dias)) continue;
+    for (const dia of Object.values(s.dias)) {
+      for (const c of (esObjeto(dia) && Array.isArray(dia.comidas) ? dia.comidas : [])) {
+        for (const i of (c && Array.isArray(c.ingredientes) ? c.ingredientes : [])) {
+          if (!i || typeof i.nombre !== 'string') continue;
+          (usadas[i.nombre.toLowerCase()] ||= new Set()).add(i.unidad);
+        }
+      }
+    }
+  }
+  for (const [clave, ing] of Object.entries(ingredientes)) {
+    const p = ing && ing.precio;
+    if (!esObjeto(p) || !(p.unidad in FAMILIA_UNIDAD)) continue; // ya lo señala validarPrecio
+    for (const u of usadas[clave] || []) {
+      if (u in FAMILIA_UNIDAD && FAMILIA_UNIDAD[u] !== FAMILIA_UNIDAD[p.unidad]) {
+        err('El precio del ingrediente «' + clave + '» está en «' + p.unidad + '», que no se puede convertir a «' + u + '», la unidad que usan las comidas.');
+      }
+    }
+  }
 }
 
 /* Precio de referencia de un ingrediente: lo que cuesta un envase ({ euros, cantidad, unidad }). */
