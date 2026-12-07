@@ -73,7 +73,13 @@ function pintar() {
 }
 
 async function recargarPlan() {
-  carga = await cargarPlan({ fetch: fetchApp, almacen });
+  try {
+    carga = await cargarPlan({ fetch: fetchApp, almacen });
+  } catch (e) {
+    // cargarPlan no debería lanzar; si aun así lo hace, la app arranca con lo que tenía.
+    console.error(e);
+    carga = { plan: carga?.plan ?? null, origen: carga?.origen ?? 'copia', pideContraseña: false, error: 'No se pudo cargar el plan: ' + e.message };
+  }
   pintar();
 }
 

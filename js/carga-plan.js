@@ -21,11 +21,14 @@ async function pedirSobre(fetch) {
   }
   if (respuesta.status === 404) return { sinPlan: true };
   if (!respuesta.ok) return { sinPlan: true, error: 'No se pudo descargar el plan (error ' + respuesta.status + ').' };
+  const dañado = { sinPlan: true, error: 'El plan descargado está dañado.' };
   try {
     const desdeCache = !!respuesta.headers && respuesta.headers.get('X-Desde-Cache') === '1';
-    return { sobre: await respuesta.json(), desdeCache };
+    const sobre = await respuesta.json();
+    if (sobre === null || typeof sobre !== 'object' || Array.isArray(sobre)) return dañado;
+    return { sobre, desdeCache };
   } catch {
-    return { sinPlan: true, error: 'El plan descargado está dañado.' };
+    return dañado;
   }
 }
 
@@ -66,7 +69,19 @@ async function reserva(fetch, almacen, extra) {
   return { plan: null, origen: 'ejemplo', pideContraseña: false, error: 'No se pudo cargar ningún plan.', ...extra };
 }
 
+/* Nunca lanza: si algo inesperado falla, sigue con la copia guardada (o sin plan) y lo dice,
+   para que la app siempre arranque y deje exportar la copia de seguridad. */
 export async function cargarPlan({ fetch, almacen }) {
+  try {
+    return await cargar(fetch, almacen);
+  } catch (e) {
+    let copia = null;
+    try { copia = conHistorial(almacen.leerAjuste('planCache'), almacen); } catch { /* sin copia */ }
+    return { plan: copia, origen: copia ? 'copia' : 'ejemplo', pideContraseña: false, error: 'No se pudo cargar el plan: ' + e.message };
+  }
+}
+
+async function cargar(fetch, almacen) {
   const { sobre, sinPlan, error, desdeCache } = await pedirSobre(fetch);
   if (sinPlan) return reserva(fetch, almacen, error ? { error } : {});
 
@@ -83,8 +98,15 @@ export async function cargarPlan({ fetch, almacen }) {
   const validacion = validarPlan(plan);
   if (!validacion.ok) return reserva(fetch, almacen, { error: textoInvalido(validacion) });
 
-  guardarPlan(almacen, plan);
-  return { plan: conHistorial(plan, almacen), origen: desdeCache ? 'copia' : 'red', pideContraseña: false };
+  const carga = { plan, origen: desdeCache ? 'copia' : 'red', pideContraseña: false };
+  try {
+    guardarPlan(almacen, plan);
+  } catch (e) {
+    // Móvil lleno: se usa el plan nuevo igualmente, pero sin copia para la próxima vez.
+    carga.error = 'El plan nuevo se ve, pero no se ha podido guardar una copia en el móvil. ' + e.message;
+  }
+  carga.plan = conHistorial(plan, almacen);
+  return carga;
 }
 
 export async function introducirContraseña({ fetch, almacen }, contraseña) {

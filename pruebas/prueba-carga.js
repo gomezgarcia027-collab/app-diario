@@ -285,4 +285,45 @@ const registrosIntactos = a => assert.deepEqual(a.leerDia('2026-12-07'), registr
   ok('solo se añaden semanas anteriores al plan actual, y nunca al plan de ejemplo');
 }
 
+// 11. Sobre que no es un objeto (null, texto, lista) con la clave ya guardada
+{
+  const a = nuevoAlmacen();
+  await introducirContraseña({ fetch: conSobre(sobreA), almacen: a }, 'secreta');
+  for (const cuerpo of [null, 'hola', [1, 2]]) {
+    const r = await cargarPlan({ fetch: conSobre(cuerpo), almacen: a });
+    assert.equal(r.origen, 'copia');
+    assert.equal(r.plan.notaEntrenador, 'plan de la red');
+    assert.equal(r.error, 'El plan descargado está dañado.');
+    const r2 = await introducirContraseña({ fetch: conSobre(cuerpo), almacen: a }, 'secreta');
+    assert.deepEqual(r2, { ok: false, error: 'El plan descargado está dañado.' });
+  }
+  registrosIntactos(a);
+  ok('sobre null o que no es un objeto: copia guardada y error, sin excepción');
+}
+
+// 12. cargarPlan nunca lanza: móvil lleno al guardar la copia, o un fallo inesperado
+{
+  const a = nuevoAlmacen();
+  await introducirContraseña({ fetch: conSobre(sobreA), almacen: a }, 'secreta');
+  const sobreN = await cifrarPlan(planNuevo, 'secreta', sobreA.sal, ITER);
+  const lleno = { ...a, guardarAjuste: () => { throw new Error('No se pudo guardar en el móvil (¿falta espacio?).'); } };
+  const r = await cargarPlan({ fetch: conSobre(sobreN), almacen: lleno });
+  assert.equal(r.origen, 'red');
+  assert.equal(r.plan.notaEntrenador, 'plan nuevo');
+  assert.match(r.error, /no se ha podido guardar.*falta espacio/);
+
+  const roto = { ...a, leerAjuste: k => { if (k === 'clavePlan') throw new Error('almacén roto'); return a.leerAjuste(k); } };
+  const r2 = await cargarPlan({ fetch: conSobre(sobreN), almacen: roto });
+  assert.equal(r2.origen, 'copia');
+  assert.equal(r2.plan.notaEntrenador, 'plan de la red');
+  assert.match(r2.error, /almacén roto/);
+
+  const vacio = { ...nuevoAlmacen(), leerAjuste: () => { throw new Error('nada'); } };
+  const r3 = await cargarPlan({ fetch: conSobre(sobreN), almacen: vacio });
+  assert.equal(r3.plan, null);
+  assert.match(r3.error, /nada/);
+  registrosIntactos(a);
+  ok('cargarPlan nunca lanza: con el móvil lleno usa el plan nuevo y avisa; si algo falla, copia o null con error');
+}
+
 console.log(n + ' pruebas correctas');
