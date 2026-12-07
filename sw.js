@@ -1,7 +1,7 @@
 /* Service worker: la app y el último plan funcionan sin conexión.
    Cambia VERSION en cada despliegue para renovar la caché. */
 
-const VERSION = "1";
+const VERSION = "2";
 const CACHE = "app-diario-" + VERSION;
 const URL_PLAN = "plan/plan.cifrado.json";
 
@@ -80,7 +80,8 @@ async function primeroLaRed(peticion) {
 
 async function primeroLaCache(peticion) {
   const cache = await caches.open(CACHE);
-  const copia = await cache.match(peticion);
+  // Las páginas se buscan sin la consulta (?sw=1, ?hoy=…): index.html es el mismo.
+  const copia = await cache.match(peticion, { ignoreSearch: peticion.mode === "navigate" });
   if (copia) return copia;
   const respuesta = await fetch(new Request(peticion, { cache: "reload" }));
   if (respuesta.ok) await cache.put(peticion, respuesta.clone());
