@@ -1,6 +1,7 @@
 /* Puente con Google Calendar: valida la copia que devuelve el script, filtra por día y
    decide cuándo descargar. Funciones puras salvo descargarCalendario, que recibe su fetch. */
 import { cubreFecha } from './agenda.js';
+import { sumarDias } from './fechas.js';
 
 const FORMATO = 'app-diario-calendario';
 const ERROR_CLAVE = 'La clave del enlace no es válida';
@@ -18,6 +19,13 @@ function eventoValido(e) {
   return e.todoElDia ? esFecha(e.inicio) : esFechaHora(e.inicio);
 }
 
+/* «fin» con la misma forma que «inicio» según todoElDia; si no, el propio inicio (con hora)
+   o el día siguiente (todo el día, fin exclusivo). */
+function finValido(e) {
+  if (e.todoElDia) return esFecha(e.fin) ? e.fin : sumarDias(e.inicio, 1);
+  return esFechaHora(e.fin) ? e.fin : e.inicio;
+}
+
 /* Comprueba la respuesta del script y se queda solo con los eventos utilizables. */
 export function validarCalendario(json) {
   if (!esObjeto(json)) return { ok: false, error: 'La respuesta del calendario no es válida' };
@@ -31,7 +39,7 @@ export function validarCalendario(json) {
     color: typeof e.color === 'string' ? e.color : '',
     titulo: e.titulo,
     inicio: e.inicio,
-    fin: typeof e.fin === 'string' ? e.fin : e.inicio,
+    fin: finValido(e),
     todoElDia: !!e.todoElDia
   }));
   return { ok: true, copia: { formato: FORMATO, version: 1, generado: json.generado || '', eventos } };

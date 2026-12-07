@@ -38,6 +38,29 @@ const buena = eventos => ({ formato: 'app-diario-calendario', version: 1, genera
     ]));
     assert.deepEqual(m.copia.eventos.map(x => x.id), ['a', 'e']);
     ok('descarta los eventos inválidos y conserva el resto');
+
+    const f = validarCalendario(buena([
+      ev('t1', '2026-12-09T10:00', ''),
+      ev('t2', '2026-12-09T10:00', 'x'),
+      ev('t3', '2026-12-09T10:00', '2026-12-09'),
+      ev('t4', '2026-12-09T10:00', null),
+      ev('d1', '2026-12-09', '', { todoElDia: true }),
+      ev('d2', '2026-12-09', '2026-12-10T10:00', { todoElDia: true }),
+      ev('d3', '2026-12-09', '2026-12-11', { todoElDia: true }),
+      ev('m1', '2026-12-09T10:00', '2026-12-09T11:00', { todoElDia: true }),
+      ev('m2', '2026-12-09', '2026-12-10', { todoElDia: false })
+    ])).copia.eventos;
+    const por = Object.fromEntries(f.map(x => [x.id, x]));
+    assert.equal(por.t1.fin, '2026-12-09T10:00');
+    assert.equal(por.t2.fin, '2026-12-09T10:00');
+    assert.equal(por.t3.fin, '2026-12-09T10:00');
+    assert.equal(por.t4.fin, '2026-12-09T10:00');
+    assert.equal(por.d1.fin, '2026-12-10');
+    assert.equal(por.d2.fin, '2026-12-10');
+    assert.equal(por.d3.fin, '2026-12-11');
+    assert.equal(por.m1, undefined);
+    assert.equal(por.m2, undefined);
+    ok('un «fin» mal formado cae al inicio (con hora) o al día siguiente (todo el día); inicio de otra forma se descarta');
   }
 
   // eventosDelDia
