@@ -10,6 +10,13 @@ let comentarios = '';
 /* El lunes se resume la semana que acaba de terminar; el resto de días, la actual hasta hoy. */
 const inicioResumen = hoy => (nombreDia(hoy) === 'lunes' ? sumarDias(hoy, -7) : lunesDe(hoy));
 
+const MENSAJE_RESUMEN = 'No se ha podido preparar el resumen de esta semana. Tus registros están bien y la copia de seguridad funciona igual; avisa a Claude de que ha fallado el resumen.';
+
+/* El bloque sin resumen: un fallo aquí nunca debe esconder la copia de seguridad. */
+const claudeSinResumen = () => el('section', { class: 'bloque' },
+  el('h2', null, 'Copiar para Claude'),
+  el('p', { class: 'rotulo', role: 'alert' }, MENSAJE_RESUMEN));
+
 function descargar(texto, nombre) {
   const url = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
   const enlace = el('a', { href: url, download: nombre, hidden: true });
@@ -39,12 +46,24 @@ function bloqueClaude(ctx) {
   const estado = el('p', { class: 'copiado', role: 'status' });
   campo.addEventListener('input', () => {
     comentarios = campo.value;
-    vista.value = generar();
     estado.textContent = '';
+    try {
+      vista.value = generar();
+    } catch (e) {
+      console.error(e);
+      estado.textContent = MENSAJE_RESUMEN;
+    }
   });
 
   async function copiar() {
-    const texto = generar();
+    let texto;
+    try {
+      texto = generar();
+    } catch (e) {
+      console.error(e);
+      estado.textContent = MENSAJE_RESUMEN;
+      return;
+    }
     vista.value = texto;
     if (await copiarTexto(texto)) {
       estado.textContent = 'Copiado. Pégalo en el chat con Claude.';
@@ -136,9 +155,16 @@ function bloqueCopia(ctx) {
 }
 
 export function pintar(contenedor, ctx) {
+  let claude;
+  try {
+    claude = bloqueClaude(ctx);
+  } catch (e) {
+    console.error(e);
+    claude = claudeSinResumen();
+  }
   contenedor.replaceChildren(
     el('h1', { class: 'titulo' }, 'Ajustes'),
-    bloqueClaude(ctx),
+    claude,
     bloqueCopia(ctx),
     el('section', { class: 'bloque' },
       el('h2', null, 'Contraseña del plan'),

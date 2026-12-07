@@ -18,7 +18,8 @@ function pasoRedondo(x) {
 
 /* Escala del eje Y con unas `marcas` marcas redondas que cubren [min, max]. */
 export function escalaY(min, max, marcas = 4) {
-  if (min === max) { min -= 1; max += 1; }
+  // Un rango casi cero (78.39999999999999 frente a 78.4) es un único valor: daría paso 0 y NaN.
+  if (max - min < 1e-6) { const v = limpio(max); min = v - 1; max = v + 1; }
   const paso = pasoRedondo((max - min) / (marcas - 1));
   const desde = limpio(Math.floor(min / paso + 1e-9) * paso);
   const hasta = limpio(Math.ceil(max / paso - 1e-9) * paso);

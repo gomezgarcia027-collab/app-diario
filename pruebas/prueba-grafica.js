@@ -1,6 +1,7 @@
 /* Pruebas de la geometría de las gráficas (sin DOM). Uso: node pruebas/prueba-grafica.js */
 import assert from 'node:assert/strict';
 import { escalaY, geometria } from '../js/grafica.js';
+import { seriePeso } from '../js/evolucion.js';
 
 let n = 0;
 const ok = t => { n++; console.log('  ✓ ' + t); };
@@ -55,5 +56,25 @@ ok('geometria: un único día va centrado y un único valor queda a media altura
 assert.equal(geometria([{ nombre: 'Peso', puntos: [] }], opciones), null);
 assert.equal(geometria([{ nombre: 'Media', puntos: [{ x: '2026-12-01', y: null }] }], {}), null);
 ok('geometria: null si no hay ningún valor');
+
+// Peso constante: la media de 7 días sale 78.39999999999999 junto a 78.4 (rango casi cero).
+for (const peso of [78.4, 77.9, 80.1, 79.6]) {
+  const dias = {};
+  for (let i = 0; i < 10; i++) dias['2026-12-' + String(i + 2).padStart(2, '0')] = { peso };
+  const { diarios, medias } = seriePeso({ dias }, '2026-12-11');
+  const gc = geometria([
+    { nombre: 'Peso diario', estilo: 'puntos', puntos: diarios },
+    { nombre: 'Media de 7 días', estilo: 'linea', puntos: medias }
+  ], { ancho: 300, alto: 200, margen: opciones.margen });
+  const marcas = gc.marcasY.map(m => m.valor);
+  assert.ok(marcas.length >= 3 && marcas.every(Number.isFinite), 'marcas con ' + peso + ': ' + marcas);
+  assert.ok(marcas[0] < peso && peso < marcas.at(-1), 'las marcas rodean ' + peso);
+  for (const s of gc.series) {
+    assert.ok(!s.ruta.includes('NaN'), 'ruta sin NaN con ' + peso);
+    assert.ok(s.puntos.every(p => Number.isFinite(p.y)), 'puntos finitos con ' + peso);
+  }
+}
+assert.deepEqual(escalaY(78.39999999999999, 78.4).marcas, [77, 78, 79, 80]);
+ok('escalaY y geometria: un rango casi cero (restos de coma flotante) se trata como un único valor');
 
 console.log(n + ' pruebas de gráficas correctas');
