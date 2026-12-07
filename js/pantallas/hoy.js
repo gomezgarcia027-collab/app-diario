@@ -1,4 +1,5 @@
 /* Pantalla «Tu día»: nota del entrenador, rótulos, avisos de los robots y las tarjetas de hoy.
+   pintarDia pinta las tarjetas de cualquier fecha (también la usa «Semana») y solo escribe en esa fecha.
    Cada toque se guarda al momento. Los campos de texto guardan al salir de ellos sin repintar,
    para no quitar de debajo del dedo el botón que se toca justo después. */
 import { el, aviso } from '../ui.js';
@@ -6,7 +7,7 @@ import { fechaLarga, nombreDia } from '../fechas.js';
 import { diaDelPlan, pesoObjetivoEfectivo } from '../plan.js';
 import { leerNumero } from '../datos.js';
 import { ejecutarRobots, resolverAviso } from '../robots/index.js';
-import { numero, cantidad, textoObjetivo, textoCardio, pasoHabito } from '../formato.js';
+import { numero, cantidad, textoObjetivo, textoCardio, pasoHabito, resumenSesion } from '../formato.js';
 import { cardioConHecho } from './entreno.js';
 
 const MOMENTO = { desayuno: 'Desayuno', comida: 'Comida', merienda: 'Merienda', cena: 'Cena', snack: 'Snack' };
@@ -25,25 +26,7 @@ const mayuscula = t => t.charAt(0).toUpperCase() + t.slice(1);
 export function pintar(contenedor, ctx) {
   const { plan, almacen, hoy, ahora } = ctx;
   const datos = almacen.instantanea();
-  const reg = { comidas: {}, series: {}, estudio: {}, habitos: {}, ...(datos.dias[hoy] || {}) };
   const delPlan = plan ? diaDelPlan(plan, hoy) : null;
-  const dia = delPlan ? delPlan.dia : null;
-
-  /* Guarda en el registro de hoy. Con repintar: false solo escribe (campos de texto). */
-  function guardar(cambio, { repintar = true } = {}) {
-    try {
-      almacen.actualizar(d => {
-        const r = d.dias[hoy] ??= { comidas: {}, series: {}, estudio: {}, habitos: {} };
-        for (const k of ['comidas', 'series', 'estudio', 'habitos']) r[k] ??= {};
-        cambio(r, d);
-      });
-    } catch (e) {
-      aviso(e.message);
-      return false;
-    }
-    if (repintar) ctx.refrescar();
-    return true;
-  }
 
   function resolver(a, estado) {
     almacen.actualizar(d => resolverAviso(d, a.id, estado, hoy));
@@ -91,6 +74,54 @@ export function pintar(contenedor, ctx) {
       el('div', { class: 'botones' }, botones));
   }
 
+  /* ---------- Montaje ---------- */
+
+  const zona = el('div', { class: 'dia' });
+  contenedor.replaceChildren(...[
+    el('header', { class: 'cabecera-dia' },
+      el('h1', { class: 'titulo' }, mayuscula(fechaLarga(hoy)))),
+    plan?.notaEntrenador ? el('figure', { class: 'nota-entrenador' },
+      el('blockquote', null, el('p', null, plan.notaEntrenador)),
+      el('figcaption', null, 'Nota del entrenador')) : null,
+    rotulos.length || ctx.pideContraseña ? el('div', { class: 'rotulos' },
+      rotulos.map(t => el('p', { class: 'rotulo' }, t)),
+      ctx.pideContraseña ? el('a', { class: 'rotulo rotulo-enlace', href: '#contraseña' },
+        'Hay un plan publicado que aún no se ha abierto. Escribe la contraseña para verlo') : null) : null,
+    avisos.length ? el('ul', { class: 'avisos', 'aria-label': 'Avisos' }, avisos.map(tarjetaAviso)) : null,
+    DIAS_RESUMEN.includes(nombreDia(hoy)) ? el('a', { class: 'tarjeta-claude', href: '#ajustes' },
+      el('strong', null, 'Copiar para Claude'),
+      el('span', null, 'Prepara el resumen de la semana para pegarlo en el chat y recibir el plan siguiente.')) : null,
+    zona
+  ].filter(Boolean));
+  pintarDia(zona, ctx, hoy);
+}
+
+/* Tarjetas de un día (hoy o cualquier otro): todo lo que se toca se guarda en esa fecha. */
+export function pintarDia(contenedor, ctx, fecha) {
+  const { plan, almacen } = ctx;
+  const esHoy = fecha === ctx.hoy;
+  const futuro = fecha > ctx.hoy;
+  const datos = almacen.instantanea();
+  const reg = { comidas: {}, series: {}, estudio: {}, habitos: {}, ...(datos.dias[fecha] || {}) };
+  const delPlan = plan ? diaDelPlan(plan, fecha) : null;
+  const dia = delPlan ? delPlan.dia : null;
+
+  /* Guarda en el registro de esa fecha. Con repintar: false solo escribe (campos de texto). */
+  function guardar(cambio, { repintar = true } = {}) {
+    try {
+      almacen.actualizar(d => {
+        const r = d.dias[fecha] ??= { comidas: {}, series: {}, estudio: {}, habitos: {} };
+        for (const k of ['comidas', 'series', 'estudio', 'habitos']) r[k] ??= {};
+        cambio(r, d);
+      });
+    } catch (e) {
+      aviso(e.message);
+      return false;
+    }
+    if (repintar) ctx.refrescar();
+    return true;
+  }
+
   /* ---------- Tarjetas plegables ---------- */
 
   function tarjeta(id, titulo, estado, completa, ...cuerpo) {
@@ -118,7 +149,7 @@ export function pintar(contenedor, ctx) {
     const p = pista();
     const t = tarjeta('peso', 'Peso', reg.peso != null ? numero(reg.peso) + ' kg' : 'Sin apuntar', reg.peso != null,
       el('form', { class: 'fila-campo', onsubmit: e => { e.preventDefault(); campo.blur(); } },
-        el('label', { for: 'campo-peso', class: 'etiqueta' }, 'Peso de hoy'),
+        el('label', { for: 'campo-peso', class: 'etiqueta' }, esHoy ? 'Peso de hoy' : 'Peso del día'),
         el('span', { class: 'con-unidad' }, campo, el('span', { class: 'unidad' }, 'kg'))),
       p);
     campo.addEventListener('change', () => {
@@ -147,7 +178,7 @@ export function pintar(contenedor, ctx) {
   }
 
   function ultimoPeso() {
-    const fechas = Object.keys(datos.dias).filter(f => f < hoy && datos.dias[f].peso != null).sort();
+    const fechas = Object.keys(datos.dias).filter(f => f < fecha && datos.dias[f].peso != null).sort();
     return fechas.length ? numero(datos.dias[fechas.at(-1)].peso) : null;
   }
 
@@ -204,29 +235,34 @@ export function pintar(contenedor, ctx) {
   function tarjetaEntreno(entreno) {
     if (!entreno) {
       return tarjeta('entreno', 'Entreno', 'Descanso', true,
-        el('p', null, 'Hoy toca descanso. El cuerpo también progresa mientras recupera.'));
+        el('p', null, esHoy ? 'Hoy toca descanso. El cuerpo también progresa mientras recupera.' : 'Día de descanso.'));
     }
     const ejercicios = entreno.ejercicios || [];
     if (!ejercicios.length) {
       return tarjeta('entreno', 'Entreno', reg.entrenoHecho ? 'Hecho' : 'Pendiente', reg.entrenoHecho === true,
         entreno.nombre ? el('h3', { class: 'subtitulo' }, entreno.nombre) : null,
-        cardioConHecho(ctx, entreno, reg));
+        cardioConHecho(ctx, entreno, reg, fecha));
     }
     const hechos = ejercicios.filter(e => (reg.series[e.ejercicio]?.hechas?.length || 0) >= e.series).length;
     const empezado = ejercicios.some(e => reg.series[e.ejercicio]?.hechas?.length);
     return tarjeta('entreno', 'Entreno', hechos + ' de ' + ejercicios.length, hechos === ejercicios.length,
       entreno.nombre ? el('h3', { class: 'subtitulo' }, entreno.nombre) : null,
       el('ul', { class: 'lista lista-simple' }, ejercicios.map(e => {
-        const hechas = reg.series[e.ejercicio]?.hechas?.length || 0;
+        const series = reg.series[e.ejercicio]?.hechas || [];
         const objetivo = reg.series[e.ejercicio]?.objetivo ||
           { series: e.series, reps: e.reps, peso: pesoObjetivoEfectivo(plan, e, datos.ajustesEntreno) };
-        return el('li', { class: 'ejercicio-resumen' + (hechas >= e.series ? ' hecho' : '') },
+        // De un día pasado se enseña lo que se hizo; de hoy o de un día futuro, el objetivo.
+        const texto = esHoy || futuro ? textoObjetivo(objetivo)
+          : series.length ? 'Hecho: ' + resumenSesion(series) : textoObjetivo(objetivo) + ', sin apuntar';
+        return el('li', { class: 'ejercicio-resumen' + (series.length >= e.series ? ' hecho' : '') },
           el('span', null, plan.ejercicios?.[e.ejercicio]?.nombre ?? e.ejercicio),
-          el('span', { class: 'suave' }, textoObjetivo(objetivo)));
+          el('span', { class: 'suave' }, texto));
       })),
       (entreno.cardio || []).length ? el('p', { class: 'suave' }, 'Además: ' + entreno.cardio.map(textoCardio).join('; ')) : null,
-      el('button', { type: 'button', class: 'boton ancho', onclick: () => ctx.ir('entreno') },
-        hechos === ejercicios.length ? 'Ver la sesión' : empezado ? 'Seguir' : 'Empezar'));
+      // El modo gimnasio apunta en la sesión de hoy; para otro día solo se consulta.
+      esHoy ? el('button', { type: 'button', class: 'boton ancho', onclick: () => ctx.ir('entreno') },
+        hechos === ejercicios.length ? 'Ver la sesión' : empezado ? 'Seguir' : 'Empezar')
+        : futuro ? el('p', { class: 'suave' }, 'Las series se apuntan ese día en el modo gimnasio.') : null);
   }
 
   // Estudio
@@ -341,8 +377,6 @@ export function pintar(contenedor, ctx) {
       nota);
   }
 
-  /* ---------- Montaje ---------- */
-
   const tarjetas = [tarjetaPeso()];
   if (dia) {
     if (dia.comidas?.length) tarjetas.push(tarjetaComidas(dia.comidas));
@@ -353,22 +387,11 @@ export function pintar(contenedor, ctx) {
   tarjetas.push(tarjetaEnergia());
 
   contenedor.replaceChildren(...[
-    el('header', { class: 'cabecera-dia' },
-      el('h1', { class: 'titulo' }, mayuscula(fechaLarga(hoy)))),
-    plan?.notaEntrenador ? el('figure', { class: 'nota-entrenador' },
-      el('blockquote', null, el('p', null, plan.notaEntrenador)),
-      el('figcaption', null, 'Nota del entrenador')) : null,
-    rotulos.length || ctx.pideContraseña ? el('div', { class: 'rotulos' },
-      rotulos.map(t => el('p', { class: 'rotulo' }, t)),
-      ctx.pideContraseña ? el('a', { class: 'rotulo rotulo-enlace', href: '#contraseña' },
-        'Hay un plan publicado que aún no se ha abierto. Escribe la contraseña para verlo') : null) : null,
-    avisos.length ? el('ul', { class: 'avisos', 'aria-label': 'Avisos' }, avisos.map(tarjetaAviso)) : null,
-    DIAS_RESUMEN.includes(nombreDia(hoy)) ? el('a', { class: 'tarjeta-claude', href: '#ajustes' },
-      el('strong', null, 'Copiar para Claude'),
-      el('span', null, 'Prepara el resumen de la semana para pegarlo en el chat y recibir el plan siguiente.')) : null,
     !dia ? el('div', { class: 'vacio' },
-      el('p', null, plan ? 'Hoy no hay nada planificado.' : 'Todavía no hay ningún plan cargado.'),
-      el('p', { class: 'suave' }, 'Cuando llegue el plan nuevo lo verás aquí. Mientras tanto puedes apuntar el peso, los hábitos y cómo te encuentras.')) : null,
+      el('p', null, !plan ? 'Todavía no hay ningún plan cargado.' : esHoy ? 'Hoy no hay nada planificado.' : 'Este día no tiene nada planificado.'),
+      el('p', { class: 'suave' }, esHoy
+        ? 'Cuando llegue el plan nuevo lo verás aquí. Mientras tanto puedes apuntar el peso, los hábitos y cómo te encuentras.'
+        : 'Puedes apuntar igualmente el peso, los hábitos y cómo te encontraste.')) : null,
     el('div', { class: 'tarjetas' }, tarjetas)
   ].filter(Boolean));
 }

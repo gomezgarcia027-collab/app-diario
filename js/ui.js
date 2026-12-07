@@ -32,3 +32,14 @@ export function aviso(texto) {
   clearTimeout(temporizador);
   temporizador = setTimeout(() => caja.replaceChildren(), 2600);
 }
+
+/* Copia texto al portapapeles; false si el navegador no deja (entonces se ofrece el texto para copiarlo a mano). */
+export async function copiarTexto(texto) {
+  try {
+    if (!navigator.clipboard?.writeText) return false;
+    await navigator.clipboard.writeText(texto);
+    return true;
+  } catch {
+    return false;
+  }
+}

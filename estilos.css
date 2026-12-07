@@ -487,6 +487,134 @@ input.num:focus { border-color: var(--pino); outline: none; box-shadow: 0 0 0 3p
 .descanso-tiempo { flex: 1; font-size: 2rem; font-weight: 750; font-variant-numeric: tabular-nums; }
 .descanso .boton.secundario { background: color-mix(in srgb, var(--fondo) 18%, transparent); color: var(--fondo); }
 
+/* ---------- Bloques comunes (Compra, Estudios, Progreso, Ajustes) ---------- */
+
+.bloque {
+  padding: 16px;
+  border-radius: var(--radio);
+  background: var(--superficie);
+  border: 1px solid var(--linea);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.bloque h2 { font-size: 1.125rem; font-weight: 700; }
+.segmentos.dos { grid-template-columns: 1fr 1fr; }
+.oculto { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip-path: inset(50%); }
+.oculto:focus-visible + label { outline: 3px solid var(--pino); outline-offset: 2px; }
+select.campo { appearance: none; -webkit-appearance: none; padding-right: 36px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--suave) 50%), linear-gradient(135deg, var(--suave) 50%, transparent 50%);
+  background-position: right 18px center, right 12px center; background-size: 6px 6px; background-repeat: no-repeat; }
+label.boton { cursor: pointer; }
+
+/* ---------- Semana ---------- */
+
+.dia { display: flex; flex-direction: column; gap: 16px; }
+
+.navegador { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.navegador p { display: flex; flex-direction: column; align-items: center; text-align: center; }
+
+.dias {
+  border-radius: var(--radio);
+  background: var(--superficie);
+  border: 1px solid var(--linea);
+  overflow: hidden;
+}
+.dias li + li { border-top: 1px solid var(--linea); }
+.dia-fila {
+  width: 100%;
+  min-height: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 16px;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.dia-fila.hoy { background: var(--pino-tenue); }
+.dia-nombre { font-weight: 650; display: flex; align-items: center; gap: 8px; }
+.dia-hoy { font-size: 0.75rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--pino); color: var(--sobre-pino); }
+.dia-resumen { color: var(--suave); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.dia-fila.futuro .dia-nombre { color: var(--suave); }
+
+.volver {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--pino);
+  font-weight: 650;
+}
+
+/* ---------- Compra ---------- */
+
+.cantidad { color: var(--suave); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tachada .casilla-titulo { text-decoration: line-through; color: var(--suave); }
+.tachada .cantidad { text-decoration: line-through; }
+
+/* ---------- Estudios ---------- */
+
+.examen-cabecera { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.cuenta-atras {
+  flex: none;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--hundido);
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+.cuenta-atras.pronto { background: var(--ambar-tenue); color: var(--ambar); }
+.tema-estado { color: var(--suave); font-size: 0.9375rem; }
+.marcada .tema-estado { color: var(--pino); }
+.vencido .tema-estado { color: var(--error); font-weight: 600; }
+
+/* ---------- Progreso ---------- */
+
+.figura { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.figura figcaption { font-size: 0.9375rem; }
+.grafica { width: 100%; height: auto; display: block; overflow: visible; }
+.grafica-rejilla { stroke: var(--linea); stroke-width: 1; }
+.grafica-eje { fill: var(--suave); font-size: 11px; font-family: var(--letra); font-variant-numeric: tabular-nums; }
+.grafica-referencia { stroke: var(--ambar-borde); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.grafica-referencia-texto { fill: var(--ambar); font-size: 11px; font-weight: 600; font-family: var(--letra); }
+.grafica-linea { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.grafica-linea.grafica-serie-0 { stroke: var(--pino); }
+.grafica-linea.grafica-serie-1 { stroke: var(--pino); }
+.grafica-punto.grafica-serie-0 { fill: var(--suave); opacity: 0.7; }
+.grafica-punto.grafica-serie-1 { fill: var(--pino); }
+/* En la de un solo ejercicio (serie 0 con línea y puntos) los puntos van en el color de la línea. */
+.grafica-linea.grafica-serie-0 ~ .grafica-punto.grafica-serie-0 { fill: var(--pino); opacity: 1; }
+
+.leyenda { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.8125rem; color: var(--suave); }
+.leyenda li { display: flex; align-items: center; gap: 6px; }
+.muestra { width: 16px; height: 0; border-top: 2.5px solid var(--pino); }
+.muestra.punto { width: 7px; height: 7px; border: 0; border-radius: 50%; background: var(--suave); opacity: 0.7; }
+.muestra.referencia { border-top: 2px dashed var(--ambar-borde); }
+
+.cumple-area { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.cumple-area + .cumple-area { padding-top: 12px; border-top: 1px solid var(--linea); }
+.cumple-area figcaption { display: flex; justify-content: space-between; }
+.cumple-barras { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+.cumple-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.cumple-hueco { width: 100%; height: 56px; border-radius: 6px; background: var(--hundido); display: flex; align-items: flex-end; overflow: hidden; }
+.cumple-relleno { width: 100%; background: var(--pino); border-radius: 6px 6px 0 0; }
+.cumple-col:last-child .cumple-relleno { background: var(--pino-hondo); }
+.sin-dato .cumple-hueco { background: repeating-linear-gradient(135deg, var(--hundido) 0 4px, transparent 4px 8px); }
+.cumple-etiqueta { font-size: 0.6875rem; color: var(--suave); font-variant-numeric: tabular-nums; }
+.cumple-resumen { font-size: 0.8125rem; }
+
+/* ---------- Ajustes ---------- */
+
+.vista-previa { font: 0.8125rem/1.45 ui-monospace, "SF Mono", Menlo, monospace; background: var(--fondo); }
+.desplegable summary { min-height: 44px; display: flex; align-items: center; color: var(--pino); font-weight: 600; cursor: pointer; }
+.desplegable[open] summary { margin-bottom: 6px; }
+.copiado { color: var(--pino); font-weight: 600; }
+.copiado:empty { display: none; }
+.pasos { list-style: decimal; padding-left: 1.4em; display: flex; flex-direction: column; gap: 6px; }
+
 /* ---------- Contraseña ---------- */
 
 .contraseña { display: flex; flex-direction: column; gap: 16px; padding-top: 8vh; }

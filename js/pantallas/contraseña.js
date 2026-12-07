@@ -21,6 +21,7 @@ export function pintar(contenedor, ctx) {
     if (r.ok) {
       aviso('Plan abierto');
       await ctx.recargarPlan();
+      ctx.ir('hoy');   // si se llegó desde Ajustes, la ruta seguiría en #contraseña
       return;
     }
     error.textContent = r.error === 'Contraseña incorrecta'
@@ -47,6 +48,9 @@ export function pintar(contenedor, ctx) {
     ctx.plan && ctx.origen === 'copia'
       ? el('p', { class: 'suave' }, 'Mientras tanto puedes seguir con la última copia del plan guardada en el móvil.')
       : null,
-    el('button', { type: 'button', class: 'enlace', onclick: seguirConEjemplo },
-      ctx.plan && ctx.origen === 'copia' ? 'Seguir con la copia guardada' : 'Seguir con el plan de ejemplo')));
+    // Con el plan ya abierto (se llegó desde Ajustes) no hay nada que «seguir»: se vuelve.
+    ctx.origen === 'red'
+      ? el('button', { type: 'button', class: 'enlace', onclick: () => ctx.ir('ajustes') }, 'Volver a Ajustes')
+      : el('button', { type: 'button', class: 'enlace', onclick: seguirConEjemplo },
+        ctx.plan && ctx.origen === 'copia' ? 'Seguir con la copia guardada' : 'Seguir con el plan de ejemplo')));
 }

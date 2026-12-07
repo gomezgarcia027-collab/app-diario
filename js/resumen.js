@@ -5,6 +5,7 @@ import { diaDelPlan, pesoObjetivoEfectivo } from './plan.js';
 import { todosLosAvisos } from './robots/index.js';
 import { media7 } from './robots/peso-habitos.js';
 import { estadoExamenes } from './robots/examenes.js';
+import { cumplimientoFechas, minutosHechos } from './cumplimiento.js';
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio',
   'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -34,12 +35,6 @@ function cabecera(inicio, hoy) {
 }
 
 const registro = (datos, fecha) => datos.dias?.[fecha] || {};
-const hayEntrenoHecho = (reg, entreno) =>
-  reg.entrenoHecho === true ||
-  (entreno.ejercicios || []).some(e => (reg.series?.[e.ejercicio]?.hechas || []).length > 0);
-// Misma regla que el robot de peso y hábitos.
-const cumple = (habito, valor) =>
-  habito.tipo === 'cantidad' ? typeof valor === 'number' && valor >= habito.meta : valor === true;
 
 function seccionPeso(datos, fechas) {
   const porDia = fechas.map(f => `${dia3(f)} ${numODash(registro(datos, f).peso)}`).join(' · ');
@@ -49,37 +44,11 @@ function seccionPeso(datos, fechas) {
 }
 
 function seccionCumplimiento(plan, datos, fechas) {
-  let comidasPlan = 0, comidasHechas = 0, sesionesPlan = 0, sesionesHechas = 0;
-  let minPlan = 0, minHechos = 0, habitosCumplidos = 0;
-  const habitos = plan.habitos || [];
-  for (const f of fechas) {
-    const reg = registro(datos, f);
-    const d = diaDelPlan(plan, f)?.dia;
-    for (const c of d?.comidas || []) {
-      comidasPlan++;
-      if (reg.comidas?.[c.id]?.estado === 'hecha') comidasHechas++;
-    }
-    if (d?.entreno) {
-      sesionesPlan++;
-      if (hayEntrenoHecho(reg, d.entreno)) sesionesHechas++;
-    }
-    for (const b of d?.estudio || []) {
-      minPlan += b.minutos || 0;
-      minHechos += minutosHechos(reg, b);
-    }
-    for (const h of habitos) if (cumple(h, reg.habitos?.[h.id])) habitosCumplidos++;
-  }
-  const habitosTotal = habitos.length * fechas.length;
-  return `Comidas ${comidasHechas}/${comidasPlan}${pct(comidasHechas, comidasPlan)} · ` +
-    `Entreno ${sesionesHechas}/${sesionesPlan} sesiones · ` +
-    `Estudio ${duracion(minHechos)} de ${duracion(minPlan)}${pct(minHechos, minPlan)} · ` +
-    `Hábitos ${habitosCumplidos}/${habitosTotal}${pct(habitosCumplidos, habitosTotal)}`;
-}
-
-function minutosHechos(reg, bloque) {
-  const r = reg.estudio?.[bloque.id];
-  if (r?.hecho !== true) return 0;
-  return typeof r.minutos === 'number' ? r.minutos : (bloque.minutos || 0);
+  const { comidas, entreno, estudio, habitos } = cumplimientoFechas(plan, datos, fechas);
+  return `Comidas ${comidas.hecho}/${comidas.plan}${pct(comidas.hecho, comidas.plan)} · ` +
+    `Entreno ${entreno.hecho}/${entreno.plan} sesiones · ` +
+    `Estudio ${duracion(estudio.hecho)} de ${duracion(estudio.plan)}${pct(estudio.hecho, estudio.plan)} · ` +
+    `Hábitos ${habitos.hecho}/${habitos.plan}${pct(habitos.hecho, habitos.plan)}`;
 }
 
 function seccionComidas(plan, datos, fechas) {
