@@ -33,6 +33,8 @@ export function pintar(contenedor, ctx) {
 function abrir(ctx, fecha) {
   estado.abierto = estado.abierto === fecha ? null : fecha;
   ctx.refrescar();
+  // El repintado sustituye el botón: se devuelve el foco a la fila del día tocado.
+  document.querySelector('[data-fecha="' + fecha + '"]')?.focus({ preventScroll: true });
 }
 
 const AREAS_BARRAS = [['comidas', 'area-comida', 'Comidas'], ['entreno', 'area-entreno', 'Entreno'],
@@ -79,10 +81,10 @@ function pintarLista(contenedor, ctx) {
       const futuro = f > hoy;
       const abierto = estado.abierto === f;
       const c = cumplimientoDia(plan, datos, f);
-      const zona = abierto ? el('div', { class: 'dia dia-abierto' }) : null;
+      const zona = abierto ? el('div', { class: 'dia dia-abierto', id: 'dia-' + f }) : null;
       const li = el('li', null, el('button', {
         type: 'button', class: 'dia-fila' + (f === hoy ? ' hoy' : '') + (futuro ? ' futuro' : '') + (abierto ? ' abierto' : ''),
-        'aria-current': f === hoy ? 'date' : null, 'aria-expanded': abierto ? 'true' : 'false', onclick: () => abrir(ctx, f)
+        'aria-current': f === hoy ? 'date' : null, 'aria-expanded': abierto ? 'true' : 'false', 'aria-controls': 'dia-' + f, 'data-fecha': f, onclick: () => abrir(ctx, f)
       },
         el('span', { class: 'dia-nombre' }, mayuscula(nombreDia(f)) + ' ' + diaMes(f), f === hoy ? el('span', { class: 'dia-hoy' }, 'Hoy') : null),
         el('span', { class: 'dia-resumen' }, textoDia(c, futuro)),
