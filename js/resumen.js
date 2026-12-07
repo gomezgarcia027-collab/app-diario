@@ -13,7 +13,9 @@ const MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 's
 
 // Número con coma decimal y sin ",0" final.
 const num = (x, decimales = 2) => String(Number(x.toFixed(decimales))).replace('.', ',');
-const numODash = x => (typeof x === 'number' && Number.isFinite(x) ? num(x) : '—');
+const esNumero = x => typeof x === 'number' && Number.isFinite(x);
+const numODash = x => (esNumero(x) ? num(x) : '—');
+const positivo = x => esNumero(x) && x > 0;
 const dia3 = fecha => nombreDia(fecha).slice(0, 3);
 const diaDelMes = fecha => Number(fecha.slice(8));
 const mesDe = fecha => MESES[Number(fecha.slice(5, 7)) - 1];
@@ -79,7 +81,7 @@ function seccionEntreno(plan, datos, fechas) {
       ejercicios.get(e.ejercicio).dias.push({ fecha: f, hechas: reg.series?.[e.ejercicio]?.hechas || [] });
     }
     for (const c of entreno.cardio || []) {
-      const medida = [c.minutos ? c.minutos + ' min' : '', c.km ? num(c.km) + ' km' : ''].filter(Boolean).join(' · ');
+      const medida = [positivo(c.minutos) ? num(c.minutos) + ' min' : '', positivo(c.km) ? num(c.km) + ' km' : ''].filter(Boolean).join(' · ');
       cardio.push(`Cardio ${c.nombre}${medida ? ' ' + medida : ''} — ${dia3(f)}: ${reg.entrenoHecho === true ? 'hecho' : 'sin apuntar'}`);
     }
   }
@@ -87,8 +89,10 @@ function seccionEntreno(plan, datos, fechas) {
   for (const [clave, { objetivo, dias }] of ejercicios) {
     const nombre = plan.ejercicios?.[clave]?.nombre || clave;
     const sesiones = dias.map(({ fecha, hechas }) => `${dia3(fecha)}: ` +
-      (hechas.length ? hechas.map(s => `${num(s.kg)}×${s.reps}`).join(', ') : 'sin apuntar')).join(' · ');
-    lineas.push(`${nombre} — plan ${objetivo.series}×${objetivo.reps} @ ${num(objetivo.peso)} kg — ${sesiones}`);
+      (hechas.length ? hechas.map(s => `${numODash(s.kg)}×${s.reps}`).join(', ') : 'sin apuntar')).join(' · ');
+    // Sin peso (ejercicio con el propio cuerpo) no se escribe «@ … kg», como en la pantalla.
+    const peso = positivo(objetivo.peso) ? ` @ ${num(objetivo.peso)} kg` : '';
+    lineas.push(`${nombre} — plan ${objetivo.series}×${objetivo.reps}${peso} — ${sesiones}`);
   }
   lineas.push(...cardio);
   return lineas.length ? lineas : ['(sin entreno esta semana)'];

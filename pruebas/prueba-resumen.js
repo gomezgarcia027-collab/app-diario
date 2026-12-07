@@ -146,5 +146,25 @@ const sinEntreno = generarResumen(plan, { dias: {} }, '2026-12-08', '2026-12-08'
 assert.ok(sinEntreno.includes('== Entreno ==\n(sin entreno esta semana)'));
 ok('semana sin entreno');
 
+// Ejercicio con el propio cuerpo (sin peso) y días de solo cardio sin «ejercicios».
+{
+  const p = structuredClone(plan);
+  p.ejercicios.dominadas = { nombre: 'Dominadas', tipo: 'compuesto' };
+  p.semanas[1].dias['2026-12-07'].entreno.ejercicios.push({ ejercicio: 'dominadas', series: 3, reps: 8 });
+  p.semanas[1].dias['2026-12-08'].entreno = { nombre: 'Correr', cardio: [{ nombre: 'Carrera', minutos: 30 }] };
+  p.semanas[1].dias['2026-12-12'].entreno.cardio = [{ nombre: 'Bici', km: '20' }]; // de una copia antigua sin validar
+  const conSeries = { dias: { '2026-12-07': { series: { dominadas: { objetivo: { series: 3, reps: 8 }, hechas: [{ kg: 0, reps: 8 }, { kg: 0, reps: 7 }] } } } } };
+  const ent = d => {
+    const ls = generarResumen(p, d, '2026-12-07', '2026-12-13', '').split('\n');
+    const i = ls.indexOf('== Entreno ==');
+    return ls.slice(i + 1, ls.findIndex((l, k) => k > i && l.startsWith('== ')));
+  };
+  assert.ok(ent(conSeries).includes('Dominadas — plan 3×8 — lun: 0×8, 0×7'));
+  assert.ok(ent({ dias: {} }).includes('Dominadas — plan 3×8 — lun: sin apuntar'));
+  assert.ok(ent({ dias: {} }).includes('Cardio Carrera 30 min — mar: sin apuntar'));
+  assert.ok(ent({ dias: {} }).includes('Cardio Bici — sáb: sin apuntar'));
+  ok('ejercicio sin peso sale sin «@ kg»; cardio solo con minutos; km no numérico no rompe el resumen');
+}
+
 if (process.argv.includes('--mostrar')) console.log('\n' + r + '\n');
 console.log(n + ' pruebas de resumen correctas');

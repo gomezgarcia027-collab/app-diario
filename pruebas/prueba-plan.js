@@ -51,6 +51,54 @@ p = copia(); primerDia(p).comidas[0].ingredientes[0].nombre = 'ingrediente fuera
 assert.equal(validarPlan(p).ok, true);
 ok('un ingrediente fuera del catálogo no invalida el plan');
 
+// Ejercicios, cardio, hábitos y exámenes: lo que la app necesita para no romperse.
+const diaEntreno = p => Object.values(p.semanas[0].dias).find(d => d.entreno && d.entreno.ejercicios.length);
+const conEjercicio = cambio => { const q = copia(); cambio(diaEntreno(q).entreno.ejercicios[0]); return q; };
+for (const [cambio, texto] of [
+  [e => { delete e.series; }, 'series'],
+  [e => { e.series = 0; }, 'series'],
+  [e => { e.series = '4'; }, 'series'],
+  [e => { delete e.reps; }, 'repeticiones'],
+  [e => { e.reps = 2.5; }, 'repeticiones'],
+  [e => { e.peso = -5; }, 'peso'],
+  [e => { e.peso = '60'; }, 'peso'],
+  [e => { e.descanso = 'dos minutos'; }, 'descanso']
+]) {
+  const q = conEjercicio(cambio);
+  assert.equal(validarPlan(q).ok, false, texto);
+  assert.ok(errores(q).some(e => e.includes(texto) && e.includes('sentadilla')), texto);
+}
+ok('series y repeticiones enteras mayores que cero; peso y descanso numéricos si están');
+
+p = conEjercicio(e => { delete e.peso; delete e.descanso; delete e.nota; });
+assert.deepEqual(errores(p), []);
+p = conEjercicio(e => { e.peso = 0; });
+assert.deepEqual(errores(p), []);
+ok('un ejercicio sin peso (con el propio cuerpo) o con peso 0 es válido');
+
+const diaCardio = p => Object.values(p.semanas[0].dias).find(d => d.entreno && d.entreno.cardio.length);
+for (const [cambio, texto] of [
+  [c => { c.km = '5'; }, 'km'],
+  [c => { c.minutos = 'media hora'; }, 'minutos'],
+  [c => { delete c.nombre; }, 'nombre']
+]) {
+  const q = copia(); cambio(diaCardio(q).entreno.cardio[0]);
+  assert.ok(errores(q).some(e => e.includes('cardio') && e.includes(texto)), texto);
+}
+p = copia(); diaCardio(p).entreno.cardio = { nombre: 'Correr' };
+assert.ok(errores(p).some(e => e.includes('cardio') && e.includes('lista')));
+p = copia(); diaEntreno(p).entreno.ejercicios = 'sentadilla';
+assert.ok(errores(p).some(e => e.includes('ejercicios') && e.includes('lista')));
+p = copia(); delete diaCardio(p).entreno.cardio[0].km;
+assert.deepEqual(errores(p), []);
+ok('cardio con nombre, minutos y km numéricos; ejercicios y cardio son listas');
+
+p = copia(); delete p.habitos[0].nombre;
+assert.ok(errores(p).some(e => e.includes('agua') && e.includes('nombre')));
+p = copia(); delete p.examenes[0].asignatura;
+assert.ok(errores(p).some(e => e.includes('fis1') && e.includes('asignatura')));
+ok('hábito sin nombre y examen sin asignatura dan error');
+
 assert.equal(validarPlan(null).ok, false);
 assert.equal(validarPlan({}).ok, false);
 ok('entradas vacías no lanzan excepción');

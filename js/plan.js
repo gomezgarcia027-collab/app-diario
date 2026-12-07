@@ -11,6 +11,9 @@ const RE_FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const esFecha = f => typeof f === 'string' && RE_FECHA.test(f) &&
   sumarDias(f, 0) === f; // descarta fechas imposibles como 2026-02-30
 const esObjeto = x => x !== null && typeof x === 'object' && !Array.isArray(x);
+const esNumero = x => typeof x === 'number' && Number.isFinite(x);
+const esEnteroPositivo = x => Number.isInteger(x) && x > 0;
+const esTexto = x => typeof x === 'string' && x.trim() !== '';
 
 export function validarPlan(plan) {
   const errores = [];
@@ -28,6 +31,7 @@ export function validarPlan(plan) {
     if (!h || !h.id) return err('Hay un hábito sin id.');
     if (idsHabito.has(h.id)) err('El hábito «' + h.id + '» está repetido.');
     idsHabito.add(h.id);
+    if (!esTexto(h.nombre)) err('El hábito «' + h.id + '» no tiene nombre.');
     if (!TIPOS_HABITO.includes(h.tipo)) err('El hábito «' + h.id + '» tiene un tipo no válido: ' + h.tipo + '.');
     if (h.tipo === 'cantidad' && !(h.meta > 0)) err('El hábito «' + h.id + '» necesita una meta mayor que cero.');
   });
@@ -54,6 +58,7 @@ export function validarPlan(plan) {
     if (!x || !x.id) return err('Hay un examen sin id.');
     if (idsExamen.has(x.id)) err('El examen «' + x.id + '» está repetido.');
     idsExamen.add(x.id);
+    if (!esTexto(x.asignatura)) err('El examen «' + x.id + '» no tiene asignatura.');
     if (!esFecha(x.fecha)) err('El examen «' + x.id + '» tiene una fecha no válida.');
     (Array.isArray(x.temas) ? x.temas : []).forEach(t => {
       if (!t || !t.id) return err('El examen «' + x.id + '» tiene un tema sin id.');
@@ -96,11 +101,7 @@ export function validarPlan(plan) {
         });
       });
 
-      if (dia.entreno) {
-        (Array.isArray(dia.entreno.ejercicios) ? dia.entreno.ejercicios : []).forEach(e => {
-          if (!e || !ejercicios[e.ejercicio]) err('El entreno del ' + fecha + ' usa el ejercicio «' + (e && e.ejercicio) + '», que no está en plan.ejercicios.');
-        });
-      }
+      if (dia.entreno) validarEntreno(dia.entreno, fecha, ejercicios, err);
 
       const idsEstudio = new Set();
       (Array.isArray(dia.estudio) ? dia.estudio : []).forEach(b => {
@@ -115,6 +116,29 @@ export function validarPlan(plan) {
   });
 
   return { ok: errores.length === 0, errores };
+}
+
+/* Entreno de un día: ejercicios del catálogo con series y repeticiones enteras (peso y descanso
+   opcionales, numéricos) y cardio con nombre (minutos y km opcionales, numéricos). */
+function validarEntreno(entreno, fecha, catalogo, err) {
+  if (!esObjeto(entreno)) return err('El entreno del ' + fecha + ' no es válido.');
+  const { ejercicios = [], cardio = [] } = entreno;
+  if (!Array.isArray(ejercicios)) err('Los ejercicios del entreno del ' + fecha + ' deben ser una lista.');
+  else ejercicios.forEach(e => {
+    if (!e || !catalogo[e.ejercicio]) return err('El entreno del ' + fecha + ' usa el ejercicio «' + (e && e.ejercicio) + '», que no está en plan.ejercicios.');
+    const quien = 'El ejercicio «' + e.ejercicio + '» del ' + fecha;
+    if (!esEnteroPositivo(e.series)) err(quien + ' necesita un número de series entero mayor que cero.');
+    if (!esEnteroPositivo(e.reps)) err(quien + ' necesita un número de repeticiones entero mayor que cero.');
+    if (e.peso !== undefined && !(esNumero(e.peso) && e.peso >= 0)) err(quien + ' tiene un peso no válido (un número de kg, 0 o más).');
+    if (e.descanso !== undefined && !(esNumero(e.descanso) && e.descanso >= 0)) err(quien + ' tiene un descanso no válido (segundos, 0 o más).');
+  });
+  if (!Array.isArray(cardio)) err('El cardio del entreno del ' + fecha + ' debe ser una lista.');
+  else cardio.forEach(c => {
+    if (!esObjeto(c) || !esTexto(c.nombre)) return err('Un cardio del ' + fecha + ' no tiene nombre.');
+    for (const campo of ['minutos', 'km']) {
+      if (c[campo] !== undefined && !(esNumero(c[campo]) && c[campo] >= 0)) err('El cardio «' + c.nombre + '» del ' + fecha + ' tiene ' + campo + ' no numéricos.');
+    }
+  });
 }
 
 /* Día del plan para una fecha. Pasadas las semanas del plan se repite el mismo día de la última. */
