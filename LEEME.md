@@ -39,12 +39,25 @@ Viernes o sábado:
    git commit -m "Plan de la semana"
    git push
    ```
-4. El móvil descarga el plan nuevo al abrir la app (si hay conexión).
+4. El móvil descarga el plan nuevo al abrir la app, o al volver a ella si ha cambiado el día o ha pasado más de media hora (si hay conexión).
 
 Notas:
-- El plan va **cifrado** (AES-GCM). `plan/plan.json` (el plan en claro) está en `.gitignore` y nunca se sube; el script se niega a continuar si git lo tiene en el índice.
+- El plan va **cifrado** (AES-GCM). Todo `plan/` está en `.gitignore` salvo `ejemplo.json` y `plan.cifrado.json`, así que `plan/plan.json` (el plan en claro) y cualquier borrador nunca se suben; el script se niega además a continuar si git tiene `plan/plan.json` en el índice.
 - La contraseña vive en el Llavero de macOS. La primera vez, el script la pide.
 - Si cambias **código de la app** (no el plan), sube el número de `VERSION` en `sw.js` antes del commit; si no, los móviles seguirán con los archivos antiguos en caché.
+
+## Reglas para escribir plan.json
+`publicar-plan.js` rechaza el plan (y dice por qué) si no cumple esto:
+- **Obligatorio**: `version: 1`; `actualizado` (fecha `AAAA-MM-DD` de publicación); `habitos`, `examenes` (listas, pueden ir vacías); `ingredientes`, `ejercicios` (objetos); `semanas` (al menos una).
+- **Hábitos**: `id` único, `nombre`, `tipo` `"cantidad"` o `"si-no"`; con `"cantidad"`, `meta` mayor que 0. Opcional: `unidad`.
+- **Exámenes**: `id` único, `asignatura`, `fecha`. Temas (opcional): `id` único entre todos los exámenes y `limite` (fecha); conviene poner `nombre`.
+- **Catálogos**: cada ingrediente (clave en minúsculas) con `seccion`; cada ejercicio con `nombre` y `tipo` `"compuesto"` o `"aislamiento"` (opcional `incremento`).
+- **Semanas**: `inicio` en lunes y sin repetir; `dias` con fechas de esa semana.
+- **Comidas** (opcional): `id` único en el día, `momento` (`desayuno`, `comida`, `merienda`, `cena`, `snack`); cada ingrediente con `nombre`, `cantidad` mayor que 0 y `unidad` (`g`, `kg`, `ml`, `l`, `ud`).
+- **Entreno**: `null` (descanso) u objeto. `ejercicios` (lista): `ejercicio` del catálogo, `series` y `reps` enteros mayores que 0; opcionales `peso` (kg, 0 o más; sin peso = con el propio cuerpo), `descanso` (segundos) y `nota`. `cardio` (lista): `nombre`; opcionales `minutos` y `km` (números).
+- **Estudio** (opcional): `id` único en el día; `examen` y `tema`, si van, deben existir; `tipo` (`teoria`, `ejercicios`, `repaso`, `simulacro`).
+- Basta con la semana actual y la siguiente: el móvil guarda las semanas pasadas que el plan nuevo ya no trae.
+- Un plan nuevo anula los pesos aceptados en los avisos de progresión del plan anterior: manda el peso que traiga el plan.
 
 ## Copia de seguridad
 - **Más → Ajustes → Exportar**: guarda un archivo JSON con todos tus registros. Hazlo cada 2 semanas (la app avisa a los 14 días).
