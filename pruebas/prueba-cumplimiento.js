@@ -1,7 +1,7 @@
 /* Pruebas del cumplimiento (lo hecho frente a lo planificado). Uso: node pruebas/prueba-cumplimiento.js */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { cumplimientoDia, cumplimientoFechas, cumplimientoSemanas, porcentaje, textoDia } from '../js/cumplimiento.js';
+import { cumplimientoDia, cumplimientoFechas, cumplimientoSemanas, porcentaje, textoDia, comidasHechas } from '../js/cumplimiento.js';
 
 let n = 0;
 const ok = t => { n++; console.log('  ✓ ' + t); };
@@ -81,5 +81,12 @@ assert.equal(textoDia(cumplimientoDia(plan, datos, '2026-12-11'), true), '5 comi
 ok('textoDia de un día futuro: solo lo planificado');
 assert.equal(textoDia(sinPlan, false), 'sin plan · 0/4 hábitos');
 ok('textoDia sin plan');
+
+// La tarjeta «Comidas» de «Tu día» cuenta con la misma regla: solo las «hecha».
+const comidas7 = plan.semanas[1].dias['2026-12-07'].comidas;
+assert.equal(comidasHechas(datos.dias['2026-12-07'], comidas7), 4);
+assert.equal(comidasHechas(datos.dias['2026-12-08'], comidas7), 0);
+assert.equal(comidasHechas({}, comidas7), 0);
+ok('comidasHechas cuenta solo las marcadas «hecha» (no las saltadas ni las cambiadas)');
 
 console.log(n + ' pruebas de cumplimiento correctas');

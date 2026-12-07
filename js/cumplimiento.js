@@ -13,6 +13,10 @@ export const hayEntrenoHecho = (reg, entreno) =>
   reg.entrenoHecho === true ||
   (entreno.ejercicios || []).some(e => (reg.series?.[e.ejercicio]?.hechas || []).length > 0);
 
+/* Comidas de una lista marcadas «hecha» (las saltadas o cambiadas no cuentan). */
+export const comidasHechas = (reg, comidas) =>
+  comidas.filter(c => reg.comidas?.[c.id]?.estado === 'hecha').length;
+
 /* Misma regla que el robot de peso y hábitos. */
 export const cumpleHabito = (habito, valor) =>
   habito.tipo === 'cantidad' ? typeof valor === 'number' && valor >= habito.meta : valor === true;
@@ -30,10 +34,8 @@ export function cumplimientoDia(plan, datos, fecha) {
   const reg = registro(datos, fecha);
   const d = plan ? diaDelPlan(plan, fecha)?.dia : null;
   const c = { conPlan: !!d, ...vacio() };
-  for (const comida of d?.comidas || []) {
-    c.comidas.plan++;
-    if (reg.comidas?.[comida.id]?.estado === 'hecha') c.comidas.hecho++;
-  }
+  c.comidas.plan = (d?.comidas || []).length;
+  c.comidas.hecho = comidasHechas(reg, d?.comidas || []);
   if (d?.entreno) {
     c.entreno.plan = 1;
     if (hayEntrenoHecho(reg, d.entreno)) c.entreno.hecho = 1;

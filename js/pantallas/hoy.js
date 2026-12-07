@@ -9,6 +9,7 @@ import { leerNumero } from '../datos.js';
 import { ejecutarRobots, resolverAviso } from '../robots/index.js';
 import { numero, cantidad, textoObjetivo, textoCardio, pasoHabito, resumenSesion } from '../formato.js';
 import { cardioConHecho } from './entreno.js';
+import { comidasHechas } from '../cumplimiento.js';
 
 const MOMENTO = { desayuno: 'Desayuno', comida: 'Comida', merienda: 'Merienda', cena: 'Cena', snack: 'Snack' };
 const TIPO_ESTUDIO = { teoria: 'teoría', ejercicios: 'ejercicios', repaso: 'repaso', simulacro: 'simulacro' };
@@ -184,7 +185,7 @@ export function pintarDia(contenedor, ctx, fecha) {
 
   // Comidas
   function tarjetaComidas(comidas) {
-    const hechas = comidas.filter(c => reg.comidas[c.id]).length;
+    const hechas = comidasHechas(reg, comidas);
     return tarjeta('comidas', 'Comidas', hechas + ' de ' + comidas.length, hechas === comidas.length && comidas.length > 0,
       el('ul', { class: 'lista' }, comidas.map(filaComida)));
   }
