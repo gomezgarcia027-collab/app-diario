@@ -280,7 +280,7 @@ export function pintar(contenedor, ctx) {
   const ejercicioHecho = hechas.length >= objetivo.series;
   const ultimo = estado.indice === ejercicios.length - 1;
   const historial = ultimasSesiones(datos, e, fecha);
-  const ultimaVez = ultimasSesiones(datos, e, fecha, 1)[0];
+  const ultimaVez = historial[0];
   const siguiente = ultimo ? null : ejercicios[estado.indice + 1];
   const nombreSiguiente = siguiente ? (plan.ejercicios?.[siguiente.ejercicio]?.nombre ?? siguiente.ejercicio) : null;
 
