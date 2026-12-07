@@ -704,7 +704,7 @@ button.agenda-texto[aria-expanded="true"]::after { transform: translateY(-30%) r
   place-items: center;
 }
 input.num:focus { border-color: var(--pino); outline: none; box-shadow: 0 0 0 3px var(--pino-tenue); }
-.serie.actual .num { border: 2px solid var(--pino); }
+.serie.actual .num { border: 2px solid var(--entreno); }
 .serie.hecha .num { background: var(--pino-tenue); border-color: transparent; color: var(--pino-hondo); }
 .serie.pendiente { opacity: 0.45; }
 .serie.pendiente .num { background: transparent; border-style: dashed; }
@@ -734,25 +734,53 @@ input.num:focus { border-color: var(--pino); outline: none; box-shadow: 0 0 0 3p
   width: min(536px, calc(100% - 24px));
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 12px 12px 18px;
-  border-radius: 18px;
-  background: var(--tinta);
-  color: var(--fondo);
-  overflow: hidden;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: 22px;
+  background: var(--superficie);
+  color: var(--tinta);
+  border: 1px solid var(--linea);
   box-shadow: 0 10px 30px rgb(10 25 20 / 0.25);
 }
-.descanso-barra {
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 4px;
-  background: var(--pino);
-  transform-origin: left;
-  transition: transform 0.25s linear;
+.descanso-reloj { position: relative; width: 148px; height: 148px; flex: none; }
+.descanso-anillo { width: 100%; height: 100%; transform: rotate(-90deg); }
+.descanso-pista, .descanso-avance { fill: none; stroke-width: 9; }
+.descanso-pista { stroke: var(--entreno-tenue); }
+.descanso-avance { stroke: var(--entreno); stroke-linecap: round; transition: stroke-dashoffset 0.25s linear; }
+.descanso-centro { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.descanso-texto { font-weight: 600; font-size: 0.9375rem; }
+.descanso-tiempo { font-size: 2.5rem; line-height: 1.1; font-weight: 750; font-variant-numeric: tabular-nums; }
+.descanso-botones { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.descanso .boton { min-height: 56px; }
+.descanso .boton.secundario { background: var(--hundido); color: var(--tinta); }
+.gimnasio.descansando { padding-bottom: 190px; }
+
+/* Progreso, última vez, pasos y pie del modo gimnasio */
+.progreso { height: 8px; border-radius: 999px; background: var(--entreno-tenue); overflow: hidden; }
+.progreso-relleno { display: block; height: 100%; border-radius: inherit; background: var(--entreno); transition: width 0.25s ease; }
+.gimnasio-ultima { font-size: 1.125rem; font-weight: 600; color: var(--suave); font-variant-numeric: tabular-nums; }
+.gimnasio-pie { margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--linea); text-align: center; font-weight: 600; color: var(--suave); }
+
+.serie.actual { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 12px; border-radius: 18px; background: var(--entreno-tenue); }
+.serie.actual .serie-n { text-align: left; color: var(--tinta); }
+.actual-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.actual-campo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.paso { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; gap: 4px; align-items: center; }
+.paso .num { min-height: 64px; font-size: 2.25rem; padding: 0; }
+.paso-boton {
+  width: 56px;
+  height: 56px;
+  border: 1px solid var(--linea);
+  border-radius: 14px;
+  background: var(--superficie);
+  color: var(--tinta);
+  font-size: 1.75rem;
+  font-weight: 700;
 }
-.descanso-texto { font-weight: 600; }
-.descanso-tiempo { flex: 1; font-size: 2rem; font-weight: 750; font-variant-numeric: tabular-nums; }
-.descanso .boton.secundario { background: color-mix(in srgb, var(--fondo) 18%, transparent); color: var(--fondo); }
+.paso-boton:active { background: var(--hundido); }
+.serie.actual .serie-marcar { width: 100%; min-height: 64px; height: auto; font-size: 1.25rem; background: var(--entreno); color: var(--superficie); }
+.serie.actual .serie-marcar:active { filter: brightness(0.9); transform: scale(0.98); }
 
 /* ---------- Bloques comunes (Compra, Estudios, Progreso, Ajustes) ---------- */
 
@@ -939,4 +967,4 @@ label.boton { cursor: pointer; }
 .temp-botones .boton { flex: 1; }
 .temp-hecho-titulo { color: var(--estudio, #2f5fa8); font-size: 2rem; margin-top: 24px; }
 .temp .boton.ancho { max-width: 360px; }
-@media (prefers-reduced-motion: reduce) { .temp-avance { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .temp-avance, .descanso-avance, .progreso-relleno { transition: none; } }

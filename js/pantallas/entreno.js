@@ -48,11 +48,46 @@ function arrancarReloj() {
     if (!estado.descanso) { clearInterval(reloj); reloj = null; return; }
     const s = restante();
     const tiempo = document.getElementById('descanso-tiempo');
-    const barra = document.getElementById('descanso-barra');
     if (tiempo) tiempo.textContent = minSeg(s);
-    if (barra) barra.style.transform = 'scaleX(' + (s / estado.descanso.total) + ')';
+    pintarAnillo(s);
     if (s <= 0) terminarDescanso(true);
   }, 250);
+}
+
+const NS_SVG = 'http://www.w3.org/2000/svg';
+const RADIO_ANILLO = 54;
+const LONGITUD_ANILLO = 2 * Math.PI * RADIO_ANILLO;
+
+/* Deja el anillo con la fracción que queda de descanso (calculada con la marca de hora). */
+function pintarAnillo(s) {
+  const avance = document.getElementById('descanso-anillo');
+  if (!avance || !estado.descanso) return;
+  const fraccion = Math.min(1, Math.max(0, s / estado.descanso.total));
+  avance.style.strokeDashoffset = String(LONGITUD_ANILLO * (1 - fraccion));
+}
+
+function sumarDescanso() {
+  if (!estado.descanso) return;
+  estado.descanso.fin += 15000;
+  estado.descanso.total += 15;
+  const s = restante();
+  const tiempo = document.getElementById('descanso-tiempo');
+  if (tiempo) tiempo.textContent = minSeg(s);
+  pintarAnillo(s);
+}
+
+function anilloDescanso(s) {
+  const c = (nombre, atributos) => {
+    const nodo = document.createElementNS(NS_SVG, nombre);
+    for (const [k, v] of Object.entries(atributos)) nodo.setAttribute(k, v);
+    return nodo;
+  };
+  const svg = c('svg', { viewBox: '0 0 120 120', class: 'descanso-anillo', 'aria-hidden': 'true' });
+  svg.append(
+    c('circle', { class: 'descanso-pista', cx: 60, cy: 60, r: RADIO_ANILLO }),
+    c('circle', { class: 'descanso-avance', id: 'descanso-anillo', cx: 60, cy: 60, r: RADIO_ANILLO, 'stroke-dasharray': LONGITUD_ANILLO.toFixed(2) }));
+  svg.lastChild.style.strokeDashoffset = String(LONGITUD_ANILLO * (1 - Math.min(1, s / estado.descanso.total)));
+  return svg;
 }
 
 function terminarDescanso(acabado) {
@@ -72,10 +107,14 @@ function panelDescanso() {
   const s = restante();
   arrancarReloj();
   return el('div', { class: 'descanso', id: 'descanso', role: 'timer', 'aria-label': 'Descanso' },
-    el('div', { class: 'descanso-barra', id: 'descanso-barra', style: 'transform: scaleX(' + (s / estado.descanso.total) + ')' }),
-    el('span', { class: 'descanso-texto' }, 'Descanso'),
-    el('span', { class: 'descanso-tiempo', id: 'descanso-tiempo' }, minSeg(s)),
-    el('button', { type: 'button', class: 'boton secundario', onclick: () => terminarDescanso(false) }, 'Saltar'));
+    el('div', { class: 'descanso-reloj' },
+      anilloDescanso(s),
+      el('div', { class: 'descanso-centro' },
+        el('span', { class: 'descanso-texto' }, 'Descanso'),
+        el('span', { class: 'descanso-tiempo', id: 'descanso-tiempo' }, minSeg(s)))),
+    el('div', { class: 'descanso-botones' },
+      el('button', { type: 'button', class: 'boton secundario', onclick: sumarDescanso }, '+15 s'),
+      el('button', { type: 'button', class: 'boton secundario', onclick: () => terminarDescanso(false) }, 'Saltar')));
 }
 
 export function pintar(contenedor, ctx) {
@@ -169,6 +208,22 @@ export function pintar(contenedor, ctx) {
     return c;
   }
 
+  // Los − y + de la serie que se está apuntando: tocan el campo y lo que hay en la edición.
+  function paso(campo, edicionClave, delta, decimales, minimo = 0) {
+    const actual = leerNumero(String(campo.value));
+    const nuevo = Math.max(minimo, Math.round(((actual ?? 0) + delta) * 100) / 100);
+    const texto = decimales ? numero(nuevo) : String(Math.round(nuevo));
+    campo.value = texto;
+    edicion[edicionClave] = texto;
+  }
+  function campoConPasos(valor, etiqueta, modo, clave, delta, decimales) {
+    const c = campoNumero(valor, etiqueta, modo, c => c.addEventListener('input', () => { edicion[clave] = c.value; }));
+    return el('div', { class: 'paso' },
+      el('button', { type: 'button', class: 'paso-boton', 'aria-label': 'Menos: ' + etiqueta, onclick: () => paso(c, clave, -delta, decimales) }, '−'),
+      c,
+      el('button', { type: 'button', class: 'paso-boton', 'aria-label': 'Más: ' + etiqueta, onclick: () => paso(c, clave, delta, decimales) }, '+'));
+  }
+
   const filas = [];
   const total = Math.max(objetivo.series, hechas.length);
   for (let i = 0; i < total; i++) {
@@ -182,11 +237,14 @@ export function pintar(contenedor, ctx) {
         el('span', { class: 'serie-n' }, n), kg, el('span', { class: 'por' }, 'kg ×'), reps,
         el('span', { class: 'serie-ok', 'aria-label': 'Serie ' + n + ' hecha' }, '✓')));
     } else if (i === hechas.length) {
-      const kg = campoNumero(valores.kg, 'Kilos de la serie ' + n, 'decimal', c => c.addEventListener('input', () => { edicion.kg = c.value; }));
-      const reps = campoNumero(valores.reps, 'Repeticiones de la serie ' + n, 'numeric', c => c.addEventListener('input', () => { edicion.reps = c.value; }));
+      const kg = campoConPasos(valores.kg, 'Kilos de la serie ' + n, 'decimal', 'kg', 2.5, true);
+      const reps = campoConPasos(valores.reps, 'Repeticiones de la serie ' + n, 'numeric', 'reps', 1, false);
       filas.push(el('li', { class: 'serie actual' },
-        el('span', { class: 'serie-n' }, n), kg, el('span', { class: 'por' }, 'kg ×'), reps,
-        el('button', { type: 'button', class: 'serie-marcar', 'aria-label': 'Guardar la serie ' + n, onclick: marcar }, '✓')));
+        el('span', { class: 'serie-n' }, 'Serie ' + n),
+        el('div', { class: 'actual-campos' },
+          el('div', { class: 'actual-campo' }, el('span', { class: 'por' }, 'Kilos'), kg),
+          el('div', { class: 'actual-campo' }, el('span', { class: 'por' }, 'Repeticiones'), reps)),
+        el('button', { type: 'button', class: 'serie-marcar', 'aria-label': 'Guardar la serie ' + n, onclick: marcar }, 'Guardar serie ✓')));
     } else {
       filas.push(el('li', { class: 'serie pendiente', 'aria-hidden': 'true' },
         el('span', { class: 'serie-n' }, n),
@@ -222,17 +280,25 @@ export function pintar(contenedor, ctx) {
   const ejercicioHecho = hechas.length >= objetivo.series;
   const ultimo = estado.indice === ejercicios.length - 1;
   const historial = ultimasSesiones(datos, e, fecha);
+  const ultimaVez = ultimasSesiones(datos, e, fecha, 1)[0];
+  const siguiente = ultimo ? null : ejercicios[estado.indice + 1];
+  const nombreSiguiente = siguiente ? (plan.ejercicios?.[siguiente.ejercicio]?.nombre ?? siguiente.ejercicio) : null;
 
-  contenedor.replaceChildren(el('div', { class: 'gimnasio' },
+  contenedor.replaceChildren(el('div', { class: 'gimnasio' + (estado.descanso ? ' descansando' : '') },
     el('header', { class: 'gimnasio-cabecera' },
       el('button', { type: 'button', class: 'boton-redondo', 'aria-label': 'Ejercicio anterior', disabled: estado.indice === 0, onclick: () => ir(-1) }, '‹'),
       el('p', null,
         el('strong', null, entreno.nombre || 'Entreno'),
         el('span', { class: 'suave' }, 'Ejercicio ' + (estado.indice + 1) + ' de ' + ejercicios.length)),
       el('button', { type: 'button', class: 'boton-redondo', 'aria-label': 'Ejercicio siguiente', disabled: ultimo, onclick: () => ir(1) }, '›')),
+    el('div', {
+      class: 'progreso', role: 'progressbar', 'aria-label': 'Progreso de la sesión',
+      'aria-valuemin': '0', 'aria-valuemax': String(ejercicios.length), 'aria-valuenow': String(estado.indice + 1)
+    }, el('span', { class: 'progreso-relleno', style: 'width: ' + Math.round((estado.indice + 1) / ejercicios.length * 100) + '%' })),
     fecha !== hoy ? el('p', { class: 'rotulo' }, 'Sigues con la sesión del ' + fechaLarga(fecha) + '. Al terminarla pasarás a la de hoy.') : null,
     completos === ejercicios.length ? el('p', { class: 'rotulo rotulo-bien' }, 'Sesión completa. Buen trabajo.') : null,
     el('h1', { class: 'gimnasio-nombre' }, nombre),
+    ultimaVez ? el('p', { class: 'gimnasio-ultima' }, 'La última vez: ' + resumenSesion(ultimaVez.hechas)) : null,
     el('p', { class: 'gimnasio-objetivo' }, textoObjetivo(objetivo)),
     !serie?.objetivo && efectivo !== ep.peso ? el('p', { class: 'suave' }, 'Ajustado por ti; el plan decía ' + numero(ep.peso) + ' kg.') : null,
     ep.nota ? el('p', { class: 'gimnasio-nota' }, ep.nota) : null,
@@ -251,5 +317,6 @@ export function pintar(contenedor, ctx) {
     (entreno.cardio || []).length && ultimo ? el('section', { class: 'historial' },
       el('h2', null, 'Cardio'),
       cardioConHecho(ctx, entreno, reg, fecha)) : null,
+    el('p', { class: 'gimnasio-pie' }, nombreSiguiente ? 'Siguiente: ' + nombreSiguiente : 'Último ejercicio'),
     panelDescanso()));
 }
