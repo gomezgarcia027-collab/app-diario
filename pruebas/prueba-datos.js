@@ -97,6 +97,8 @@ const vacio = { dias: {}, temasEstudiados: {}, ajustesEntreno: {}, resueltos: {}
   a.guardarAjuste('sal', 'SAL1');
   a.guardarAjuste('planCache', { version: 1 });
   a.guardarAjuste('clavePlan', 'SECRETA');
+  a.guardarAjuste('calendarioEnlace', 'https://ENLACE_SECRETO');
+  a.guardarAjuste('calendarioCopia', { eventos: ['COPIA_SECRETA'] });
   const texto = a.exportar('2026-12-10');
   const c = JSON.parse(texto);
   assert.equal(c.formato, 'app-diario-copia');
@@ -111,8 +113,15 @@ const vacio = { dias: {}, temasEstudiados: {}, ajustesEntreno: {}, resueltos: {}
   assert.equal(c.ajustes.sal, 'SAL1');
   ok('exportar NO incluye clavePlan');
 
+  assert.ok(!texto.includes('ENLACE_SECRETO') && !texto.includes('COPIA_SECRETA'));
+  assert.equal(c.ajustes.calendarioEnlace, undefined);
+  assert.equal(c.ajustes.calendarioCopia, undefined);
+  ok('exportar NO incluye calendarioEnlace ni calendarioCopia');
+
   const b = crearAlmacen(falso());
   b.guardarAjuste('clavePlan', 'LOCAL');
+  b.guardarAjuste('calendarioEnlace', 'ENLACE_LOCAL');
+  b.guardarAjuste('calendarioCopia', { local: 1 });
   b.guardarAjuste('viejo', 'x');
   assert.deepEqual(b.importar(texto), { ok: true });
   assert.deepEqual(b.instantanea(), a.instantanea());
@@ -127,6 +136,16 @@ const vacio = { dias: {}, temasEstudiados: {}, ajustesEntreno: {}, resueltos: {}
   assert.equal(b.importar(JSON.stringify(mala)).ok, true);
   assert.equal(b.leerAjuste('clavePlan'), 'LOCAL');
   ok('importar ignora clavePlan del archivo y conserva la actual');
+
+  assert.equal(b.leerAjuste('calendarioEnlace'), 'ENLACE_LOCAL');
+  assert.deepEqual(b.leerAjuste('calendarioCopia'), { local: 1 });
+  const mala2 = JSON.parse(texto);
+  mala2.ajustes.calendarioEnlace = 'DEL_ARCHIVO';
+  mala2.ajustes.calendarioCopia = { archivo: 1 };
+  assert.equal(b.importar(JSON.stringify(mala2)).ok, true);
+  assert.equal(b.leerAjuste('calendarioEnlace'), 'ENLACE_LOCAL');
+  assert.deepEqual(b.leerAjuste('calendarioCopia'), { local: 1 });
+  ok('importar ignora calendarioEnlace y calendarioCopia del archivo y conserva los actuales');
 
   let avisos = 0;
   b.alCambiar(() => { avisos++; });

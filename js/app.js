@@ -3,6 +3,7 @@ import { crearAlmacen } from './datos.js';
 import { cargarPlan } from './carga-plan.js';
 import { relojDe, usarServiceWorker, hayQueRepintar, hayQueRecargarPlan, cambioLaCarga } from './entorno.js';
 import { el } from './ui.js';
+import { hayQueDescargar, descargarCalendario } from './calendario.js';
 import * as hoy from './pantallas/hoy.js';
 import * as semana from './pantallas/semana.js';
 import * as compra from './pantallas/compra.js';
@@ -27,6 +28,7 @@ let reloj = relojDe(location.href);
 let ultimaPantalla = null;
 let ultimaCarga = 0;         // Date.now() de la última carga del plan
 let recargando = false;
+let descargandoCalendario = false;
 
 function rutaActual() {
   let nombre = location.hash.slice(1);
@@ -46,7 +48,7 @@ function ir(pantalla) {
 function contexto() {
   return {
     plan: carga.plan, origen: carga.origen, error: carga.error || null, pideContraseña: !!carga.pideContraseña,
-    almacen, fetch: fetchApp, hoy: reloj.hoy, ahora: reloj.ahora,
+    almacen, fetch: fetchApp, calendario: almacen.leerAjuste('calendarioCopia'), hoy: reloj.hoy, ahora: reloj.ahora,
     ir, refrescar: pintar, recargarPlan
   };
 }
@@ -89,6 +91,27 @@ async function cargar() {
 async function recargarPlan() {
   carga = await cargar();
   pintar();
+  actualizarCalendario();
+}
+
+/* Descarga el calendario en segundo plano si hay enlace y la copia tiene más de 15 minutos.
+   Nunca bloquea ni rompe el pintado: los errores se quedan en silencio (solo se ven en Ajustes). */
+async function actualizarCalendario() {
+  if (descargandoCalendario) return;
+  try {
+    const enlace = almacen.leerAjuste('calendarioEnlace');
+    if (!enlace || !hayQueDescargar(almacen.leerAjuste('calendarioCopia'), Date.now())) return;
+    descargandoCalendario = true;
+    const r = await descargarCalendario({ fetch: fetchApp, enlace, ahoraMs: Date.now() });
+    if (!r.copia) return;
+    almacen.guardarAjuste('calendarioCopia', r.copia);
+    const ruta = rutaActual();
+    if (carga && (ruta === 'hoy' || ruta === 'semana')) pintar();
+  } catch (e) {
+    console.warn('Calendario no actualizado:', e);
+  } finally {
+    descargandoCalendario = false;
+  }
 }
 
 window.addEventListener('hashchange', () => {
@@ -113,6 +136,7 @@ document.addEventListener('visibilitychange', async () => {
   const recargar = carga && !recargando && hayQueRecargarPlan(reloj, nuevo, ultimaCarga, Date.now());
   reloj = nuevo;
   if (repintar) pintar();
+  actualizarCalendario();
   if (!recargar) return;
   recargando = true;
   try {

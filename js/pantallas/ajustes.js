@@ -3,6 +3,7 @@
 import { el, aviso, copiarTexto } from '../ui.js';
 import { lunesDe, sumarDias, nombreDia, fechaLarga } from '../fechas.js';
 import { generarResumen } from '../resumen.js';
+import { esEnlaceValido, descargarCalendario, estadoCalendario, validarCalendario } from '../calendario.js';
 
 // Lo escrito se conserva mientras la app sigue abierta, aunque se repinte.
 let comentarios = '';
@@ -154,6 +155,75 @@ function bloqueCopia(ctx) {
     error);
 }
 
+// El último fallo de descarga se recuerda mientras la app sigue abierta; solo se muestra aquí.
+let errorCalendario = '';
+
+function bloqueCalendario(ctx) {
+  const { almacen } = ctx;
+  const enlaceGuardado = almacen.leerAjuste('calendarioEnlace') || '';
+  const campo = el('input', {
+    type: 'url', id: 'enlace-calendario', class: 'campo', autocomplete: 'off', autocapitalize: 'off',
+    spellcheck: 'false', placeholder: 'https://script.google.com/macros/s/…/exec?clave=…'
+  });
+  campo.value = enlaceGuardado;
+  const estado = el('p', { class: 'suave', role: 'status' });
+  const error = el('p', { class: 'rotulo', role: 'alert', hidden: true });
+  const mostrarError = texto => { error.textContent = texto; error.hidden = !texto; };
+
+  const copia = almacen.leerAjuste('calendarioCopia');
+  if (enlaceGuardado) {
+    estado.textContent = copia && validarCalendario(copia).ok ? estadoCalendario(copia, Date.now()).texto : 'Aún sin datos del calendario.';
+    mostrarError(errorCalendario);
+  } else {
+    estado.textContent = 'Sin calendario conectado.';
+  }
+
+  const guardar = el('button', { type: 'button', class: 'boton ancho' }, 'Guardar y probar');
+  guardar.addEventListener('click', async () => {
+    const enlace = campo.value.trim();
+    mostrarError('');
+    if (!esEnlaceValido(enlace)) {
+      mostrarError('El enlace debe ser como https://script.google.com/macros/s/…/exec?clave=…');
+      return;
+    }
+    guardar.disabled = true;
+    estado.textContent = 'Descargando…';
+    const r = await descargarCalendario({ fetch: ctx.fetch, enlace, ahoraMs: Date.now() });
+    guardar.disabled = false;
+    almacen.guardarAjuste('calendarioEnlace', enlace);
+    if (r.copia) {
+      errorCalendario = '';
+      almacen.guardarAjuste('calendarioCopia', r.copia);
+      const n = r.copia.eventos.length;
+      aviso(n === 1 ? '1 evento descargado' : n + ' eventos descargados');
+    } else {
+      errorCalendario = r.error;
+      aviso('No se ha podido descargar el calendario');
+    }
+    ctx.refrescar();
+  });
+
+  const quitar = el('button', { type: 'button', class: 'boton secundario ancho' }, 'Quitar');
+  quitar.addEventListener('click', () => {
+    almacen.guardarAjuste('calendarioEnlace', null);
+    almacen.guardarAjuste('calendarioCopia', null);
+    errorCalendario = '';
+    aviso('Calendario quitado');
+    ctx.refrescar();
+  });
+
+  return el('section', { class: 'bloque' },
+    el('h2', null, 'Calendario'),
+    el('p', { class: 'suave' }, 'Muestra tus eventos de Google Calendar en Hoy y en la Semana. El enlace solo se guarda en este móvil.'),
+    el('label', { for: 'enlace-calendario', class: 'etiqueta' }, 'Enlace del calendario'),
+    campo,
+    guardar,
+    enlaceGuardado ? quitar : null,
+    estado,
+    error,
+    el('p', { class: 'suave' }, 'Cómo conseguir el enlace: sigue «Conectar Google Calendar» en el LEEME.md del proyecto.'));
+}
+
 export function pintar(contenedor, ctx) {
   let claude;
   try {
@@ -166,6 +236,7 @@ export function pintar(contenedor, ctx) {
     el('h1', { class: 'titulo' }, 'Ajustes'),
     claude,
     bloqueCopia(ctx),
+    bloqueCalendario(ctx),
     el('section', { class: 'bloque' },
       el('h2', null, 'Contraseña del plan'),
       el('p', { class: 'suave' }, 'Escríbela si el plan se publicó con una contraseña nueva o si al principio seguiste con el plan de ejemplo.'),

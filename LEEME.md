@@ -65,6 +65,14 @@ Notas:
 - La copia **no está cifrada y no incluye la contraseña** del plan. Guárdala en un sitio privado.
 - **Importar** restaura una copia; si el archivo está dañado o es de otra versión, lo rechaza con un mensaje y no toca nada.
 
+## Conectar Google Calendar
+Opcional. La app lee tus calendarios a través de un pequeño script tuyo en Google; el enlace y la clave solo se guardan en este móvil y no van en la copia de seguridad.
+1. Abre [script.google.com](https://script.google.com) → **Proyecto nuevo** y pega todo el contenido de `herramientas/calendario.gs`.
+2. Elige la función `crearClave` y pulsa **Ejecutar**. Acepta los permisos de Calendar y copia la clave que aparece en el **Registro de ejecución**.
+3. **Implementar → Nueva implementación → Aplicación web**, con «Ejecutar como: yo» y «Quién tiene acceso: cualquier usuario». Copia la URL que termina en `/exec`.
+4. Añade `?clave=LA_CLAVE` al final de esa URL y pégala en **Más → Ajustes → Calendario**; pulsa «Guardar y probar».
+5. Si falla, Ajustes muestra el motivo (por ejemplo «La clave del enlace no es válida»); en Hoy no aparece ningún error y la app sigue con la última copia. Para revocar el acceso, borra la implementación en Google o vuelve a ejecutar `crearClave` (la clave anterior deja de valer).
+
 ## Si se olvida la contraseña
 ```
 node herramientas/publicar-plan.js --nueva-contraseña
@@ -86,11 +94,12 @@ La app y el último plan descargado se abren sin conexión. Entonces Hoy muestra
 - `js/datos.js`: almacén de registros y copia de seguridad.
 - `js/fechas.js`, `js/formato.js`: fechas locales y números con coma decimal.
 - `js/cumplimiento.js`, `js/evolucion.js`, `js/sesiones.js`, `js/gimnasio.js`: cálculos de cumplimiento, series de las gráficas, historial por ejercicio y lógica del modo gimnasio.
+- `js/calendario.js`: validación y consulta de la copia del calendario de Google.
 - `js/resumen.js`: el texto de «Copiar para Claude».
 - `js/ui.js`, `js/grafica.js`: ayudantes de interfaz y gráficas SVG.
 - `js/entorno.js`: reloj y atajos de desarrollo.
 - `plan/`: `ejemplo.json` (plan de ejemplo), `plan.cifrado.json` (lo único que se sube) y `plan.json` (en claro, solo local).
-- `herramientas/`: `publicar-plan.js` (cifra y publica), `codificar-llavero.js`, `iconos.js` (genera los iconos).
+- `herramientas/`: `publicar-plan.js` (cifra y publica), `codificar-llavero.js`, `iconos.js` (genera los iconos), `calendario.gs` (script de Google Calendar que se pega en Apps Script).
 - `iconos/`: iconos de la app.
 - `pruebas/`: pruebas en Node, una por módulo.
 

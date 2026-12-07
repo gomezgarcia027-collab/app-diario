@@ -6,8 +6,8 @@ const PREFIJO_AJUSTE = 'diario:ajuste:';
 const CLAVE_INDICE = 'diario:ajustes-indice';
 const FORMATO = 'app-diario-copia';
 const VERSION = 1;
-// Ajuste derivado que descifra el plan: nunca sale en la copia ni se importa.
-const AJUSTE_PRIVADO = 'clavePlan';
+// Ajustes privados de este móvil (clave que descifra el plan, enlace y copia del calendario): nunca salen en la copia ni se importan.
+const AJUSTES_PRIVADOS = ['clavePlan', 'calendarioEnlace', 'calendarioCopia'];
 
 const datosVacios = () => ({
   dias: {}, temasEstudiados: {}, ajustesEntreno: {}, resueltos: {}, compraTachada: {}, ultimaCopia: null,
@@ -104,7 +104,7 @@ export function crearAlmacen(storage) {
     datos.ultimaCopia = hoy;
     const ajustes = {};
     for (const nombre of nombresAjustes()) {
-      if (nombre === AJUSTE_PRIVADO) continue;
+      if (AJUSTES_PRIVADOS.includes(nombre)) continue;
       const v = leerAjuste(nombre);
       if (v !== null) ajustes[nombre] = v;
     }
@@ -123,12 +123,14 @@ export function crearAlmacen(storage) {
     if (copia.ajustes !== undefined && !esObjeto(copia.ajustes)) return { ok: false, error: 'La copia tiene «ajustes» dañado.' };
 
     const nuevos = {};
-    for (const [k, val] of Object.entries(copia.ajustes || {})) if (k !== AJUSTE_PRIVADO) nuevos[k] = val;
+    for (const [k, val] of Object.entries(copia.ajustes || {})) if (!AJUSTES_PRIVADOS.includes(k)) nuevos[k] = val;
     const nombresNuevos = Object.keys(nuevos);
-    if (nombresAjustes().includes(AJUSTE_PRIVADO) || leerAjuste(AJUSTE_PRIVADO) !== null) nombresNuevos.push(AJUSTE_PRIVADO);
+    for (const privado of AJUSTES_PRIVADOS) {
+      if (nombresAjustes().includes(privado) || leerAjuste(privado) !== null) nombresNuevos.push(privado);
+    }
 
     // Todo validado: se escribe, y si algo falla se restaura lo anterior.
-    const viejos = nombresAjustes().filter(k => k !== AJUSTE_PRIVADO);
+    const viejos = nombresAjustes().filter(k => !AJUSTES_PRIVADOS.includes(k));
     const claves = new Set([CLAVE_DATOS, CLAVE_INDICE]);
     for (const k of [...viejos, ...Object.keys(nuevos)]) claves.add(PREFIJO_AJUSTE + k);
     const previo = new Map([...claves].map(c => [c, storage.getItem(c)]));

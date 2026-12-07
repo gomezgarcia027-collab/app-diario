@@ -13,6 +13,7 @@ const ARCHIVOS = [
   "manifest.webmanifest",
   "js/agenda.js",
   "js/app.js",
+  "js/calendario.js",
   "js/carga-plan.js",
   "js/cifrado.js",
   "js/cumplimiento.js",
