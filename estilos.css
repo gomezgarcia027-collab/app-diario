@@ -17,6 +17,16 @@
   --ambar-tenue: #f5ead5;
   --ambar-borde: #d39a3c;
   --error: #9a3b2e;
+  /* Áreas: el color fuerte lleva texto --sobre-area; el -tenue es fondo para --tinta. */
+  --comida: #a8500c;
+  --comida-tenue: #fbe6d3;
+  --entreno: #b3261e;
+  --entreno-tenue: #f8dedb;
+  --estudio: #2f5fa8;
+  --estudio-tenue: #dfe8f6;
+  --habitos: var(--pino);
+  --habitos-tenue: var(--pino-tenue);
+  --sobre-area: #ffffff;
   --alto-barra: 60px;
   --radio: 16px;
   --letra: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
@@ -38,6 +48,13 @@
     --ambar-tenue: #2e2516;
     --ambar-borde: #b07f2c;
     --error: #f0a093;
+    --comida: #f0a35e;
+    --comida-tenue: #3a2716;
+    --entreno: #f28b80;
+    --entreno-tenue: #3d1d1a;
+    --estudio: #8fb4ef;
+    --estudio-tenue: #1b2b45;
+    --sobre-area: #0c1512;
   }
 }
 
@@ -298,6 +315,138 @@ textarea.campo { resize: vertical; }
 }
 .vacio .boton { align-self: flex-start; margin-top: 8px; }
 
+/* ---------- Agenda del día ---------- */
+
+/* Cada fila toma el color de su área; el calendario va en gris. */
+.area-comida { --area: var(--comida); --area-tenue: var(--comida-tenue); }
+.area-entreno { --area: var(--entreno); --area-tenue: var(--entreno-tenue); }
+.area-estudio { --area: var(--estudio); --area-tenue: var(--estudio-tenue); }
+.area-habitos { --area: var(--habitos); --area-tenue: var(--habitos-tenue); }
+.area-calendario { --area: var(--suave); --area-tenue: var(--hundido); }
+
+.etiquetas-dia { display: flex; flex-wrap: wrap; gap: 6px; }
+.etiqueta-dia {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--hundido);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.etiqueta-dia .agenda-punto { width: 10px; height: 10px; }
+
+.agenda {
+  border-radius: var(--radio);
+  background: var(--superficie);
+  border: 1px solid var(--linea);
+  overflow: hidden;
+}
+.agenda > li + li { border-top: 1px solid var(--linea); }
+.agenda > .agenda-ahora, .agenda > .agenda-ahora + li { border-top: 0; }
+
+.agenda-fila {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+  padding: 6px 8px 6px 6px;
+  border-left: 5px solid var(--area);
+}
+
+/* El círculo: 48 px de toque, 34 px de dibujo. */
+.marcar {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  display: grid;
+  place-items: center;
+}
+.marcar-circulo {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2.5px solid var(--area);
+  display: grid;
+  place-items: center;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+button.marcar:active .marcar-circulo { transform: scale(0.9); }
+.hecha .marcar-circulo { background: var(--area); }
+.hecha .marcar-circulo::after {
+  content: "";
+  width: 13px;
+  height: 7px;
+  border-left: 3px solid var(--sobre-area);
+  border-bottom: 3px solid var(--sobre-area);
+  transform: translateY(-2px) rotate(-45deg);
+}
+.agenda-punto { width: 12px; height: 12px; border-radius: 50%; background: var(--suave); flex: none; }
+
+.agenda-texto {
+  min-height: 56px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+}
+button.agenda-texto { position: relative; padding-right: 26px; }
+button.agenda-texto::after {
+  content: "";
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--suave);
+  border-bottom: 2px solid var(--suave);
+  transform: translateY(-70%) rotate(45deg);
+  transition: transform 0.18s ease;
+}
+button.agenda-texto[aria-expanded="true"]::after { transform: translateY(-30%) rotate(225deg); }
+.agenda-hora { color: var(--area); font-size: 0.8125rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.area-calendario .agenda-hora { color: var(--suave); }
+.agenda-titulo { font-weight: 650; }
+.agenda-dato { color: var(--suave); font-size: 0.9375rem; }
+.hecha .agenda-titulo { color: var(--suave); }
+
+.agenda-detalle {
+  grid-column: 2;
+  padding: 4px 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.boton-area { background: var(--area); color: var(--sobre-area); }
+.boton-area:active { background: var(--area); filter: brightness(0.9); }
+
+/* La hora actual: una línea roja con la hora. */
+.agenda-ahora { display: flex; align-items: center; padding: 3px 8px 3px 11px; }
+.agenda-ahora span {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--entreno);
+  color: var(--sobre-area);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.agenda-ahora::after { content: ""; flex: 1; height: 2px; background: var(--entreno); }
+
+.agenda-sin-hora { display: flex; flex-direction: column; gap: 8px; }
+.agenda-seccion { font-size: 1rem; font-weight: 700; color: var(--suave); padding-left: 4px; }
+
+.fila-peso { padding: 10px 16px; min-height: 60px; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+
 /* Tarjetas plegables: una lista agrupada, no tarjetas sueltas. */
 .tarjetas {
   border-radius: var(--radio);
@@ -358,8 +507,6 @@ textarea.campo { resize: vertical; }
   gap: 14px;
 }
 
-.subtitulo { margin: 0; font-size: 1rem; font-weight: 700; color: var(--pino); }
-
 .fila-campo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 
 .lista > li + li { border-top: 1px solid var(--linea); }
@@ -369,21 +516,6 @@ textarea.campo { resize: vertical; }
 .lista-simple > li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; }
 .lista-simple > li:first-child { padding-top: 0; }
 
-.comida { display: flex; flex-direction: column; gap: 10px; }
-.comida-cabecera {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1px;
-  padding: 0;
-  border: 0;
-  background: none;
-  text-align: left;
-  min-height: 44px;
-}
-.momento { font-size: 0.8125rem; font-weight: 650; color: var(--pino); }
-.comida-nombre { font-weight: 600; text-decoration: underline dotted var(--linea); text-underline-offset: 4px; }
-.comida-cabecera[aria-expanded="true"] .comida-nombre { text-decoration: none; }
 .detalle { padding: 10px 12px; border-radius: 12px; background: var(--fondo); display: flex; flex-direction: column; gap: 8px; }
 .ingredientes li { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; }
 .receta { font-size: 0.9375rem; }
