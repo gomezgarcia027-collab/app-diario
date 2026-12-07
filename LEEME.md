@@ -51,11 +51,12 @@ Notas:
 - **Obligatorio**: `version: 1`; `actualizado` (fecha `AAAA-MM-DD` de publicación); `habitos`, `examenes` (listas, pueden ir vacías); `ingredientes`, `ejercicios` (objetos); `semanas` (al menos una).
 - **Hábitos**: `id` único, `nombre`, `tipo` `"cantidad"` o `"si-no"`; con `"cantidad"`, `meta` mayor que 0. Opcional: `unidad`.
 - **Exámenes**: `id` único, `asignatura`, `fecha`. Temas (opcional): `id` único entre todos los exámenes y `limite` (fecha); conviene poner `nombre`.
-- **Catálogos**: cada ingrediente (clave en minúsculas) con `seccion`; cada ejercicio con `nombre` y `tipo` `"compuesto"` o `"aislamiento"` (opcional `incremento`).
+- **Catálogos**: cada ingrediente (clave en minúsculas) con `seccion` y, opcional, `precio` (lo que cuesta un envase: `{ "euros": 1.15, "cantidad": 500, "unidad": "g" }`, con `euros` y `cantidad` mayores que 0 y `unidad` entre `g`, `kg`, `ml`, `l`, `ud`; usa una unidad de la misma familia que la de las comidas); cada ejercicio con `nombre` y `tipo` `"compuesto"` o `"aislamiento"` (opcional `incremento`).
 - **Semanas**: `inicio` en lunes y sin repetir; `dias` con fechas de esa semana.
 - **Comidas** (opcional): `id` único en el día, `momento` (`desayuno`, `comida`, `merienda`, `cena`, `snack`); cada ingrediente con `nombre`, `cantidad` mayor que 0 y `unidad` (`g`, `kg`, `ml`, `l`, `ud`).
 - **Entreno**: `null` (descanso) u objeto. `ejercicios` (lista): `ejercicio` del catálogo, `series` y `reps` enteros mayores que 0; opcionales `peso` (kg, 0 o más; sin peso = con el propio cuerpo), `descanso` (segundos) y `nota`. `cardio` (lista): `nombre`; opcionales `minutos` y `km` (números).
 - **Estudio** (opcional): `id` único en el día; `examen` y `tema`, si van, deben existir; `tipo` (`teoria`, `ejercicios`, `repaso`, `simulacro`).
+- **Horas y duración** (todo opcional): `hora` es un texto `"HH:MM"` de 00:00 a 23:59 con dos cifras (`"08:45"`, no `"8:45"`) y vale en cada comida, cada bloque de estudio y en el `entreno`; `duracion` del entreno son los minutos (número mayor que 0). Sin ellos el plan sigue siendo válido.
 - Basta con la semana actual y la siguiente: el móvil guarda las semanas pasadas que el plan nuevo ya no trae.
 - Un plan nuevo anula los pesos aceptados en los avisos de progresión del plan anterior: manda el peso que traiga el plan.
 

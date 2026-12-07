@@ -98,76 +98,196 @@
   ],
   "ingredientes": {
     "avena": {
-      "seccion": "Despensa"
+      "seccion": "Despensa",
+      "precio": {
+        "euros": 1.15,
+        "cantidad": 500,
+        "unidad": "g"
+      }
     },
     "leche semidesnatada": {
-      "seccion": "Lácteos"
+      "seccion": "Lácteos",
+      "precio": {
+        "euros": 0.95,
+        "cantidad": 1,
+        "unidad": "l"
+      }
     },
     "plátano": {
-      "seccion": "Frutería"
+      "seccion": "Frutería",
+      "precio": {
+        "euros": 1.25,
+        "cantidad": 5,
+        "unidad": "ud"
+      }
     },
     "yogur natural": {
-      "seccion": "Lácteos"
+      "seccion": "Lácteos",
+      "precio": {
+        "euros": 1.6,
+        "cantidad": 500,
+        "unidad": "g"
+      }
     },
     "nueces": {
-      "seccion": "Despensa"
+      "seccion": "Despensa",
+      "precio": {
+        "euros": 3.45,
+        "cantidad": 200,
+        "unidad": "g"
+      }
     },
     "pechuga de pollo": {
-      "seccion": "Carnicería"
+      "seccion": "Carnicería",
+      "precio": {
+        "euros": 7.0,
+        "cantidad": 1,
+        "unidad": "kg"
+      }
     },
     "arroz integral": {
-      "seccion": "Despensa"
+      "seccion": "Despensa",
+      "precio": {
+        "euros": 1.65,
+        "cantidad": 1,
+        "unidad": "kg"
+      }
     },
     "brócoli": {
-      "seccion": "Frutería"
+      "seccion": "Frutería",
+      "precio": {
+        "euros": 1.5,
+        "cantidad": 500,
+        "unidad": "g"
+      }
     },
     "aceite de oliva": {
-      "seccion": "Despensa"
+      "seccion": "Despensa",
+      "precio": {
+        "euros": 9.5,
+        "cantidad": 1,
+        "unidad": "l"
+      }
     },
     "huevos": {
-      "seccion": "Huevos"
+      "seccion": "Huevos",
+      "precio": {
+        "euros": 2.6,
+        "cantidad": 12,
+        "unidad": "ud"
+      }
     },
     "pan integral": {
-      "seccion": "Panadería"
+      "seccion": "Panadería",
+      "precio": {
+        "euros": 1.4,
+        "cantidad": 450,
+        "unidad": "g"
+      }
     },
     "tomate": {
-      "seccion": "Frutería"
+      "seccion": "Frutería",
+      "precio": {
+        "euros": 2.1,
+        "cantidad": 1,
+        "unidad": "kg"
+      }
     },
     "atún en lata": {
-      "seccion": "Conservas"
+      "seccion": "Conservas",
+      "precio": {
+        "euros": 3.6,
+        "cantidad": 6,
+        "unidad": "ud"
+      }
     },
     "lentejas": {
-      "seccion": "Despensa"
+      "seccion": "Despensa",
+      "precio": {
+        "euros": 1.8,
+        "cantidad": 1,
+        "unidad": "kg"
+      }
     },
     "zanahoria": {
-      "seccion": "Frutería"
+      "seccion": "Frutería",
+      "precio": {
+        "euros": 1.2,
+        "cantidad": 1,
+        "unidad": "kg"
+      }
     },
     "salmón": {
-      "seccion": "Pescadería"
+      "seccion": "Pescadería",
+      "precio": {
+        "euros": 11.5,
+        "cantidad": 1,
+        "unidad": "kg"
+      }
     },
     "patata": {
-      "seccion": "Frutería"
+      "seccion": "Frutería",
+      "precio": {
+        "euros": 1.9,
+        "cantidad": 3,
+        "unidad": "kg"
+      }
     },
     "queso fresco batido": {
-      "seccion": "Lácteos"
+      "seccion": "Lácteos",
+      "precio": {
+        "euros": 1.15,
+        "cantidad": 500,
+        "unidad": "g"
+      }
     },
     "manzana": {
-      "seccion": "Frutería"
+      "seccion": "Frutería",
+      "precio": {
+        "euros": 1.8,
+        "cantidad": 6,
+        "unidad": "ud"
+      }
     },
     "merluza": {
-      "seccion": "Pescadería"
+      "seccion": "Pescadería",
+      "precio": {
+        "euros": 9.9,
+        "cantidad": 1,
+        "unidad": "kg"
+      }
     },
     "pasta integral": {
-      "seccion": "Despensa"
+      "seccion": "Despensa",
+      "precio": {
+        "euros": 1.3,
+        "cantidad": 500,
+        "unidad": "g"
+      }
     },
     "ternera picada": {
-      "seccion": "Carnicería"
+      "seccion": "Carnicería",
+      "precio": {
+        "euros": 7.5,
+        "cantidad": 1,
+        "unidad": "kg"
+      }
     },
     "garbanzos cocidos": {
-      "seccion": "Conservas"
+      "seccion": "Conservas",
+      "precio": {
+        "euros": 0.95,
+        "cantidad": 400,
+        "unidad": "g"
+      }
     },
     "espinacas": {
-      "seccion": "Frutería"
+      "seccion": "Frutería",
+      "precio": {
+        "euros": 1.75,
+        "cantidad": 300,
+        "unidad": "g"
+      }
     }
   },
   "ejercicios": {
@@ -243,7 +363,8 @@
                   "cantidad": 15,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "08:45"
             },
             {
               "id": "c1",
@@ -273,7 +394,8 @@
                   "cantidad": 10,
                   "unidad": "ml"
                 }
-              ]
+              ],
+              "hora": "14:15"
             },
             {
               "id": "m1",
@@ -303,7 +425,8 @@
                   "cantidad": 10,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "18:00"
             },
             {
               "id": "n1",
@@ -333,7 +456,8 @@
                   "cantidad": 8,
                   "unidad": "ml"
                 }
-              ]
+              ],
+              "hora": "21:30"
             },
             {
               "id": "s1",
@@ -358,7 +482,8 @@
                   "cantidad": 100,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "11:00"
             }
           ],
           "entreno": {
@@ -387,7 +512,9 @@
                 "descanso": 75
               }
             ],
-            "cardio": []
+            "cardio": [],
+            "hora": "12:30",
+            "duracion": 60
           },
           "estudio": [
             {
@@ -396,7 +523,8 @@
               "examen": "fis1",
               "tema": "fis1-t1",
               "minutos": 90,
-              "tipo": "teoria"
+              "tipo": "teoria",
+              "hora": "09:30"
             },
             {
               "id": "e2",
@@ -404,7 +532,8 @@
               "examen": "alg1",
               "tema": "alg1-t1",
               "minutos": 60,
-              "tipo": "ejercicios"
+              "tipo": "ejercicios",
+              "hora": "11:10"
             }
           ]
         },
@@ -438,7 +567,8 @@
                   "cantidad": 15,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "08:45"
             },
             {
               "id": "c1",
@@ -473,7 +603,8 @@
                   "cantidad": 10,
                   "unidad": "ml"
                 }
-              ]
+              ],
+              "hora": "14:15"
             },
             {
               "id": "m1",
@@ -503,7 +634,8 @@
                   "cantidad": 10,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "18:00"
             },
             {
               "id": "n1",
@@ -533,7 +665,8 @@
                   "cantidad": 10,
                   "unidad": "ml"
                 }
-              ]
+              ],
+              "hora": "21:30"
             },
             {
               "id": "s1",
@@ -558,7 +691,8 @@
                   "cantidad": 100,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "11:00"
             }
           ],
           "entreno": null,
@@ -569,7 +703,8 @@
               "examen": "fis1",
               "tema": "fis1-t1",
               "minutos": 90,
-              "tipo": "ejercicios"
+              "tipo": "ejercicios",
+              "hora": "09:30"
             },
             {
               "id": "e2",
@@ -577,7 +712,8 @@
               "examen": "alg1",
               "tema": "alg1-t1",
               "minutos": 60,
-              "tipo": "teoria"
+              "tipo": "teoria",
+              "hora": "11:10"
             }
           ]
         },
@@ -611,7 +747,8 @@
                   "cantidad": 15,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "08:45"
             },
             {
               "id": "c1",
@@ -641,7 +778,8 @@
                   "cantidad": 10,
                   "unidad": "ml"
                 }
-              ]
+              ],
+              "hora": "14:15"
             },
             {
               "id": "m1",
@@ -671,7 +809,8 @@
                   "cantidad": 10,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "18:00"
             },
             {
               "id": "n1",
@@ -701,7 +840,8 @@
                   "cantidad": 8,
                   "unidad": "ml"
                 }
-              ]
+              ],
+              "hora": "21:30"
             },
             {
               "id": "s1",
@@ -726,7 +866,8 @@
                   "cantidad": 100,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "11:00"
             }
           ],
           "entreno": {
@@ -761,7 +902,9 @@
                 "descanso": 60
               }
             ],
-            "cardio": []
+            "cardio": [],
+            "hora": "12:30",
+            "duracion": 60
           },
           "estudio": [
             {
@@ -770,7 +913,8 @@
               "examen": "fis1",
               "tema": "fis1-t2",
               "minutos": 90,
-              "tipo": "teoria"
+              "tipo": "teoria",
+              "hora": "09:30"
             },
             {
               "id": "e2",
@@ -778,7 +922,8 @@
               "examen": "alg1",
               "tema": "alg1-t2",
               "minutos": 60,
-              "tipo": "ejercicios"
+              "tipo": "ejercicios",
+              "hora": "11:10"
             }
           ]
         },
@@ -812,7 +957,8 @@
                   "cantidad": 15,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "08:45"
             },
             {
               "id": "c1",
@@ -847,7 +993,8 @@
                   "cantidad": 10,
                   "unidad": "ml"
                 }
-              ]
+              ],
+              "hora": "14:15"
             },
             {
               "id": "m1",
@@ -877,7 +1024,8 @@
                   "cantidad": 10,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "18:00"
             },
             {
               "id": "n1",
@@ -907,7 +1055,8 @@
                   "cantidad": 10,
                   "unidad": "ml"
                 }
-              ]
+              ],
+              "hora": "21:30"
             },
             {
               "id": "s1",
@@ -932,7 +1081,8 @@
                   "cantidad": 100,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "11:00"
             }
           ],
           "entreno": null,
@@ -943,7 +1093,8 @@
               "examen": "fis1",
               "tema": "fis1-t2",
               "minutos": 90,
-              "tipo": "ejercicios"
+              "tipo": "ejercicios",
+              "hora": "09:30"
             },
             {
               "id": "e2",
@@ -951,7 +1102,8 @@
               "examen": "alg1",
               "tema": "alg1-t2",
               "minutos": 60,
-              "tipo": "teoria"
+              "tipo": "teoria",
+              "hora": "11:10"
             }
           ]
         },
@@ -985,7 +1137,8 @@
                   "cantidad": 15,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "08:45"
             },
             {
               "id": "c1",
@@ -1015,7 +1168,8 @@
                   "cantidad": 10,
                   "unidad": "ml"
                 }
-              ]
+              ],
+              "hora": "14:15"
             },
             {
               "id": "m1",
@@ -1045,7 +1199,8 @@
                   "cantidad": 10,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "18:00"
             },
             {
               "id": "n1",
@@ -1075,7 +1230,8 @@
                   "cantidad": 8,
                   "unidad": "ml"
                 }
-              ]
+              ],
+              "hora": "21:30"
             },
             {
               "id": "s1",
@@ -1100,7 +1256,8 @@
                   "cantidad": 100,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "11:00"
             }
           ],
           "entreno": {
@@ -1122,7 +1279,9 @@
                 "nota": "Sin balanceo."
               }
             ],
-            "cardio": []
+            "cardio": [],
+            "hora": "12:30",
+            "duracion": 60
           },
           "estudio": [
             {
@@ -1131,7 +1290,8 @@
               "examen": "fis1",
               "tema": "fis1-t3",
               "minutos": 90,
-              "tipo": "teoria"
+              "tipo": "teoria",
+              "hora": "09:30"
             },
             {
               "id": "e2",
@@ -1139,7 +1299,8 @@
               "examen": "alg1",
               "tema": "alg1-t3",
               "minutos": 60,
-              "tipo": "ejercicios"
+              "tipo": "ejercicios",
+              "hora": "11:10"
             }
           ]
         },
@@ -1173,7 +1334,8 @@
                   "cantidad": 15,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "08:45"
             },
             {
               "id": "c1",
@@ -1208,7 +1370,8 @@
                   "cantidad": 10,
                   "unidad": "ml"
                 }
-              ]
+              ],
+              "hora": "14:15"
             },
             {
               "id": "m1",
@@ -1238,7 +1401,8 @@
                   "cantidad": 10,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "18:00"
             },
             {
               "id": "n1",
@@ -1268,7 +1432,8 @@
                   "cantidad": 10,
                   "unidad": "ml"
                 }
-              ]
+              ],
+              "hora": "21:30"
             },
             {
               "id": "s1",
@@ -1293,7 +1458,8 @@
                   "cantidad": 100,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "11:00"
             }
           ],
           "entreno": {
@@ -1305,7 +1471,9 @@
                 "minutos": 35,
                 "km": 5
               }
-            ]
+            ],
+            "hora": "12:30",
+            "duracion": 60
           },
           "estudio": [
             {
@@ -1314,7 +1482,8 @@
               "examen": "fis1",
               "tema": "fis1-t3",
               "minutos": 60,
-              "tipo": "repaso"
+              "tipo": "repaso",
+              "hora": "09:30"
             },
             {
               "id": "e2",
@@ -1322,7 +1491,8 @@
               "examen": "alg1",
               "tema": "alg1-t3",
               "minutos": 60,
-              "tipo": "repaso"
+              "tipo": "repaso",
+              "hora": "10:40"
             }
           ]
         },
@@ -1356,7 +1526,8 @@
                   "cantidad": 15,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "08:45"
             },
             {
               "id": "c1",
@@ -1386,7 +1557,8 @@
                   "cantidad": 10,
                   "unidad": "ml"
                 }
-              ]
+              ],
+              "hora": "14:15"
             },
             {
               "id": "m1",
@@ -1416,7 +1588,8 @@
                   "cantidad": 10,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "18:00"
             },
             {
               "id": "n1",
@@ -1446,7 +1619,8 @@
                   "cantidad": 8,
                   "unidad": "ml"
                 }
-              ]
+              ],
+              "hora": "21:30"
             },
             {
               "id": "s1",
@@ -1471,7 +1645,8 @@
                   "cantidad": 100,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "11:00"
             }
           ],
           "entreno": null,
@@ -1482,7 +1657,8 @@
               "examen": "fis1",
               "tema": "fis1-t4",
               "minutos": 60,
-              "tipo": "simulacro"
+              "tipo": "simulacro",
+              "hora": "09:30"
             }
           ]
         }
@@ -1521,7 +1697,8 @@
                   "cantidad": 15,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "08:45"
             },
             {
               "id": "c1",
@@ -1551,7 +1728,8 @@
                   "cantidad": 10,
                   "unidad": "ml"
                 }
-              ]
+              ],
+              "hora": "14:15"
             },
             {
               "id": "m1",
@@ -1581,7 +1759,8 @@
                   "cantidad": 10,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "18:00"
             },
             {
               "id": "n1",
@@ -1611,7 +1790,8 @@
                   "cantidad": 8,
                   "unidad": "ml"
                 }
-              ]
+              ],
+              "hora": "21:30"
             },
             {
               "id": "s1",
@@ -1636,7 +1816,8 @@
                   "cantidad": 100,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "11:00"
             }
           ],
           "entreno": {
@@ -1665,7 +1846,9 @@
                 "descanso": 75
               }
             ],
-            "cardio": []
+            "cardio": [],
+            "hora": "12:30",
+            "duracion": 60
           },
           "estudio": [
             {
@@ -1674,7 +1857,8 @@
               "examen": "fis1",
               "tema": "fis1-t1",
               "minutos": 90,
-              "tipo": "teoria"
+              "tipo": "teoria",
+              "hora": "09:30"
             },
             {
               "id": "e2",
@@ -1682,7 +1866,8 @@
               "examen": "alg1",
               "tema": "alg1-t1",
               "minutos": 60,
-              "tipo": "ejercicios"
+              "tipo": "ejercicios",
+              "hora": "11:10"
             }
           ]
         },
@@ -1716,7 +1901,8 @@
                   "cantidad": 15,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "08:45"
             },
             {
               "id": "c1",
@@ -1751,7 +1937,8 @@
                   "cantidad": 10,
                   "unidad": "ml"
                 }
-              ]
+              ],
+              "hora": "14:15"
             },
             {
               "id": "m1",
@@ -1781,7 +1968,8 @@
                   "cantidad": 10,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "18:00"
             },
             {
               "id": "n1",
@@ -1811,7 +1999,8 @@
                   "cantidad": 10,
                   "unidad": "ml"
                 }
-              ]
+              ],
+              "hora": "21:30"
             },
             {
               "id": "s1",
@@ -1836,7 +2025,8 @@
                   "cantidad": 100,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "11:00"
             }
           ],
           "entreno": null,
@@ -1847,7 +2037,8 @@
               "examen": "fis1",
               "tema": "fis1-t1",
               "minutos": 90,
-              "tipo": "ejercicios"
+              "tipo": "ejercicios",
+              "hora": "09:30"
             },
             {
               "id": "e2",
@@ -1855,7 +2046,8 @@
               "examen": "alg1",
               "tema": "alg1-t1",
               "minutos": 60,
-              "tipo": "teoria"
+              "tipo": "teoria",
+              "hora": "11:10"
             }
           ]
         },
@@ -1889,7 +2081,8 @@
                   "cantidad": 15,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "08:45"
             },
             {
               "id": "c1",
@@ -1919,7 +2112,8 @@
                   "cantidad": 10,
                   "unidad": "ml"
                 }
-              ]
+              ],
+              "hora": "14:15"
             },
             {
               "id": "m1",
@@ -1949,7 +2143,8 @@
                   "cantidad": 10,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "18:00"
             },
             {
               "id": "n1",
@@ -1979,7 +2174,8 @@
                   "cantidad": 8,
                   "unidad": "ml"
                 }
-              ]
+              ],
+              "hora": "21:30"
             },
             {
               "id": "s1",
@@ -2004,7 +2200,8 @@
                   "cantidad": 100,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "11:00"
             }
           ],
           "entreno": {
@@ -2039,7 +2236,9 @@
                 "descanso": 60
               }
             ],
-            "cardio": []
+            "cardio": [],
+            "hora": "12:30",
+            "duracion": 60
           },
           "estudio": [
             {
@@ -2048,7 +2247,8 @@
               "examen": "fis1",
               "tema": "fis1-t2",
               "minutos": 90,
-              "tipo": "teoria"
+              "tipo": "teoria",
+              "hora": "09:30"
             },
             {
               "id": "e2",
@@ -2056,7 +2256,8 @@
               "examen": "alg1",
               "tema": "alg1-t2",
               "minutos": 60,
-              "tipo": "ejercicios"
+              "tipo": "ejercicios",
+              "hora": "11:10"
             }
           ]
         },
@@ -2090,7 +2291,8 @@
                   "cantidad": 15,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "08:45"
             },
             {
               "id": "c1",
@@ -2125,7 +2327,8 @@
                   "cantidad": 10,
                   "unidad": "ml"
                 }
-              ]
+              ],
+              "hora": "14:15"
             },
             {
               "id": "m1",
@@ -2155,7 +2358,8 @@
                   "cantidad": 10,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "18:00"
             },
             {
               "id": "n1",
@@ -2185,7 +2389,8 @@
                   "cantidad": 10,
                   "unidad": "ml"
                 }
-              ]
+              ],
+              "hora": "21:30"
             },
             {
               "id": "s1",
@@ -2210,7 +2415,8 @@
                   "cantidad": 100,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "11:00"
             }
           ],
           "entreno": null,
@@ -2221,7 +2427,8 @@
               "examen": "fis1",
               "tema": "fis1-t2",
               "minutos": 90,
-              "tipo": "ejercicios"
+              "tipo": "ejercicios",
+              "hora": "09:30"
             },
             {
               "id": "e2",
@@ -2229,7 +2436,8 @@
               "examen": "alg1",
               "tema": "alg1-t2",
               "minutos": 60,
-              "tipo": "teoria"
+              "tipo": "teoria",
+              "hora": "11:10"
             }
           ]
         },
@@ -2263,7 +2471,8 @@
                   "cantidad": 15,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "08:45"
             },
             {
               "id": "c1",
@@ -2293,7 +2502,8 @@
                   "cantidad": 10,
                   "unidad": "ml"
                 }
-              ]
+              ],
+              "hora": "14:15"
             },
             {
               "id": "m1",
@@ -2323,7 +2533,8 @@
                   "cantidad": 10,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "18:00"
             },
             {
               "id": "n1",
@@ -2353,7 +2564,8 @@
                   "cantidad": 8,
                   "unidad": "ml"
                 }
-              ]
+              ],
+              "hora": "21:30"
             },
             {
               "id": "s1",
@@ -2378,7 +2590,8 @@
                   "cantidad": 100,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "11:00"
             }
           ],
           "entreno": {
@@ -2400,7 +2613,9 @@
                 "nota": "Sin balanceo."
               }
             ],
-            "cardio": []
+            "cardio": [],
+            "hora": "12:30",
+            "duracion": 60
           },
           "estudio": [
             {
@@ -2409,7 +2624,8 @@
               "examen": "fis1",
               "tema": "fis1-t3",
               "minutos": 90,
-              "tipo": "teoria"
+              "tipo": "teoria",
+              "hora": "09:30"
             },
             {
               "id": "e2",
@@ -2417,7 +2633,8 @@
               "examen": "alg1",
               "tema": "alg1-t3",
               "minutos": 60,
-              "tipo": "ejercicios"
+              "tipo": "ejercicios",
+              "hora": "11:10"
             }
           ]
         },
@@ -2451,7 +2668,8 @@
                   "cantidad": 15,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "08:45"
             },
             {
               "id": "c1",
@@ -2486,7 +2704,8 @@
                   "cantidad": 10,
                   "unidad": "ml"
                 }
-              ]
+              ],
+              "hora": "14:15"
             },
             {
               "id": "m1",
@@ -2516,7 +2735,8 @@
                   "cantidad": 10,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "18:00"
             },
             {
               "id": "n1",
@@ -2546,7 +2766,8 @@
                   "cantidad": 10,
                   "unidad": "ml"
                 }
-              ]
+              ],
+              "hora": "21:30"
             },
             {
               "id": "s1",
@@ -2571,7 +2792,8 @@
                   "cantidad": 100,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "11:00"
             }
           ],
           "entreno": {
@@ -2583,7 +2805,9 @@
                 "minutos": 35,
                 "km": 5
               }
-            ]
+            ],
+            "hora": "12:30",
+            "duracion": 60
           },
           "estudio": [
             {
@@ -2592,7 +2816,8 @@
               "examen": "fis1",
               "tema": "fis1-t3",
               "minutos": 60,
-              "tipo": "repaso"
+              "tipo": "repaso",
+              "hora": "09:30"
             },
             {
               "id": "e2",
@@ -2600,7 +2825,8 @@
               "examen": "alg1",
               "tema": "alg1-t3",
               "minutos": 60,
-              "tipo": "repaso"
+              "tipo": "repaso",
+              "hora": "10:40"
             }
           ]
         },
@@ -2634,7 +2860,8 @@
                   "cantidad": 15,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "08:45"
             },
             {
               "id": "c1",
@@ -2664,7 +2891,8 @@
                   "cantidad": 10,
                   "unidad": "ml"
                 }
-              ]
+              ],
+              "hora": "14:15"
             },
             {
               "id": "m1",
@@ -2694,7 +2922,8 @@
                   "cantidad": 10,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "18:00"
             },
             {
               "id": "n1",
@@ -2724,7 +2953,8 @@
                   "cantidad": 8,
                   "unidad": "ml"
                 }
-              ]
+              ],
+              "hora": "21:30"
             },
             {
               "id": "s1",
@@ -2749,7 +2979,8 @@
                   "cantidad": 100,
                   "unidad": "g"
                 }
-              ]
+              ],
+              "hora": "11:00"
             }
           ],
           "entreno": null,
@@ -2760,7 +2991,8 @@
               "examen": "fis1",
               "tema": "fis1-t4",
               "minutos": 60,
-              "tipo": "simulacro"
+              "tipo": "simulacro",
+              "hora": "09:30"
             }
           ]
         }

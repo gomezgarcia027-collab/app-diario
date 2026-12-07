@@ -15,6 +15,9 @@ const esNumero = x => typeof x === 'number' && Number.isFinite(x);
 const esEnteroPositivo = x => Number.isInteger(x) && x > 0;
 const esTexto = x => typeof x === 'string' && x.trim() !== '';
 
+/* Hora del día como «HH:MM» (00:00 a 23:59), con dos cifras en cada parte. */
+export const esHora = h => typeof h === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(h);
+
 export function validarPlan(plan) {
   const errores = [];
   const err = t => errores.push(t);
@@ -48,6 +51,7 @@ export function validarPlan(plan) {
   for (const [clave, i] of Object.entries(ingredientes)) {
     if (clave !== clave.toLowerCase()) err('El ingrediente «' + clave + '» debe escribirse en minúsculas.');
     if (!i || !i.seccion) err('El ingrediente «' + clave + '» no tiene sección del supermercado.');
+    if (i && i.precio !== undefined) validarPrecio(i.precio, clave, err);
   }
 
   const temas = new Set();
@@ -94,6 +98,7 @@ export function validarPlan(plan) {
         if (idsComida.has(c.id)) err('El id de comida «' + c.id + '» está repetido el ' + fecha + '.');
         idsComida.add(c.id);
         if (!MOMENTOS.includes(c.momento)) err('La comida «' + nombre + '» (' + fecha + ') tiene un momento no válido: ' + c.momento + '.');
+        if (c.hora !== undefined && !esHora(c.hora)) err('La comida «' + nombre + '» (' + fecha + ') tiene una hora no válida: ' + JSON.stringify(c.hora) + ' (se espera HH:MM, por ejemplo 08:45).');
         (Array.isArray(c.ingredientes) ? c.ingredientes : []).forEach(i => {
           if (!i || !i.nombre) return err('La comida «' + nombre + '» (' + fecha + ') tiene un ingrediente sin nombre.');
           if (!UNIDADES.includes(i.unidad)) err('La comida «' + nombre + '» (' + fecha + '): el ingrediente «' + i.nombre + '» usa la unidad «' + i.unidad + '», que no es válida.');
@@ -110,6 +115,7 @@ export function validarPlan(plan) {
         idsEstudio.add(b.id);
         if (b.examen && !idsExamen.has(b.examen)) err('El bloque de estudio «' + b.id + '» (' + fecha + ') apunta al examen «' + b.examen + '», que no existe.');
         if (b.tema && !temas.has(b.tema)) err('El bloque de estudio «' + b.id + '» (' + fecha + ') apunta al tema «' + b.tema + '», que no existe.');
+        if (b.hora !== undefined && !esHora(b.hora)) err('El bloque de estudio «' + b.id + '» (' + fecha + ') tiene una hora no válida: ' + JSON.stringify(b.hora) + ' (se espera HH:MM, por ejemplo 09:30).');
         if (b.tipo && !TIPOS_ESTUDIO.includes(b.tipo)) err('El bloque de estudio «' + b.id + '» (' + fecha + ') tiene un tipo no válido: ' + b.tipo + '.');
       });
     }
@@ -123,6 +129,8 @@ export function validarPlan(plan) {
 function validarEntreno(entreno, fecha, catalogo, err) {
   if (!esObjeto(entreno)) return err('El entreno del ' + fecha + ' no es válido.');
   const { ejercicios = [], cardio = [] } = entreno;
+  if (entreno.hora !== undefined && !esHora(entreno.hora)) err('El entreno del ' + fecha + ' tiene una hora no válida: ' + JSON.stringify(entreno.hora) + ' (se espera HH:MM, por ejemplo 12:30).');
+  if (entreno.duracion !== undefined && !(esNumero(entreno.duracion) && entreno.duracion > 0)) err('El entreno del ' + fecha + ' tiene una duración no válida (minutos, mayor que cero).');
   if (!Array.isArray(ejercicios)) err('Los ejercicios del entreno del ' + fecha + ' deben ser una lista.');
   else ejercicios.forEach(e => {
     if (!e || !catalogo[e.ejercicio]) return err('El entreno del ' + fecha + ' usa el ejercicio «' + (e && e.ejercicio) + '», que no está en plan.ejercicios.');
@@ -139,6 +147,15 @@ function validarEntreno(entreno, fecha, catalogo, err) {
       if (c[campo] !== undefined && !(esNumero(c[campo]) && c[campo] >= 0)) err('El cardio «' + c.nombre + '» del ' + fecha + ' tiene ' + campo + ' no numéricos.');
     }
   });
+}
+
+/* Precio de referencia de un ingrediente: lo que cuesta un envase ({ euros, cantidad, unidad }). */
+function validarPrecio(precio, clave, err) {
+  const quien = 'El precio del ingrediente «' + clave + '»';
+  if (!esObjeto(precio)) return err(quien + ' no es válido: debe ser { euros, cantidad, unidad }.');
+  if (!(esNumero(precio.euros) && precio.euros > 0)) err(quien + ' necesita unos euros mayores que cero.');
+  if (!(esNumero(precio.cantidad) && precio.cantidad > 0)) err(quien + ' necesita una cantidad mayor que cero.');
+  if (!UNIDADES.includes(precio.unidad)) err(quien + ' usa la unidad «' + precio.unidad + '», que no es válida.');
 }
 
 /* Día del plan para una fecha. Pasadas las semanas del plan se repite el mismo día de la última. */

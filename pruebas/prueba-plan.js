@@ -1,7 +1,7 @@
 /* Pruebas del plan (validación, semanas, peso objetivo). Uso: node pruebas/prueba-plan.js */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { validarPlan, diaDelPlan, semanaSiguiente, pesoObjetivoEfectivo, ajusteAceptado } from '../js/plan.js';
+import { validarPlan, esHora, diaDelPlan, semanaSiguiente, pesoObjetivoEfectivo, ajusteAceptado } from '../js/plan.js';
 import { sumarDias, lunesDe, nombreDia } from '../js/fechas.js';
 
 let n = 0;
@@ -147,5 +147,55 @@ assert.equal(pesoObjetivoEfectivo(base, ej, { sentadilla: { peso: 65, fecha: '20
 assert.equal(pesoObjetivoEfectivo(base, ej, {}), 60);
 assert.equal(pesoObjetivoEfectivo(base, ej, undefined), 60);
 ok('sin ajuste, o con uno sin plan, usa el peso del plan');
+
+// --- hora, duración y precio (opcionales)
+const conEntreno = p => Object.values(p.semanas[0].dias).find(d => d.entreno);
+assert.ok(primerDia(ejemplo).comidas.every(c => esHora(c.hora)));
+assert.ok(esHora(conEntreno(ejemplo).entreno.hora) && conEntreno(ejemplo).entreno.duracion > 0);
+assert.ok(Object.values(ejemplo.ingredientes).every(i => i.precio && i.precio.euros > 0));
+ok('el plan de ejemplo trae horas, duración y precios, y es válido');
+
+for (const mala of ['7:30', '24:00', '12:60', 1230, '']) {
+  p = copia(); primerDia(p).comidas[0].hora = mala;
+  assert.ok(errores(p).some(e => e.includes('hora')), 'comida ' + mala);
+}
+p = copia(); primerDia(p).estudio[0].hora = '25:00';
+assert.ok(errores(p).some(e => e.includes('hora')));
+p = copia(); conEntreno(p).entreno.hora = '12:60';
+assert.ok(errores(p).some(e => e.includes('hora')));
+ok('una hora que no es HH:MM (comida, estudio o entreno) da error que menciona la hora');
+
+p = copia(); conEntreno(p).entreno.duracion = 0;
+assert.ok(errores(p).some(e => e.includes('duración')));
+p = copia(); conEntreno(p).entreno.duracion = 'mucho';
+assert.ok(errores(p).some(e => e.includes('duración')));
+ok('una duración de entreno no mayor que cero da error');
+
+p = copia(); p.ingredientes.avena.precio.euros = 0;
+assert.ok(errores(p).some(e => e.includes('avena') && e.includes('precio')));
+p = copia(); p.ingredientes.avena.precio.cantidad = -5;
+assert.ok(errores(p).some(e => e.includes('avena') && e.includes('precio')));
+p = copia(); p.ingredientes.avena.precio.unidad = 'paquete';
+assert.ok(errores(p).some(e => e.includes('avena') && e.includes('paquete')));
+p = copia(); p.ingredientes.avena.precio = 3;
+assert.ok(errores(p).some(e => e.includes('avena') && e.includes('precio')));
+ok('un precio con euros o cantidad no positivos, unidad desconocida o sin forma de objeto da error');
+
+p = copia();
+for (const s of p.semanas) for (const d of Object.values(s.dias)) {
+  d.comidas.forEach(c => delete c.hora);
+  (d.estudio || []).forEach(b => delete b.hora);
+  if (d.entreno) { delete d.entreno.hora; delete d.entreno.duracion; }
+}
+for (const i of Object.values(p.ingredientes)) delete i.precio;
+assert.deepEqual(errores(p), []);
+ok('sin horas, duraciones ni precios el plan sigue siendo válido');
+
+assert.equal(esHora('09:30'), true);
+assert.equal(esHora('00:00'), true);
+assert.equal(esHora('23:59'), true);
+assert.equal(esHora('9:30'), false);
+assert.equal(esHora(undefined), false);
+ok('esHora acepta HH:MM y rechaza lo demás');
 
 console.log(n + ' pruebas del plan correctas');
