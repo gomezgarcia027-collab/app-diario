@@ -172,13 +172,14 @@ export function compactarAvisos(avisos, plan = null) {
     const lista = cuentas.map(a => {
       const examen = (plan?.examenes || []).find(e => e.id === a.id.slice(PREFIJO_EXAMEN.length));
       const nombre = examen?.asignatura || a.titulo.split(':')[0];
-      return { nombre, fecha: examen?.fecha || null };
+      return { id: a.id, nombre, fecha: examen?.fecha || null };
     }).sort((a, b) => (a.fecha || '9') < (b.fecha || '9') ? -1 : (a.fecha || '9') > (b.fecha || '9') ? 1 : 0);
     entregas = {
       id: 'examen:proximas', robot: 'examenes', nivel: 'info', titulo: 'Próximas entregas',
       texto: lista.map(({ nombre, fecha }) =>
         fecha ? nombre + ' (' + nombreDia(fecha).slice(0, 3) + ' ' + Number(fecha.slice(8)) + ')' : nombre).join(', '),
-      accion: cuentas[0].accion
+      ids: lista.map(x => x.id),
+      accion: { tipo: 'ir', pantalla: 'estudios' }
     };
   }
 

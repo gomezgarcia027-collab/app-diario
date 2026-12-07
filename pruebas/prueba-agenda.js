@@ -155,6 +155,12 @@ r = ahoraYSiguiente(a, '16:15');
 assert.equal(r.ahora.clave, 'cal:clase');
 ok('hecha la comida, ahora es la clase');
 
+// El fin de la comida (16:00 + 30 min) es exclusivo: a las 16:30 ya manda la clase.
+a = construirAgenda(planA, { dias: {} }, HOY, evA);
+assert.equal(ahoraYSiguiente(a, '16:30').ahora.clave, 'cal:clase');
+assert.equal(ahoraYSiguiente(a, '16:29').ahora.clave, 'comida:c1');
+ok('fin exclusivo: a las 16:30 la comida ya no cubre y ahora es la clase');
+
 const datosT = { dias: { [HOY]: {
   comidas: { c1: { estado: 'hecha' } }, estudio: { e1: { hecho: true } }, entrenoHecho: true
 } } };
@@ -275,6 +281,8 @@ let c = compactarAvisos([
 assert.equal(c.entregas.titulo, 'Próximas entregas');
 assert.equal(c.entregas.texto, 'Física (lun 14), Álgebra (mié 16)');
 assert.equal(c.entregas.nivel, 'info');
+assert.deepEqual(c.entregas.ids, ['examen:pronto:fis1', 'examen:pronto:alg1']);
+assert.deepEqual(c.entregas.accion, { tipo: 'ir', pantalla: 'estudios' });
 assert.equal(c.principal.id, 'b:2');
 assert.deepEqual(c.resto.map(x => x.id), ['a:1', 'c:3']);
 c = compactarAvisos([av('a:1', 'info'), av('a:2', 'info')], planX);
