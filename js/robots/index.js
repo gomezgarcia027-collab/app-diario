@@ -20,14 +20,24 @@ function avisoCopia(datos, hoy) {
   }];
 }
 
-/* Todos los avisos de todos los robots, sin filtrar resueltos ni ordenar. */
+const ROBOTS = [
+  robotProgresion,
+  robotExamenes,
+  robotPesoHabitos,
+  (_plan, datos, hoy) => avisoCopia(datos, hoy)
+];
+
+/* Todos los avisos de todos los robots, sin filtrar resueltos ni ordenar.
+   Un robot que falla (por ejemplo, con un dato raro del plan) se salta: los demás siguen. */
 export function todosLosAvisos(plan, datos, hoy) {
-  return [
-    ...robotProgresion(plan, datos, hoy),
-    ...robotExamenes(plan, datos, hoy),
-    ...robotPesoHabitos(plan, datos, hoy),
-    ...avisoCopia(datos, hoy)
-  ];
+  return ROBOTS.flatMap(robot => {
+    try {
+      return robot(plan, datos, hoy);
+    } catch (e) {
+      console.error('Un robot ha fallado y se ha saltado:', e);
+      return [];
+    }
+  });
 }
 
 function estaResuelto(datos, id, ahora) {

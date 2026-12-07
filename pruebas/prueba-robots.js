@@ -72,4 +72,22 @@ a = ejecutarRobots(plan, datos, HOY, AHORA);
 assert.deepEqual(a.map(x => x.robot), ['examenes', 'peso-habitos', 'copia']);
 ok('se unen los robots de exámenes, peso-hábitos y copia (orden estable)');
 
+// Un robot que falla no deja sin avisos a los demás (ni rompe «Tu día»)
+{
+  const roto = { ...planExamen, habitos: [{ id: 'agua', tipo: 'cantidad', meta: 2 }] }; // sin nombre: el robot lanza
+  const d = { dias: {}, ultimaCopia: null, resueltos: {} };
+  for (let i = 1; i <= 3; i++) d.dias[sumarDias(HOY, -i)] = { habitos: { agua: 1 } };
+  const errores = [];
+  const original = console.error;
+  console.error = (...x) => errores.push(x);
+  try {
+    assert.deepEqual(ids(todosLosAvisos(roto, d, HOY)), ['examen:tema:fis1-t1', 'copia:2026-12-07']);
+    assert.deepEqual(ids(ejecutarRobots(roto, d, HOY, AHORA)), ['examen:tema:fis1-t1', 'copia:2026-12-07']);
+  } finally {
+    console.error = original;
+  }
+  assert.ok(errores.length >= 1);
+  ok('si un robot lanza una excepción se anota en la consola y los demás avisos siguen');
+}
+
 console.log(n + ' pruebas correctas');
