@@ -2,7 +2,7 @@
 
 Diario personal para el móvil: comidas, entreno, estudio, peso y hábitos, con un plan semanal que prepara Claude. Es una web instalable (PWA) en JavaScript sin dependencias. Funciona sin conexión y los registros se guardan solo en el móvil.
 
-URL de la app: (se añadirá al publicar)
+URL de la app: https://gomezgarcia027-collab.github.io/app-diario/
 
 ## Qué hay en cada pestaña
 - **Hoy**: el día con sus tarjetas (comidas, entreno, estudio, peso, energía, hábitos, nota) y arriba los avisos de los robots. Cada aviso se puede dar por «Hecho» o dejar para «Mañana» (reaparece a las 7:00).
