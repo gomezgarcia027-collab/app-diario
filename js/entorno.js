@@ -25,3 +25,18 @@ export function hayQueRepintar(antes, despues, resueltos) {
   return Object.values(resueltos || {}).some(r =>
     r && r.estado === 'manana' && antes.ahora < r.hasta && r.hasta <= despues.ahora);
 }
+
+const MEDIA_HORA = 30 * 60 * 1000;
+
+/* Al volver a la app se busca un plan nuevo si cambió el día o pasó más de media hora desde
+   la última carga (iOS reanuda la app instalada sin recargarla). Tiempos en milisegundos. */
+export function hayQueRecargarPlan(antes, despues, ultimaCarga, ahoraMs) {
+  return antes.hoy !== despues.hoy || ahoraMs - ultimaCarga > MEDIA_HORA;
+}
+
+/* Tras recargar solo se repinta si llegó otro plan, cambió el origen o ahora pide la contraseña. */
+export function cambioLaCarga(antes, despues) {
+  if (!antes) return true;
+  return (antes.plan?.actualizado ?? null) !== (despues.plan?.actualizado ?? null) ||
+    antes.origen !== despues.origen || !!antes.pideContraseña !== !!despues.pideContraseña;
+}

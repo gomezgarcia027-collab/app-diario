@@ -1,7 +1,7 @@
 /* Arranque de la app: almacén, carga del plan, enrutado por #pantalla y barra inferior. */
 import { crearAlmacen } from './datos.js';
 import { cargarPlan } from './carga-plan.js';
-import { relojDe, usarServiceWorker, hayQueRepintar } from './entorno.js';
+import { relojDe, usarServiceWorker, hayQueRepintar, hayQueRecargarPlan, cambioLaCarga } from './entorno.js';
 import { el } from './ui.js';
 import * as hoy from './pantallas/hoy.js';
 import * as semana from './pantallas/semana.js';
@@ -25,6 +25,8 @@ const fetchApp = (...a) => fetch(...a);
 let carga = null;            // { plan, origen, pideContraseña, error? }
 let reloj = relojDe(location.href);
 let ultimaPantalla = null;
+let ultimaCarga = 0;         // Date.now() de la última carga del plan
+let recargando = false;
 
 function rutaActual() {
   let nombre = location.hash.slice(1);
@@ -72,14 +74,20 @@ function pintar() {
   if (nueva) window.scrollTo(0, 0);
 }
 
-async function recargarPlan() {
+async function cargar() {
   try {
-    carga = await cargarPlan({ fetch: fetchApp, almacen });
+    return await cargarPlan({ fetch: fetchApp, almacen });
   } catch (e) {
     // cargarPlan no debería lanzar; si aun así lo hace, la app arranca con lo que tenía.
     console.error(e);
-    carga = { plan: carga?.plan ?? null, origen: carga?.origen ?? 'copia', pideContraseña: false, error: 'No se pudo cargar el plan: ' + e.message };
+    return { plan: carga?.plan ?? null, origen: carga?.origen ?? 'copia', pideContraseña: false, error: 'No se pudo cargar el plan: ' + e.message };
+  } finally {
+    ultimaCarga = Date.now();
   }
+}
+
+async function recargarPlan() {
+  carga = await cargar();
   pintar();
 }
 
@@ -93,15 +101,27 @@ hojaMas.addEventListener('click', e => { if (e.target === hojaMas) hojaMas.close
 
 // Al salir de la app se suelta el campo activo para que guarde lo escrito (los campos guardan
 // en «change»). Al volver se recalcula «hoy»; solo se repinta si cambió el día o venció un «Mañana».
-document.addEventListener('visibilitychange', () => {
+// Si cambió el día o pasó más de media hora, además se busca un plan nuevo, y solo se repinta
+// otra vez si llegó otro plan (o cambió su origen).
+document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState === 'hidden') {
     if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
     return;
   }
   const nuevo = relojDe(location.href);
   const repintar = hayQueRepintar(reloj, nuevo, almacen.instantanea().resueltos);
+  const recargar = carga && !recargando && hayQueRecargarPlan(reloj, nuevo, ultimaCarga, Date.now());
   reloj = nuevo;
   if (repintar) pintar();
+  if (!recargar) return;
+  recargando = true;
+  try {
+    const antes = carga;
+    carga = await cargar();
+    if (cambioLaCarga(antes, carga)) pintar();
+  } finally {
+    recargando = false;
+  }
 });
 
 if ('serviceWorker' in navigator && usarServiceWorker(location.href)) {
