@@ -89,4 +89,16 @@ assert.equal(a[0].accion.peso, 101);
 assert.match(a[0].texto, /de prensa con 100 kg/);
 ok('ejercicio fuera del catálogo: clave e incremento 1');
 
+// Sesiones que el entrenador ya vio: la última es anterior a la publicación del plan
+{
+  const datos = { dias: { '2026-12-05': sesion('sentadilla', 4, 8, 60, completa(4, 8, 60)) } };
+  assert.equal(robotProgresion({ ...plan(), actualizado: '2026-12-06' }, datos, HOY).length, 0);
+  assert.equal(robotProgresion({ ...plan(), actualizado: '2026-12-05' }, datos, HOY).length, 1);
+  const bajar = { dias: {
+    '2026-12-03': sesion('sentadilla', 4, 8, 60, fallida(4, 8, 60)),
+    '2026-12-05': sesion('sentadilla', 4, 8, 60, fallida(4, 8, 60)) } };
+  assert.equal(robotProgresion({ ...plan(), actualizado: '2026-12-06' }, bajar, HOY).length, 0);
+  ok('sin propuesta si la última sesión es anterior al plan publicado (el entrenador ya la vio)');
+}
+
 console.log(n + ' pruebas de progresión correctas');

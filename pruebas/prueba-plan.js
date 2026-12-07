@@ -1,7 +1,7 @@
 /* Pruebas del plan (validación, semanas, peso objetivo). Uso: node pruebas/prueba-plan.js */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { validarPlan, diaDelPlan, semanaSiguiente, pesoObjetivoEfectivo } from '../js/plan.js';
+import { validarPlan, diaDelPlan, semanaSiguiente, pesoObjetivoEfectivo, ajusteAceptado } from '../js/plan.js';
 import { sumarDias, lunesDe, nombreDia } from '../js/fechas.js';
 
 let n = 0;
@@ -130,16 +130,22 @@ assert.equal(semanaSiguiente(ejemplo, sumarDias(primera, 3)).inicio, ejemplo.sem
 assert.equal(semanaSiguiente(ejemplo, ultima), null);
 ok('semanaSiguiente devuelve la siguiente o null');
 
-// --- pesoObjetivoEfectivo
+// --- pesoObjetivoEfectivo y ajusteAceptado
 const ej = { ejercicio: 'sentadilla', series: 4, reps: 8, peso: 60 };
 const base = { actualizado: '2026-12-05' };
-assert.equal(pesoObjetivoEfectivo(base, ej, { sentadilla: { peso: 62.5, fecha: '2026-12-05' } }), 62.5);
-assert.equal(pesoObjetivoEfectivo(base, ej, { sentadilla: { peso: 65, fecha: '2026-12-09' } }), 65);
-ok('ajuste de fecha igual o posterior al plan gana');
-assert.equal(pesoObjetivoEfectivo(base, ej, { sentadilla: { peso: 57.5, fecha: '2026-12-04' } }), 60);
-ok('ajuste anterior al plan se ignora');
+const aceptado = ajusteAceptado(base, 62.5, '2026-12-08');
+assert.deepEqual(aceptado, { peso: 62.5, fecha: '2026-12-08', plan: '2026-12-05' });
+assert.equal(pesoObjetivoEfectivo(base, ej, { sentadilla: aceptado }), 62.5);
+ok('el peso aceptado vale mientras siga el plan con el que se aceptó');
+const nuevo = { actualizado: '2026-12-12' };
+assert.equal(pesoObjetivoEfectivo({ ...nuevo }, { ...ej, peso: 65 }, { sentadilla: aceptado }), 65);
+// Aceptado y publicado el mismo día: manda el plan nuevo.
+const mismoDia = ajusteAceptado(base, 62.5, '2026-12-12');
+assert.equal(pesoObjetivoEfectivo(nuevo, { ...ej, peso: 57.5 }, { sentadilla: mismoDia }), 57.5);
+ok('con un plan publicado después (aunque sea el mismo día) manda el peso del plan nuevo');
+assert.equal(pesoObjetivoEfectivo(base, ej, { sentadilla: { peso: 65, fecha: '2026-12-09' } }), 60);
 assert.equal(pesoObjetivoEfectivo(base, ej, {}), 60);
 assert.equal(pesoObjetivoEfectivo(base, ej, undefined), 60);
-ok('sin ajuste usa el peso del plan');
+ok('sin ajuste, o con uno sin plan, usa el peso del plan');
 
 console.log(n + ' pruebas del plan correctas');

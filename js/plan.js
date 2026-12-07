@@ -163,9 +163,16 @@ export function semanaSiguiente(plan, fecha) {
   return semanas.find(s => s.inicio === inicio) || null;
 }
 
-/* El peso aceptado de un aviso solo vale si no es anterior a la última publicación del plan. */
+/* Lo que se guarda en ajustesEntreno al aceptar un aviso de progresión: lleva la publicación
+   del plan con la que se aceptó. */
+export function ajusteAceptado(plan, peso, hoy) {
+  return { peso, fecha: hoy, plan: plan.actualizado };
+}
+
+/* El peso aceptado de un aviso solo vale mientras siga el plan con el que se aceptó:
+   en cuanto el entrenador publica otro, manda el peso del plan nuevo. */
 export function pesoObjetivoEfectivo(plan, ejercicioPlan, ajustesEntreno) {
   const ajuste = ajustesEntreno && ajustesEntreno[ejercicioPlan.ejercicio];
-  if (ajuste && ajuste.fecha >= plan.actualizado) return ajuste.peso;
+  if (ajuste && ajuste.plan === plan.actualizado) return ajuste.peso;
   return ejercicioPlan.peso;
 }

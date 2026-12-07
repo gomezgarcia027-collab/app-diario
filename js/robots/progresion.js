@@ -33,6 +33,8 @@ export function robotProgresion(plan, datos, hoy) {
     const sesiones = sesionesDe(e, datos, hoy);
     if (!sesiones.length) continue;
     const ultima = sesiones[0];
+    // El entrenador ya la vio en el resumen y la tuvo en cuenta en el plan publicado después.
+    if (plan.actualizado && ultima.fecha < plan.actualizado) continue;
     const { objetivo } = ultima.serie;
     if (!(objetivo.peso > 0)) continue;
     const ficha = plan.ejercicios?.[e];

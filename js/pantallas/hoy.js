@@ -4,7 +4,7 @@
    para no quitar de debajo del dedo el botón que se toca justo después. */
 import { el, aviso } from '../ui.js';
 import { fechaLarga, nombreDia } from '../fechas.js';
-import { diaDelPlan, pesoObjetivoEfectivo } from '../plan.js';
+import { diaDelPlan, pesoObjetivoEfectivo, ajusteAceptado } from '../plan.js';
 import { leerNumero } from '../datos.js';
 import { ejecutarRobots, resolverAviso } from '../robots/index.js';
 import { numero, cantidad, textoObjetivo, textoCardio, pasoHabito, resumenSesion } from '../formato.js';
@@ -37,7 +37,7 @@ export function pintar(contenedor, ctx) {
   function aplicarPeso(a) {
     const { ejercicio, peso } = a.accion;
     almacen.actualizar(d => {
-      d.ajustesEntreno[ejercicio] = { peso, fecha: hoy };
+      d.ajustesEntreno[ejercicio] = ajusteAceptado(plan, peso, hoy);
       resolverAviso(d, a.id, 'hecho', hoy);
     });
     const nombre = plan.ejercicios?.[ejercicio]?.nombre ?? ejercicio;
