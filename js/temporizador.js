@@ -35,3 +35,36 @@ export function rutaDe(hash, conocidas = RUTAS) {
   }
   return partes.length === 1 && conocidas.includes(partes[0]) ? { nombre: partes[0], parametros: [] } : hoy;
 }
+
+/* Apunta el bloque como hecho (misma forma que la casilla manual de Hoy). */
+export function apuntarBloque(almacen, fecha, bloque, minutos) {
+  almacen.actualizar(d => {
+    const r = d.dias[fecha] ??= { comidas: {}, series: {}, estudio: {}, habitos: {} };
+    for (const k of ['comidas', 'series', 'estudio', 'habitos']) r[k] ??= {};
+    r.estudio[bloque] = { hecho: true, minutos };
+  });
+}
+
+// Último bloque terminado, para enseñar «¡Bloque hecho!» una vez aunque ya esté apuntado.
+let recienHecho = null;
+export const anotarRecienHecho = h => { recienHecho = h; };
+export const olvidarRecienHecho = () => { recienHecho = null; };
+export const recienHechoDe = (fecha, bloque) =>
+  recienHecho && recienHecho.fecha === fecha && recienHecho.bloque === bloque ? recienHecho : null;
+
+/* Si el temporizador guardado ya se agotó (la app estaba cerrada o en segundo plano), apunta el bloque
+   con sus minutos y lo borra. Devuelve el temporizador completado o null (también si no se pudo guardar:
+   entonces el temporizador se conserva). Lo llama app.js antes de pintar. */
+export function completarVencido(almacen, ahoraMs) {
+  const t = almacen.leerAjuste('temporizador');
+  if (!t || !terminado(t, ahoraMs)) return null;
+  try {
+    apuntarBloque(almacen, t.fecha, t.bloque, t.minutos);
+  } catch (e) {
+    console.error(e);
+    return null;
+  }
+  almacen.guardarAjuste('temporizador', null);
+  anotarRecienHecho({ fecha: t.fecha, bloque: t.bloque, minutos: t.minutos });
+  return t;
+}

@@ -4,7 +4,7 @@ import { cargarPlan } from './carga-plan.js';
 import { relojDe, usarServiceWorker, hayQueRepintar, hayQueRecargarPlan, cambioLaCarga } from './entorno.js';
 import { el } from './ui.js';
 import { hayQueDescargar, descargarCalendario } from './calendario.js';
-import { rutaDe } from './temporizador.js';
+import { rutaDe, completarVencido } from './temporizador.js';
 import * as hoy from './pantallas/hoy.js';
 import * as semana from './pantallas/semana.js';
 import * as compra from './pantallas/compra.js';
@@ -14,7 +14,6 @@ import * as progreso from './pantallas/progreso.js';
 import * as ajustes from './pantallas/ajustes.js';
 import * as contraseña from './pantallas/contraseña.js';
 import * as temporizador from './pantallas/temporizador.js';
-import { completarVencido } from './pantallas/temporizador.js';
 
 const PANTALLAS = { hoy, semana, compra, entreno, estudios, progreso, ajustes, contraseña, temporizador };
 // Las que no tienen pestaña propia se encienden en «Más».
@@ -60,6 +59,7 @@ function pintar() {
   completarVencido(almacen, Date.now());
   const ruta = pideContraseña() ? 'contraseña' : rutaActual();
   const nueva = ruta !== ultimaPantalla;
+  if (nueva && ultimaPantalla === 'temporizador') temporizador.salir();
   ultimaPantalla = ruta;
   barra.hidden = pideContraseña();
   for (const enlace of barra.querySelectorAll('[data-seccion]')) {

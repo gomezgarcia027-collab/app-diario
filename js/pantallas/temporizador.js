@@ -2,43 +2,29 @@
    El estado vive en el ajuste «temporizador» (ver js/temporizador.js); aquí solo se pinta. */
 import { el, aviso } from '../ui.js';
 import { diaDelPlan } from '../plan.js';
-import { crearTemporizador, restanteMs, pausar, seguir, minutosHechos, terminado } from '../temporizador.js';
+import {
+  crearTemporizador, restanteMs, pausar, seguir, minutosHechos, terminado,
+  apuntarBloque, recienHechoDe, anotarRecienHecho, olvidarRecienHecho
+} from '../temporizador.js';
 
 const RADIO = 88;
 const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
 
 let reloj = null;
-let recienHecho = null; // { fecha, bloque, minutos } del último bloque terminado en esta sesión de la app
 let confirmando = false; // «Cancelar» pide una segunda pulsación
+
+/* Al salir de la pantalla se olvida lo transitorio (el «¡Bloque hecho!» y el «Cancelar» a medias). Lo llama app.js. */
+export function salir() {
+  clearInterval(reloj);
+  reloj = null;
+  confirmando = false;
+  olvidarRecienHecho();
+}
 
 const mmss = ms => {
   const s = Math.ceil(ms / 1000);
   return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
 };
-
-/* Apunta el bloque como hecho (misma forma que la casilla manual de Hoy). */
-export function apuntarBloque(almacen, fecha, bloque, minutos) {
-  almacen.actualizar(d => {
-    const r = d.dias[fecha] ??= { comidas: {}, series: {}, estudio: {}, habitos: {} };
-    for (const k of ['comidas', 'series', 'estudio', 'habitos']) r[k] ??= {};
-    r.estudio[bloque] = { hecho: true, minutos };
-  });
-}
-
-/* Si el temporizador guardado ya se agotó (la app estaba cerrada o en segundo plano), apunta el bloque
-   con sus minutos y lo borra. Devuelve el temporizador completado o null. Lo llama app.js antes de pintar. */
-export function completarVencido(almacen, ahoraMs) {
-  const t = almacen.leerAjuste('temporizador');
-  if (!t || !terminado(t, ahoraMs)) return null;
-  try {
-    apuntarBloque(almacen, t.fecha, t.bloque, t.minutos);
-  } catch (e) {
-    console.error(e);
-    return null;
-  }
-  almacen.guardarAjuste('temporizador', null);
-  return t;
-}
 
 function pitido() {
   try {
@@ -103,7 +89,7 @@ function pantallaHecho(ctx, hecho) {
     el('h1', { class: 'temp-hecho-titulo' }, '¡Bloque hecho!'),
     el('p', { class: 'temp-asignatura' }, asignatura),
     el('p', { class: 'suave' }, hecho.minutos + ' min apuntados'),
-    el('button', { type: 'button', class: 'boton ancho', onclick: () => ctx.ir('hoy') }, 'Volver a Hoy'));
+    el('button', { type: 'button', class: 'boton ancho', onclick: () => { olvidarRecienHecho(); ctx.ir('hoy'); } }, 'Volver a Hoy'));
 }
 
 function terminar(ctx, t, ahoraMs, completo) {
@@ -115,7 +101,7 @@ function terminar(ctx, t, ahoraMs, completo) {
     return;
   }
   ctx.almacen.guardarAjuste('temporizador', null);
-  recienHecho = { fecha: t.fecha, bloque: t.bloque, minutos };
+  anotarRecienHecho({ fecha: t.fecha, bloque: t.bloque, minutos });
   confirmando = false;
   if (completo) pitido();
   ctx.refrescar();
@@ -170,8 +156,9 @@ export function pintar(contenedor, ctx) {
   const guardado = ctx.almacen.leerAjuste('temporizador');
   let contenido;
 
-  if (recienHecho && (!fecha || (fecha === recienHecho.fecha && id === recienHecho.bloque)) && !guardado) {
-    contenido = pantallaHecho(ctx, recienHecho);
+  const hecho = fecha && !guardado ? recienHechoDe(fecha, id) : null;
+  if (hecho) {
+    contenido = pantallaHecho(ctx, hecho);
   } else if (!fecha) {
     contenido = guardado ? pantallaTemporizador(ctx, guardado)
       : mensaje(ctx, 'No hay ningún temporizador en marcha', 'Empieza uno desde un bloque de estudio de Hoy.');

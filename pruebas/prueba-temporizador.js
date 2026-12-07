@@ -1,6 +1,10 @@
 /* Pruebas del temporizador de estudio y de la ruta con parámetros. Uso: node pruebas/prueba-temporizador.js */
 import assert from 'node:assert/strict';
-import { crearTemporizador, restanteMs, pausar, seguir, minutosHechos, terminado, rutaDe } from '../js/temporizador.js';
+import { crearAlmacen } from '../js/datos.js';
+import {
+  apuntarBloque, completarVencido, recienHechoDe, olvidarRecienHecho,
+  crearTemporizador, restanteMs, pausar, seguir, minutosHechos, terminado, rutaDe
+} from '../js/temporizador.js';
 
 let n = 0;
 const ok = t => { n++; console.log('  ✓ ' + t); };
@@ -61,5 +65,69 @@ for (const h of ['', '#', '#nada', '#estudio', '#estudio/2026-12-07', '#estudio/
   assert.deepEqual(rutaDe(h), { nombre: 'hoy', parametros: [] }, h);
 }
 ok('rutaDe manda a «hoy» lo desconocido o incompleto');
+
+const memoria = () => {
+  const m = new Map();
+  return {
+    getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { m.set(k, String(v)); }, removeItem: k => { m.delete(k); },
+    key: i => [...m.keys()][i], get length() { return m.size; }
+  };
+};
+
+{
+  const a = crearAlmacen(memoria());
+  apuntarBloque(a, '2026-12-07', 'e1', 30);
+  assert.deepEqual(a.instantanea().dias['2026-12-07'], { comidas: {}, series: {}, estudio: { e1: { hecho: true, minutos: 30 } }, habitos: {} });
+  a.actualizar(d => { d.dias['2026-12-07'].comidas.c1 = { hecho: true }; });
+  apuntarBloque(a, '2026-12-07', 'e2', 20);
+  assert.deepEqual(Object.keys(a.instantanea().dias['2026-12-07'].estudio), ['e1', 'e2']);
+  assert.ok(a.instantanea().dias['2026-12-07'].comidas.c1);
+  ok('apuntarBloque guarda {hecho, minutos} y respeta el resto del día');
+}
+
+{
+  const a = crearAlmacen(memoria());
+  const tt = crearTemporizador('2026-12-07', 'e1', 30, t0);
+  a.guardarAjuste('temporizador', tt);
+  const antes = JSON.stringify(a.instantanea());
+  olvidarRecienHecho();
+  assert.equal(completarVencido(a, t0 + 10 * MIN), null);
+  assert.equal(JSON.stringify(a.instantanea()), antes);
+  assert.deepEqual(a.leerAjuste('temporizador'), tt);
+  assert.equal(completarVencido(crearAlmacen(memoria()), t0), null);
+  assert.equal(recienHechoDe('2026-12-07', 'e1'), null);
+  ok('completarVencido sin vencer (o sin temporizador) devuelve null y no toca nada');
+
+  assert.deepEqual(completarVencido(a, t0 + 31 * MIN), tt);
+  assert.deepEqual(a.instantanea().dias['2026-12-07'].estudio.e1, { hecho: true, minutos: 30 });
+  assert.equal(a.leerAjuste('temporizador'), null);
+  assert.equal(completarVencido(a, t0 + 32 * MIN), null);
+  ok('completarVencido vencido apunta el bloque con sus minutos y borra el temporizador');
+
+  assert.deepEqual(recienHechoDe('2026-12-07', 'e1'), { fecha: '2026-12-07', bloque: 'e1', minutos: 30 });
+  assert.equal(recienHechoDe('2026-12-07', 'e2'), null);
+  assert.equal(recienHechoDe('2026-12-08', 'e1'), null);
+  olvidarRecienHecho();
+  assert.equal(recienHechoDe('2026-12-07', 'e1'), null);
+  ok('al vencer queda anotado para «¡Bloque hecho!» solo de ese bloque, y se puede olvidar');
+}
+
+{
+  const s = memoria();
+  const a = crearAlmacen(s);
+  const tt = crearTemporizador('2026-12-07', 'e1', 30, t0);
+  a.guardarAjuste('temporizador', tt);
+  olvidarRecienHecho();
+  const escribir = s.setItem;
+  s.setItem = () => { throw new Error('QuotaExceededError'); };
+  const consola = console.error;
+  console.error = () => {};
+  try { assert.equal(completarVencido(a, t0 + 31 * MIN), null); } finally { console.error = consola; }
+  s.setItem = escribir;
+  assert.deepEqual(a.leerAjuste('temporizador'), tt);
+  assert.equal(a.instantanea().dias['2026-12-07']?.estudio?.e1, undefined);
+  assert.equal(recienHechoDe('2026-12-07', 'e1'), null);
+  ok('si falla el guardado, el temporizador se conserva y no se anota nada');
+}
 
 console.log(n + ' pruebas del temporizador correctas');
