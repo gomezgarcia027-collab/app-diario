@@ -35,6 +35,13 @@ function estadoTema(plan, datos, tema, hoy) {
   return { tema, estudiado, vencido: tema.limite < hoy && !alDia };
 }
 
+// Texto de la insignia de cuenta atrás: «hoy», «mañana» o «en N días».
+export function textoCuentaAtras(dias) {
+  if (dias <= 0) return 'hoy';
+  if (dias === 1) return 'mañana';
+  return 'en ' + dias + ' días';
+}
+
 export function estadoExamenes(plan, datos, hoy) {
   return (plan.examenes || [])
     .filter(e => e.fecha >= hoy)

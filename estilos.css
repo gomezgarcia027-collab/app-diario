@@ -859,11 +859,18 @@ label.boton { cursor: pointer; }
   flex: none;
   padding: 4px 12px;
   border-radius: 999px;
-  background: var(--hundido);
+  background: var(--estudio-tenue);
+  color: var(--estudio);
   font-weight: 700;
   font-size: 0.9375rem;
 }
-.cuenta-atras.pronto { background: var(--ambar-tenue); color: var(--ambar); }
+.cuenta-atras.pronto { background: var(--ambar-tenue); color: var(--ambar); border: 1px solid var(--ambar-borde); }
+.progreso-estudio { margin: 12px 0; }
+.progreso-estudio .progreso { background: var(--estudio-tenue); }
+.progreso-estudio .progreso-relleno { background: var(--estudio); }
+.progreso-texto { margin-top: 4px; color: var(--suave); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.pasados summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+.fila-pasado { display: flex; flex-direction: column; gap: 2px; min-height: 44px; padding: 6px 0; }
 .tema-estado { color: var(--suave); font-size: 0.9375rem; }
 .marcada .tema-estado { color: var(--pino); }
 .vencido .tema-estado { color: var(--error); font-weight: 600; }

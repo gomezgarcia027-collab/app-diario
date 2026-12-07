@@ -1,6 +1,6 @@
 /* Pruebas del vigilante de exámenes. Uso: node pruebas/prueba-examenes.js */
 import assert from 'node:assert/strict';
-import { robotExamenes, estadoExamenes } from '../js/robots/examenes.js';
+import { robotExamenes, estadoExamenes, textoCuentaAtras } from '../js/robots/examenes.js';
 
 let n = 0;
 const ok = t => { n++; console.log('  ✓ ' + t); };
@@ -133,6 +133,13 @@ ok('estadoExamenes: ordenado, sin pasados, con días y temas');
   assert.equal(robotExamenes(pV, soloPrimero, HOY).filter(x => x.id.startsWith('examen:tema')).length, 0);
   assert.deepEqual(estadoExamenes(pV, { dias: {} }, HOY)[0].temas.map(t => [t.estudiado, t.vencido]), [[false, true]]);
   ok('vencido solo mira los bloques hasta hoy');
+}
+
+{
+  assert.equal(textoCuentaAtras(0), 'hoy');
+  assert.equal(textoCuentaAtras(1), 'mañana');
+  assert.equal(textoCuentaAtras(7), 'en 7 días');
+  ok('textoCuentaAtras: hoy, mañana y en N días');
 }
 
 console.log(n + ' pruebas correctas');
