@@ -807,6 +807,16 @@ label.boton { cursor: pointer; }
 .dia-hoy { font-size: 0.75rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--pino); color: var(--sobre-pino); }
 .dia-resumen { color: var(--suave); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
 .dia-fila.futuro .dia-nombre { color: var(--suave); }
+.dia-fila.futuro { opacity: 0.8; }
+.dia-fila { min-height: 64px; }
+.dia-barras { display: flex; gap: 4px; width: 100%; margin-top: 4px; }
+.mini-barra { flex: 1; height: 8px; border-radius: 999px; background: var(--area-tenue); overflow: hidden; }
+.mini-relleno { display: block; height: 100%; border-radius: inherit; background: var(--area); }
+.dia-etiquetas { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.etiqueta { font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--linea); background: var(--fondo, var(--superficie)); color: var(--suave); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.etiqueta-entreno { background: var(--entreno-tenue); border-color: transparent; color: var(--tinta); }
+.etiqueta-aviso { background: var(--ambar-tenue); border-color: var(--ambar-borde); color: var(--ambar); }
+.dia-abierto { padding: 12px 16px 16px; border-top: 1px solid var(--linea); }
 
 .volver {
   align-self: flex-start;

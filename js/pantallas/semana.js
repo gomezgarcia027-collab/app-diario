@@ -1,9 +1,11 @@
-/* Pantalla «Semana»: los siete días con lo hecho frente a lo planificado. Tocar un día lo abre
-   con las mismas tarjetas de «Tu día», que guardan solo en ese día. */
+/* Pantalla «Semana»: los siete días con barras por área y etiquetas del calendario. Tocar un día
+   despliega debajo las mismas tarjetas de «Tu día», que guardan solo en ese día. */
 import { el } from '../ui.js';
-import { lunesDe, sumarDias, fechaLarga, nombreDia } from '../fechas.js';
+import { lunesDe, sumarDias, nombreDia } from '../fechas.js';
 import { diaDelPlan } from '../plan.js';
 import { cumplimientoDia, textoDia } from '../cumplimiento.js';
+import { eventosDelDia } from '../calendario.js';
+import { etiquetaEvento } from '../agenda.js';
 import { pintarDia } from './hoy.js';
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio',
@@ -25,14 +27,34 @@ function rango(inicio) {
 
 export function pintar(contenedor, ctx) {
   if (!contenedor.querySelector('[data-pantalla="semana"]')) Object.assign(estado, { semanas: 0, abierto: null });
-  if (estado.abierto) pintarAbierto(contenedor, ctx, estado.abierto);
-  else pintarLista(contenedor, ctx);
+  pintarLista(contenedor, ctx);
 }
 
 function abrir(ctx, fecha) {
-  estado.abierto = fecha;
+  estado.abierto = estado.abierto === fecha ? null : fecha;
   ctx.refrescar();
-  window.scrollTo(0, 0);
+}
+
+const AREAS_BARRAS = [['comidas', 'area-comida', 'Comidas'], ['entreno', 'area-entreno', 'Entreno'],
+  ['estudio', 'area-estudio', 'Estudio'], ['habitos', 'area-habitos', 'Hábitos']];
+
+function barras(c) {
+  const visibles = AREAS_BARRAS.filter(([a]) => c[a].plan > 0);
+  if (!visibles.length) return null;
+  return el('span', { class: 'dia-barras', 'aria-hidden': 'true' }, visibles.map(([a, clase]) =>
+    el('span', { class: 'mini-barra ' + clase },
+      el('span', { class: 'mini-relleno', style: 'width:' + Math.min(100, Math.round(100 * c[a].hecho / c[a].plan)) + '%' }))));
+}
+
+function etiquetas(plan, ctx, f) {
+  const entreno = plan ? diaDelPlan(plan, f)?.dia?.entreno : null;
+  const lista = [];
+  if (entreno) lista.push(el('span', { class: 'etiqueta etiqueta-entreno' }, entreno.nombre || 'Entreno'));
+  for (const e of eventosDelDia(ctx.calendario, f)) {
+    const tipo = etiquetaEvento(e);
+    if (tipo) lista.push(el('span', { class: 'etiqueta etiqueta-' + tipo }, e.titulo));
+  }
+  return lista.length ? el('span', { class: 'dia-etiquetas' }, lista) : null;
 }
 
 function pintarLista(contenedor, ctx) {
@@ -55,27 +77,19 @@ function pintarLista(contenedor, ctx) {
     repetida ? el('p', { class: 'rotulo' }, 'Esta semana repite la anterior: aún no ha llegado su plan') : null,
     el('ul', { class: 'dias', 'aria-label': 'Días de la semana' }, fechas.map(f => {
       const futuro = f > hoy;
-      return el('li', null, el('button', {
-        type: 'button', class: 'dia-fila' + (f === hoy ? ' hoy' : '') + (futuro ? ' futuro' : ''),
-        'aria-current': f === hoy ? 'date' : null, onclick: () => abrir(ctx, f)
+      const abierto = estado.abierto === f;
+      const c = cumplimientoDia(plan, datos, f);
+      const zona = abierto ? el('div', { class: 'dia dia-abierto' }) : null;
+      const li = el('li', null, el('button', {
+        type: 'button', class: 'dia-fila' + (f === hoy ? ' hoy' : '') + (futuro ? ' futuro' : '') + (abierto ? ' abierto' : ''),
+        'aria-current': f === hoy ? 'date' : null, 'aria-expanded': abierto ? 'true' : 'false', onclick: () => abrir(ctx, f)
       },
         el('span', { class: 'dia-nombre' }, mayuscula(nombreDia(f)) + ' ' + diaMes(f), f === hoy ? el('span', { class: 'dia-hoy' }, 'Hoy') : null),
-        el('span', { class: 'dia-resumen' }, textoDia(cumplimientoDia(plan, datos, f), futuro))));
+        el('span', { class: 'dia-resumen' }, textoDia(c, futuro)),
+        barras(c), etiquetas(plan, ctx, f)), zona);
+      if (zona) pintarDia(zona, ctx, f);
+      return li;
     })),
     estado.semanas !== 0 ? el('button', { type: 'button', class: 'enlace', onclick: () => mover(-estado.semanas) }, 'Volver a esta semana') : null
   ].filter(Boolean));
-}
-
-function pintarAbierto(contenedor, ctx, fecha) {
-  const zona = el('div', { class: 'dia' });
-  const explicacion = fecha === ctx.hoy ? 'Es hoy: lo mismo que en «Hoy».'
-    : fecha > ctx.hoy ? 'Día por venir: puedes ver lo planificado.'
-      : 'Puedes corregir lo que apuntaste ese día.';
-  contenedor.replaceChildren(
-    el('button', { type: 'button', class: 'volver', onclick: () => abrir(ctx, null) }, '‹ Semana'),
-    el('header', { class: 'cabecera-dia' },
-      el('h1', { class: 'titulo', 'data-pantalla': 'semana' }, mayuscula(fechaLarga(fecha))),
-      el('p', { class: 'suave' }, explicacion)),
-    zona);
-  pintarDia(zona, ctx, fecha);
 }

@@ -186,3 +186,13 @@ export function compactarAvisos(avisos, plan = null) {
   const principal = otros.find(a => a.nivel === 'atencion') || otros[0] || null;
   return { principal, resto: otros.filter(a => a !== principal), entregas };
 }
+
+/* Etiqueta de un evento del calendario para la fila de «Semana»:
+   'aviso' (ámbar) si el título empieza por Examen, Entrega o Vencimiento (gana aunque dure todo el día);
+   'dia' (gris) si dura todo el día o es de un calendario de «Festivos»; si no, null. */
+export function etiquetaEvento(evento) {
+  const titulo = String(evento?.titulo || '').trim().toLowerCase();
+  if (/^(examen|entrega|vencimiento)/.test(titulo)) return 'aviso';
+  if (evento?.todoElDia === true || String(evento?.calendario || '').toLowerCase().includes('festivos')) return 'dia';
+  return null;
+}
