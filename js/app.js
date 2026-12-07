@@ -4,6 +4,7 @@ import { cargarPlan } from './carga-plan.js';
 import { relojDe, usarServiceWorker, hayQueRepintar, hayQueRecargarPlan, cambioLaCarga } from './entorno.js';
 import { el } from './ui.js';
 import { hayQueDescargar, descargarCalendario } from './calendario.js';
+import { rutaDe } from './temporizador.js';
 import * as hoy from './pantallas/hoy.js';
 import * as semana from './pantallas/semana.js';
 import * as compra from './pantallas/compra.js';
@@ -12,10 +13,12 @@ import * as estudios from './pantallas/estudios.js';
 import * as progreso from './pantallas/progreso.js';
 import * as ajustes from './pantallas/ajustes.js';
 import * as contraseña from './pantallas/contraseña.js';
+import * as temporizador from './pantallas/temporizador.js';
+import { completarVencido } from './pantallas/temporizador.js';
 
-const PANTALLAS = { hoy, semana, compra, entreno, estudios, progreso, ajustes, contraseña };
+const PANTALLAS = { hoy, semana, compra, entreno, estudios, progreso, ajustes, contraseña, temporizador };
 // Las que no tienen pestaña propia se encienden en «Más».
-const SECCION = { estudios: 'mas', progreso: 'mas', ajustes: 'mas', contraseña: 'mas' };
+const SECCION = { estudios: 'mas', progreso: 'mas', ajustes: 'mas', contraseña: 'mas', temporizador: 'hoy' };
 
 const contenedor = document.getElementById('pantalla');
 const barra = document.getElementById('barra');
@@ -30,11 +33,9 @@ let ultimaCarga = 0;         // Date.now() de la última carga del plan
 let recargando = false;
 let descargandoCalendario = false;
 
-function rutaActual() {
-  let nombre = location.hash.slice(1);
-  try { nombre = decodeURIComponent(nombre); } catch { /* se queda tal cual */ }
-  return PANTALLAS[nombre] ? nombre : 'hoy';
-}
+// '#estudio/<fecha>/<id>' abre el temporizador con sus parámetros; el resto, por nombre.
+const rutaCompleta = () => rutaDe(location.hash, Object.keys(PANTALLAS));
+const rutaActual = () => rutaCompleta().nombre;
 
 function pideContraseña() {
   return carga && carga.pideContraseña && !almacen.leerAjuste('usarEjemplo');
@@ -49,12 +50,14 @@ function contexto() {
   return {
     plan: carga.plan, origen: carga.origen, error: carga.error || null, pideContraseña: !!carga.pideContraseña,
     almacen, fetch: fetchApp, calendario: almacen.leerAjuste('calendarioCopia'), hoy: reloj.hoy, ahora: reloj.ahora,
-    ir, refrescar: pintar, recargarPlan
+    parametros: rutaCompleta().parametros, ir, refrescar: pintar, recargarPlan
   };
 }
 
 function pintar() {
   if (!carga) return;
+  // Un temporizador que se agotó con la app cerrada o dormida se apunta antes de pintar.
+  completarVencido(almacen, Date.now());
   const ruta = pideContraseña() ? 'contraseña' : rutaActual();
   const nueva = ruta !== ultimaPantalla;
   ultimaPantalla = ruta;
@@ -135,7 +138,9 @@ document.addEventListener('visibilitychange', async () => {
   const repintar = hayQueRepintar(reloj, nuevo, almacen.instantanea().resueltos);
   const recargar = carga && !recargando && hayQueRecargarPlan(reloj, nuevo, ultimaCarga, Date.now());
   reloj = nuevo;
-  if (repintar) pintar();
+  // pintar() ya completa un temporizador vencido; si no se repinta, se completa aquí (Hoy lo refleja al repintar).
+  const vencido = completarVencido(almacen, Date.now());
+  if (repintar || vencido) pintar();
   actualizarCalendario();
   if (!recargar) return;
   recargando = true;
