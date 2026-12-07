@@ -22,6 +22,7 @@ const DIAS_RESUMEN = ['viernes', 'sábado', 'domingo'];
 const CARAS = [['😫', 'sin fuerzas'], ['😕', 'floja'], ['😐', 'normal'], ['🙂', 'bien'], ['😄', 'a tope']];
 const SUMAS_LITROS = [0.25, 0.5];
 const PASO_PESO = 0.1;
+const EJEMPLO_PESO = 78.4; // el del campo vacío y la base de −/+ si aún no hay ningún peso
 const DURACION_CELEBRACION = 2500;
 const AREAS_ANILLO = ['comida', 'estudio', 'entreno', 'habitos'];
 const SVG = 'http://www.w3.org/2000/svg';
@@ -153,12 +154,12 @@ function tarjetaAhora(ctx, agenda, cuenta) {
   const t = ctx.almacen.leerAjuste('temporizador');
   if (t && t.fecha === hoy) {
     const bloque = [...agenda.items, ...agenda.sinHora].find(i => i.area === 'estudio' && i.ref.id === t.bloque);
-    const minutos = Math.max(1, Math.ceil(restanteMs(t, Date.now()) / 60000));
+    const restante = restanteMs(t, Date.now());
     const pausado = t.pausaDesdeMs !== null && t.pausaDesdeMs !== undefined;
     return el('section', { class: 'ahora area-estudio', 'aria-label': 'Ahora' },
       parte('ahora-cuando', pausado ? 'Temporizador en pausa' : 'Estudiando ahora'),
       parte('ahora-titulo', bloque?.titulo || 'Estudio'),
-      parte('ahora-dato', 'Quedan ' + minutos + ' min'),
+      parte('ahora-dato', restante > 0 ? 'Quedan ' + Math.ceil(restante / 60000) + ' min' : 'Terminado'),
       el('div', { class: 'ahora-acciones' },
         el('button', { type: 'button', class: 'boton boton-area', onclick: () => ctx.ir('temporizador') }, 'Volver al temporizador')));
   }
@@ -617,14 +618,18 @@ export function pintarDia(contenedor, ctx, fecha) {
     const inicial = borradorPeso.get(fecha) ?? (reg.peso != null ? numero(reg.peso) : ultimo != null ? numero(ultimo) : '');
     const campo = el('input', {
       id: 'campo-peso', class: 'campo campo-peso', type: 'text', inputmode: 'decimal', enterkeyhint: 'done', onfocus: seleccionar,
-      autocomplete: 'off', value: inicial, placeholder: '78,4'
+      autocomplete: 'off', value: inicial, placeholder: numero(EJEMPLO_PESO)
     });
     campo.addEventListener('input', () => borradorPeso.set(fecha, campo.value));
     const p = pista();
+    // Con el campo vacío se parte del último peso apuntado o, si no hay, del ejemplo del campo.
     const mover = signo => {
       p.hidden = true;
-      const v = leerNumero(campo.value.trim());
-      if (v === null) { campo.focus(); return; }
+      const texto = campo.value.trim();
+      const escrito = leerNumero(texto);
+      // Lo escrito no es un número: no se pisa; se vuelve al campo para corregirlo.
+      if (texto !== '' && escrito === null) { campo.focus(); return; }
+      const v = escrito ?? ultimo ?? EJEMPLO_PESO;
       campo.value = numero(Math.max(0, Math.round((v + signo * PASO_PESO) * 100) / 100));
       borradorPeso.set(fecha, campo.value);
     };

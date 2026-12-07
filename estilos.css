@@ -383,6 +383,7 @@ textarea.campo { resize: vertical; }
 .avisos-fila[aria-expanded="true"]::after { transform: translateY(-30%) rotate(225deg); }
 .avisos-titulo { flex: 1; min-width: 0; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .avisos-mas { flex: none; color: var(--suave); font-size: 0.9375rem; }
+.avisos-fila.aviso-atencion { border-left-color: var(--ambar-borde); background: var(--ambar-tenue); }
 .aviso-atencion .avisos-mas { color: var(--tinta); }
 .aviso p { margin-top: 4px; }
 .botones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
@@ -581,9 +582,11 @@ button.agenda-texto[aria-expanded="true"]::after { transform: translateY(-30%) r
 .registro-estado { color: var(--suave); font-size: 0.9375rem; font-variant-numeric: tabular-nums; text-align: right; }
 .cumplida .registro-estado { color: var(--habitos); font-weight: 600; }
 
-.paso-peso { display: flex; align-items: center; gap: 8px; }
-.campo-peso { width: 6.5ch; padding-inline: 6px; text-align: center; font-size: 1.25rem; font-weight: 650; font-variant-numeric: tabular-nums; }
-.paso-peso .boton { margin-left: auto; }
+/* A 375 px cabe en una línea; si no, «Guardar» baja a la siguiente a todo lo ancho. */
+.paso-peso { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.paso-peso .con-unidad { min-width: 0; }
+.campo-peso { width: 5.5ch; min-width: 0; padding-inline: 4px; text-align: center; font-size: 1.25rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.paso-peso .boton { flex: 1 0 auto; padding-inline: 12px; }
 
 .barra-habito { display: block; height: 10px; border-radius: 999px; background: var(--habitos-tenue); overflow: hidden; }
 .barra-relleno { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--habitos); transition: width 0.25s ease; }
