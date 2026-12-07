@@ -4,6 +4,11 @@ import { readFileSync } from 'node:fs';
 import { cifrarPlan } from '../js/cifrado.js';
 import { crearAlmacen } from '../js/datos.js';
 import { cargarPlan, introducirContraseña } from '../js/carga-plan.js';
+import { sumarDias } from '../js/fechas.js';
+import { estadoExamenes } from '../js/robots/examenes.js';
+import { todosLosAvisos } from '../js/robots/index.js';
+import { generarResumen } from '../js/resumen.js';
+import { cumplimientoSemanas } from '../js/cumplimiento.js';
 
 let n = 0;
 const ok = t => { n++; console.log('  ✓ ' + t); };
@@ -228,6 +233,56 @@ const registrosIntactos = a => assert.deepEqual(a.leerDia('2026-12-07'), registr
     assert.equal(JSON.stringify(a.instantanea().dias), antes);
   }
   ok('los registros (datos.dias) sobreviven a todos los caminos de fallo');
+}
+
+// 10. Las semanas que el plan nuevo ya no trae siguen a la vista (historial); manda el plan actual
+{
+  const a = nuevoAlmacen();
+  await introducirContraseña({ fetch: conSobre(sobreA), almacen: a }, 'secreta'); // semanas 30 nov y 7 dic
+  const sinT1 = s => ({ ...s, dias: Object.fromEntries(Object.entries(s.dias).map(([f, d]) =>
+    [f, { ...d, estudio: (d.estudio || []).filter(b => b.tema !== 'fis1-t1') }])) });
+  const mover = (s, k) => ({ inicio: sumarDias(s.inicio, k),
+    dias: Object.fromEntries(Object.entries(s.dias).map(([f, d]) => [sumarDias(f, k), d])) });
+  const semana7 = { ...sinT1(ejemplo.semanas[1]), marca: 'actual' };
+  const planSiguiente = { ...ejemplo, actualizado: '2026-12-12', semanas: [semana7, mover(sinT1(ejemplo.semanas[1]), 7)] };
+  const sobreS = await cifrarPlan(planSiguiente, 'secreta', sobreA.sal, ITER);
+  const r = await cargarPlan({ fetch: conSobre(sobreS), almacen: a });
+  assert.equal(r.origen, 'red');
+  assert.deepEqual(r.plan.semanas.map(s => s.inicio), ['2026-11-30', '2026-12-07', '2026-12-14']);
+  assert.equal(r.plan.semanas[1].marca, 'actual');
+  assert.equal(r.plan.actualizado, '2026-12-12');
+  assert.deepEqual(a.leerAjuste('planCache').semanas.map(s => s.inicio), ['2026-12-07', '2026-12-14']);
+
+  // Cinemática se completó en la semana del 30 nov, que el plan nuevo ya no trae.
+  const datos = { dias: { '2026-11-30': { estudio: { e1: { hecho: true, minutos: 90 } } },
+    '2026-12-01': { estudio: { e1: { hecho: true, minutos: 90 } } } }, resueltos: {}, ultimaCopia: '2026-12-15' };
+  const t1 = plan => estadoExamenes(plan, datos, '2026-12-15')[0].temas[0];
+  assert.deepEqual([t1(r.plan).estudiado, t1(r.plan).vencido], [true, false]);
+  assert.ok(!todosLosAvisos(r.plan, datos, '2026-12-15').some(x => x.id === 'examen:tema:fis1-t1'));
+  ok('un tema completado en una semana que el plan nuevo ya no trae sigue estudiado');
+
+  // El lunes 14 se resume la semana del 7; el lunes 7 (con el plan nuevo ya publicado), la del 30 nov.
+  const resumen = generarResumen(r.plan, datos, '2026-11-30', '2026-12-07', '');
+  assert.match(resumen, /Comidas 0\/35 \(0 %\)/);
+  assert.equal(cumplimientoSemanas(r.plan, datos, '2026-12-15', 3)[0].conPlan, true);
+
+  // También la copia guardada (sin conexión) lleva el historial.
+  const sinRed = await cargarPlan({ fetch: async () => { throw new TypeError('x'); }, almacen: a });
+  assert.equal(sinRed.origen, 'copia');
+  assert.deepEqual(sinRed.plan.semanas.map(s => s.inicio), ['2026-11-30', '2026-12-07', '2026-12-14']);
+  ok('el resumen y el progreso de una semana pasada siguen teniendo su plan');
+
+  // Una semana guardada posterior a la primera del plan actual no se cuela (el plan manda).
+  a.guardarAjuste('planesAnteriores', { ...a.leerAjuste('planesAnteriores'), '2026-12-21': { inicio: '2026-12-21', dias: {} } });
+  const r2 = await cargarPlan({ fetch: conSobre(sobreS), almacen: a });
+  assert.deepEqual(r2.plan.semanas.map(s => s.inicio), ['2026-11-30', '2026-12-07', '2026-12-14']);
+  // El plan de ejemplo nunca se mezcla.
+  const b = nuevoAlmacen();
+  b.guardarAjuste('planesAnteriores', a.leerAjuste('planesAnteriores'));
+  const r3 = await cargarPlan({ fetch: crearFetch({ [EJ]: { status: 200, cuerpo: ejemplo } }), almacen: b });
+  assert.equal(r3.origen, 'ejemplo');
+  assert.deepEqual(r3.plan, ejemplo);
+  ok('solo se añaden semanas anteriores al plan actual, y nunca al plan de ejemplo');
 }
 
 console.log(n + ' pruebas correctas');

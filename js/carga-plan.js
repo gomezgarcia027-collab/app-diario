@@ -1,6 +1,8 @@
 /* Carga del plan: red -> copia guardada -> plan de ejemplo.
    Nunca toca los registros del móvil; solo escribe los ajustes
-   «clavePlan», «planCache», «planesAnteriores» y «usarEjemplo». */
+   «clavePlan», «planCache», «planesAnteriores» y «usarEjemplo».
+   El plan que reciben las pantallas lleva además las semanas anteriores guardadas
+   (historial), para que lo ya hecho no pierda su plan cuando el entrenador publica otro. */
 
 import { descifrarConClave, descifrarConContraseña } from './cifrado.js';
 import { validarPlan } from './plan.js';
@@ -34,6 +36,21 @@ function guardarPlan(almacen, plan) {
   almacen.guardarAjuste('planesAnteriores', anteriores);
 }
 
+const esSemana = s => s !== null && typeof s === 'object' && typeof s.inicio === 'string' &&
+  s.dias !== null && typeof s.dias === 'object';
+
+/* El plan actual más las semanas guardadas anteriores a su primera semana. Manda el plan actual:
+   no se añade ninguna semana que él traiga ni ninguna posterior a su comienzo. */
+function conSemanasAnteriores(plan, anteriores) {
+  if (!plan || !Array.isArray(plan.semanas) || !plan.semanas.length || !anteriores || typeof anteriores !== 'object') return plan;
+  const primera = plan.semanas.map(s => s.inicio).sort()[0];
+  const viejas = Object.values(anteriores).filter(s => esSemana(s) && s.inicio < primera)
+    .sort((a, b) => (a.inicio < b.inicio ? -1 : 1));
+  return viejas.length ? { ...plan, semanas: [...viejas, ...plan.semanas] } : plan;
+}
+
+const conHistorial = (plan, almacen) => conSemanasAnteriores(plan, almacen.leerAjuste('planesAnteriores'));
+
 function textoInvalido(validacion) {
   return 'El plan recibido no es válido: ' + validacion.errores.slice(0, 3).join(' ');
 }
@@ -41,7 +58,7 @@ function textoInvalido(validacion) {
 // Plan de reserva: la copia guardada o, si no hay, el de ejemplo.
 async function reserva(fetch, almacen, extra) {
   const copia = almacen.leerAjuste('planCache');
-  if (copia) return { plan: copia, origen: 'copia', pideContraseña: false, ...extra };
+  if (copia) return { plan: conHistorial(copia, almacen), origen: 'copia', pideContraseña: false, ...extra };
   try {
     const respuesta = await fetch(URL_EJEMPLO);
     if (respuesta.ok) return { plan: await respuesta.json(), origen: 'ejemplo', pideContraseña: false, ...extra };
@@ -67,7 +84,7 @@ export async function cargarPlan({ fetch, almacen }) {
   if (!validacion.ok) return reserva(fetch, almacen, { error: textoInvalido(validacion) });
 
   guardarPlan(almacen, plan);
-  return { plan, origen: desdeCache ? 'copia' : 'red', pideContraseña: false };
+  return { plan: conHistorial(plan, almacen), origen: desdeCache ? 'copia' : 'red', pideContraseña: false };
 }
 
 export async function introducirContraseña({ fetch, almacen }, contraseña) {
