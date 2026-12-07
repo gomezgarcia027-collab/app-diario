@@ -1,6 +1,7 @@
 /* Pruebas de la codificación de la contraseña en el Llavero. Uso: node pruebas/prueba-publicar.js */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { codificarParaLlavero, decodificarDeLlavero } from '../herramientas/codificar-llavero.js';
 
 let n = 0;
@@ -26,5 +27,17 @@ if (process.platform === 'darwin') {
   } finally {
     try { sec(['delete-generic-password', '-s', s, '-a', 'plan']); } catch { /* ya no existe */ }
   }
+}
+// .gitignore: en plan/ solo se pueden subir el ejemplo y el plan cifrado
+{
+  const raiz = fileURLToPath(new URL('..', import.meta.url));
+  const ignorado = ruta => {
+    try { execFileSync('git', ['check-ignore', '-q', '--no-index', ruta], { cwd: raiz, stdio: 'ignore' }); return true; } catch { return false; }
+  };
+  for (const r of ['plan/plan.json', 'plan/borrador.json', 'plan/plan-semana-2.json', '.claude/settings.local.json', '.superpowers/x.md', '.DS_Store']) {
+    assert.equal(ignorado(r), true, r);
+  }
+  for (const r of ['plan/ejemplo.json', 'plan/plan.cifrado.json', 'js/app.js']) assert.equal(ignorado(r), false, r);
+  ok('.gitignore: ningún borrador en claro de plan/ ni .claude/ se puede subir');
 }
 console.log(n + ' pruebas de publicación correctas');

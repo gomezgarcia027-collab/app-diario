@@ -1,3 +1,6 @@
-plan/plan.json
+plan/*
+!plan/ejemplo.json
+!plan/plan.cifrado.json
 .DS_Store
 .superpowers/
+.claude/
