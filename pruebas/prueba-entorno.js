@@ -1,6 +1,6 @@
 /* Pruebas del reloj de la app y del registro del service worker. Uso: node pruebas/prueba-entorno.js */
 import assert from 'node:assert/strict';
-import { relojDe, usarServiceWorker } from '../js/entorno.js';
+import { relojDe, usarServiceWorker, hayQueRepintar } from '../js/entorno.js';
 
 let n = 0;
 const ok = t => { n++; console.log('  ✓ ' + t); };
@@ -22,5 +22,17 @@ assert.equal(usarServiceWorker('http://localhost:8080/'), false);
 assert.equal(usarServiceWorker('http://127.0.0.1:8080/'), false);
 assert.equal(usarServiceWorker('http://localhost:8080/?sw=1'), true);
 ok('el service worker no se registra en localhost salvo con ?sw=1');
+
+const lunes = { hoy: '2026-12-07', ahora: '2026-12-07T22:00' };
+assert.equal(hayQueRepintar(lunes, { hoy: '2026-12-07', ahora: '2026-12-07T22:40' }, {}), false);
+ok('volver a la app el mismo día no repinta (no se pierde lo que se estaba escribiendo)');
+assert.equal(hayQueRepintar(lunes, { hoy: '2026-12-08', ahora: '2026-12-08T00:05' }, {}), true);
+ok('volver otro día repinta');
+const resueltos = { a: { estado: 'manana', hasta: '2026-12-08T07:00' }, b: { estado: 'hecho' } };
+const martes = { hoy: '2026-12-08', ahora: '2026-12-08T06:30' };
+assert.equal(hayQueRepintar(martes, { hoy: '2026-12-08', ahora: '2026-12-08T07:00' }, resueltos), true);
+assert.equal(hayQueRepintar(martes, { hoy: '2026-12-08', ahora: '2026-12-08T06:59' }, resueltos), false);
+assert.equal(hayQueRepintar({ hoy: '2026-12-08', ahora: '2026-12-08T07:30' }, { hoy: '2026-12-08', ahora: '2026-12-08T09:00' }, resueltos), false);
+ok('repinta si entretanto ha vencido un «Mañana» (las 7:00)');
 
 console.log(n + ' pruebas de entorno correctas');

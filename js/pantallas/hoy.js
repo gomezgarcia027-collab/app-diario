@@ -67,7 +67,8 @@ export function pintar(contenedor, ctx) {
   const rotulos = [];
   if (ctx.error) rotulos.push(ctx.error);
   if (plan && ctx.origen === 'ejemplo') rotulos.push('Estás viendo un plan de ejemplo');
-  if (plan && ctx.origen === 'copia') rotulos.push('Sin conexión: usando la última copia del plan');
+  // Si hace falta la contraseña, la copia no es por falta de conexión: se ofrece abrir el plan.
+  if (plan && ctx.origen === 'copia' && !ctx.pideContraseña) rotulos.push('Sin conexión: usando la última copia del plan');
   if (delPlan && delPlan.repetida) rotulos.push('Esta semana repite la anterior: aún no ha llegado el plan nuevo');
 
   const avisos = plan ? ejecutarRobots(plan, datos, hoy, ahora) : [];
@@ -357,7 +358,10 @@ export function pintar(contenedor, ctx) {
     plan?.notaEntrenador ? el('figure', { class: 'nota-entrenador' },
       el('blockquote', null, el('p', null, plan.notaEntrenador)),
       el('figcaption', null, 'Nota del entrenador')) : null,
-    rotulos.length ? el('div', { class: 'rotulos' }, rotulos.map(t => el('p', { class: 'rotulo' }, t))) : null,
+    rotulos.length || ctx.pideContraseña ? el('div', { class: 'rotulos' },
+      rotulos.map(t => el('p', { class: 'rotulo' }, t)),
+      ctx.pideContraseña ? el('a', { class: 'rotulo rotulo-enlace', href: '#contraseña' },
+        'Hay un plan publicado que aún no se ha abierto. Escribe la contraseña para verlo') : null) : null,
     avisos.length ? el('ul', { class: 'avisos', 'aria-label': 'Avisos' }, avisos.map(tarjetaAviso)) : null,
     DIAS_RESUMEN.includes(nombreDia(hoy)) ? el('a', { class: 'tarjeta-claude', href: '#ajustes' },
       el('strong', null, 'Copiar para Claude'),

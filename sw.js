@@ -18,6 +18,7 @@ const ARCHIVOS = [
   "js/entorno.js",
   "js/fechas.js",
   "js/formato.js",
+  "js/gimnasio.js",
   "js/plan.js",
   "js/resumen.js",
   "js/robots/compra.js",

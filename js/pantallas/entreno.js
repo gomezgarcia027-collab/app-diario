@@ -5,26 +5,29 @@ import { diaDelPlan, pesoObjetivoEfectivo } from '../plan.js';
 import { leerNumero } from '../datos.js';
 import { numero, textoObjetivo, textoCardio, resumenSesion } from '../formato.js';
 import { ultimasSesiones } from '../sesiones.js';
+import { fechaDeSesion, apuntarSerie, edicionVigente, valoresSerie } from '../gimnasio.js';
 
 const DESCANSO_POR_DEFECTO = 90;
 
 // Se conserva al repintar o al cambiar de pestaña mientras la app sigue abierta.
 const estado = {
-  dia: null,          // fecha de la sesión que se está mostrando
+  dia: null,          // fecha de la sesión que se está mostrando (puede ser ayer tras la medianoche)
   indice: 0,          // ejercicio en pantalla
-  edicion: {},        // { [ejercicio]: { kg, reps } } valores tocados para la serie siguiente
-  descanso: null      // { fin: ms, total: s }
+  edicion: {},        // { [ejercicio]: edicionVigente(...) } lo tocado a mano en la serie siguiente
+  descanso: null,     // { fin: ms, total: s }
+  ultimaSerie: 0,     // ms de la última serie apuntada
+  terminada: false    // se pulsó «Terminar»
 };
 let reloj = null;
 
 const registroVacio = () => ({ comidas: {}, series: {}, estudio: {}, habitos: {} });
 
 /* Lista de cardio con el botón «Hecho» (entrenoHecho). La usa también «Tu día». */
-export function cardioConHecho(ctx, entreno, reg) {
+export function cardioConHecho(ctx, entreno, reg, fecha = ctx.hoy) {
   const hecho = reg.entrenoHecho === true;
   const alternar = () => {
     ctx.almacen.actualizar(d => {
-      const r = d.dias[ctx.hoy] ??= registroVacio();
+      const r = d.dias[fecha] ??= registroVacio();
       if (hecho) delete r.entrenoHecho; else r.entrenoHecho = true;
     });
     if (!hecho) aviso('Entreno apuntado');
@@ -77,12 +80,17 @@ function panelDescanso() {
 
 export function pintar(contenedor, ctx) {
   const { plan, almacen, hoy } = ctx;
-  if (estado.dia !== hoy) { estado.dia = hoy; estado.indice = 0; estado.edicion = {}; }
-  const delPlan = plan ? diaDelPlan(plan, hoy) : null;
+  const datos = almacen.instantanea();
+  // Una sesión a medias que cruza la medianoche se sigue apuntando en su día.
+  const sesion = estado.dia ? { fecha: estado.dia, ultimaSerie: estado.ultimaSerie, terminada: estado.terminada } : null;
+  const fecha = fechaDeSesion(plan, datos, sesion, hoy, Date.now());
+  if (estado.dia !== fecha) {
+    Object.assign(estado, { dia: fecha, indice: 0, edicion: {}, ultimaSerie: 0, terminada: false });
+  }
+  const delPlan = plan ? diaDelPlan(plan, fecha) : null;
   const entreno = delPlan ? delPlan.dia.entreno : null;
   const ejercicios = entreno?.ejercicios || [];
-  const datos = almacen.instantanea();
-  const reg = { ...registroVacio(), ...(datos.dias[hoy] || {}) };
+  const reg = { ...registroVacio(), ...(datos.dias[fecha] || {}) };
 
   if (!ejercicios.length) {
     contenedor.replaceChildren(
@@ -93,7 +101,7 @@ export function pintar(contenedor, ctx) {
           el('p', { class: 'suave' }, delPlan
             ? 'El cuerpo también progresa mientras recupera.'
             : 'Cuando llegue el plan nuevo verás aquí la sesión del día.'))
-        : cardioConHecho(ctx, entreno, reg));
+        : cardioConHecho(ctx, entreno, reg, fecha));
     return;
   }
 
@@ -108,22 +116,20 @@ export function pintar(contenedor, ctx) {
   const completos = ejercicios.filter(x => (reg.series[x.ejercicio]?.hechas?.length || 0) >= x.series).length;
   const pista = el('p', { class: 'pista', role: 'alert', hidden: true });
 
-  const guardarSeries = cambio => {
+  const guardar = cambio => {
     try {
-      almacen.actualizar(d => {
-        const r = d.dias[hoy] ??= registroVacio();
-        r.series ??= {};
-        const s = r.series[e] ??= { objetivo: { ...objetivo }, hechas: [] };
-        s.objetivo ??= { ...objetivo };
-        s.hechas ??= [];
-        cambio(s);
-      });
+      almacen.actualizar(cambio);
       return true;
     } catch (err) {
       aviso(err.message);
       return false;
     }
   };
+  // Corregir o deshacer series ya apuntadas de este ejercicio.
+  const cambiarHechas = cambio => guardar(d => {
+    const hechasGuardadas = d.dias[fecha]?.series?.[e]?.hechas;
+    if (hechasGuardadas) cambio(hechasGuardadas);
+  });
 
   const leerSerie = (kgTexto, repsTexto) => {
     const kg = leerNumero(String(kgTexto));
@@ -132,17 +138,21 @@ export function pintar(contenedor, ctx) {
     return { kg, reps };
   };
 
-  // Serie siguiente: lo tocado a mano o, si no, el objetivo.
-  const edicion = estado.edicion[e] ??= { kg: numero(objetivo.peso || 0), reps: String(objetivo.reps) };
+  // Serie siguiente: rellenada con el objetivo; lo tocado a mano solo vale para esa serie.
+  const edicion = estado.edicion[e] = edicionVigente(estado.edicion[e], objetivo, hechas.length);
+  const valores = valoresSerie(edicion);
 
   function marcar() {
-    const s = leerSerie(edicion.kg, edicion.reps);
+    const actuales = valoresSerie(edicion);
+    const s = leerSerie(actuales.kg, actuales.reps);
     if (!s) {
       pista.textContent = 'Revisa los kilos y las repeticiones: solo números, por ejemplo 62,5 y 8.';
       pista.hidden = false;
       return;
     }
-    if (!guardarSeries(x => x.hechas.push(s))) return;
+    if (!guardar(d => apuntarSerie(d, fecha, e, objetivo, s))) return;
+    estado.ultimaSerie = Date.now();
+    estado.terminada = false;
     const descanso = ep.descanso ?? DESCANSO_POR_DEFECTO;
     if (descanso > 0) estado.descanso = { fin: Date.now() + descanso * 1000, total: descanso };
     ctx.refrescar();
@@ -172,16 +182,16 @@ export function pintar(contenedor, ctx) {
         el('span', { class: 'serie-n' }, n), kg, el('span', { class: 'por' }, 'kg ×'), reps,
         el('span', { class: 'serie-ok', 'aria-label': 'Serie ' + n + ' hecha' }, '✓')));
     } else if (i === hechas.length) {
-      const kg = campoNumero(edicion.kg, 'Kilos de la serie ' + n, 'decimal', c => c.addEventListener('input', () => { edicion.kg = c.value; }));
-      const reps = campoNumero(edicion.reps, 'Repeticiones de la serie ' + n, 'numeric', c => c.addEventListener('input', () => { edicion.reps = c.value; }));
+      const kg = campoNumero(valores.kg, 'Kilos de la serie ' + n, 'decimal', c => c.addEventListener('input', () => { edicion.kg = c.value; }));
+      const reps = campoNumero(valores.reps, 'Repeticiones de la serie ' + n, 'numeric', c => c.addEventListener('input', () => { edicion.reps = c.value; }));
       filas.push(el('li', { class: 'serie actual' },
         el('span', { class: 'serie-n' }, n), kg, el('span', { class: 'por' }, 'kg ×'), reps,
         el('button', { type: 'button', class: 'serie-marcar', 'aria-label': 'Guardar la serie ' + n, onclick: marcar }, '✓')));
     } else {
       filas.push(el('li', { class: 'serie pendiente', 'aria-hidden': 'true' },
         el('span', { class: 'serie-n' }, n),
-        el('span', { class: 'num' }, edicion.kg), el('span', { class: 'por' }, 'kg ×'),
-        el('span', { class: 'num' }, edicion.reps), el('span', { class: 'serie-ok' })));
+        el('span', { class: 'num' }, numero(objetivo.peso || 0)), el('span', { class: 'por' }, 'kg ×'),
+        el('span', { class: 'num' }, String(objetivo.reps)), el('span', { class: 'serie-ok' })));
     }
   }
 
@@ -195,14 +205,14 @@ export function pintar(contenedor, ctx) {
       return;
     }
     pista.hidden = true;
-    if (guardarSeries(x => { x.hechas[i] = s; })) {
+    if (cambiarHechas(x => { x[i] = s; })) {
       hechas[i] = s;
       aviso('Serie ' + (i + 1) + ' corregida');
     }
   }
 
   function deshacer() {
-    if (guardarSeries(x => { x.hechas.pop(); })) {
+    if (cambiarHechas(x => { x.pop(); })) {
       aviso('Última serie borrada');
       ctx.refrescar();
     }
@@ -211,7 +221,7 @@ export function pintar(contenedor, ctx) {
   const ir = paso => { estado.indice += paso; ctx.refrescar(); window.scrollTo(0, 0); };
   const ejercicioHecho = hechas.length >= objetivo.series;
   const ultimo = estado.indice === ejercicios.length - 1;
-  const historial = ultimasSesiones(datos, e, hoy);
+  const historial = ultimasSesiones(datos, e, fecha);
 
   contenedor.replaceChildren(el('div', { class: 'gimnasio' },
     el('header', { class: 'gimnasio-cabecera' },
@@ -220,6 +230,7 @@ export function pintar(contenedor, ctx) {
         el('strong', null, entreno.nombre || 'Entreno'),
         el('span', { class: 'suave' }, 'Ejercicio ' + (estado.indice + 1) + ' de ' + ejercicios.length)),
       el('button', { type: 'button', class: 'boton-redondo', 'aria-label': 'Ejercicio siguiente', disabled: ultimo, onclick: () => ir(1) }, '›')),
+    fecha !== hoy ? el('p', { class: 'rotulo' }, 'Sigues con la sesión del ' + fechaLarga(fecha) + '. Al terminarla pasarás a la de hoy.') : null,
     completos === ejercicios.length ? el('p', { class: 'rotulo rotulo-bien' }, 'Sesión completa. Buen trabajo.') : null,
     el('h1', { class: 'gimnasio-nombre' }, nombre),
     el('p', { class: 'gimnasio-objetivo' }, textoObjetivo(objetivo)),
@@ -230,7 +241,7 @@ export function pintar(contenedor, ctx) {
     hechas.length ? el('button', { type: 'button', class: 'enlace', onclick: deshacer }, 'Deshacer la última serie') : null,
     ejercicioHecho
       ? (ultimo
-        ? el('button', { type: 'button', class: 'boton ancho', onclick: () => { terminarDescanso(false); ctx.ir('hoy'); } }, 'Terminar')
+        ? el('button', { type: 'button', class: 'boton ancho', onclick: () => { estado.terminada = true; terminarDescanso(false); ctx.ir('hoy'); } }, 'Terminar')
         : el('button', { type: 'button', class: 'boton ancho', onclick: () => ir(1) }, 'Siguiente ejercicio'))
       : null,
     historial.length ? el('section', { class: 'historial' },
@@ -239,6 +250,6 @@ export function pintar(contenedor, ctx) {
         el('span', null, fechaLarga(s.fecha)), el('span', { class: 'suave' }, resumenSesion(s.hechas)))))) : null,
     (entreno.cardio || []).length && ultimo ? el('section', { class: 'historial' },
       el('h2', null, 'Cardio'),
-      cardioConHecho(ctx, entreno, reg)) : null,
+      cardioConHecho(ctx, entreno, reg, fecha)) : null,
     panelDescanso()));
 }

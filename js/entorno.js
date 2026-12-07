@@ -17,3 +17,11 @@ export function usarServiceWorker(url) {
   const u = new URL(url);
   return !esLocal(u) || u.searchParams.get('sw') === '1';
 }
+
+/* Al volver a la app solo se repinta si cambió el día o venció un «Mañana» entretanto;
+   así no se borra de la pantalla lo que se estaba escribiendo. */
+export function hayQueRepintar(antes, despues, resueltos) {
+  if (antes.hoy !== despues.hoy) return true;
+  return Object.values(resueltos || {}).some(r =>
+    r && r.estado === 'manana' && antes.ahora < r.hasta && r.hasta <= despues.ahora);
+}

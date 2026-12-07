@@ -1,7 +1,7 @@
 /* Arranque de la app: almacén, carga del plan, enrutado por #pantalla y barra inferior. */
 import { crearAlmacen } from './datos.js';
 import { cargarPlan } from './carga-plan.js';
-import { relojDe, usarServiceWorker } from './entorno.js';
+import { relojDe, usarServiceWorker, hayQueRepintar } from './entorno.js';
 import { el } from './ui.js';
 import * as hoy from './pantallas/hoy.js';
 import * as semana from './pantallas/semana.js';
@@ -43,7 +43,7 @@ function ir(pantalla) {
 
 function contexto() {
   return {
-    plan: carga.plan, origen: carga.origen, error: carga.error || null,
+    plan: carga.plan, origen: carga.origen, error: carga.error || null, pideContraseña: !!carga.pideContraseña,
     almacen, fetch: fetchApp, hoy: reloj.hoy, ahora: reloj.ahora,
     ir, refrescar: pintar, recargarPlan
   };
@@ -85,14 +85,17 @@ window.addEventListener('hashchange', () => {
 document.getElementById('boton-mas').addEventListener('click', () => hojaMas.showModal());
 hojaMas.addEventListener('click', e => { if (e.target === hojaMas) hojaMas.close(); });
 
-// Al volver a la app (otro día, o pasadas las 7:00) se recalcula «hoy».
+// Al salir de la app se suelta el campo activo para que guarde lo escrito (los campos guardan
+// en «change»). Al volver se recalcula «hoy»; solo se repinta si cambió el día o venció un «Mañana».
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'visible') return;
-  const nuevo = relojDe(location.href);
-  if (nuevo.hoy !== reloj.hoy || nuevo.ahora !== reloj.ahora) {
-    reloj = nuevo;
-    pintar();
+  if (document.visibilityState === 'hidden') {
+    if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+    return;
   }
+  const nuevo = relojDe(location.href);
+  const repintar = hayQueRepintar(reloj, nuevo, almacen.instantanea().resueltos);
+  reloj = nuevo;
+  if (repintar) pintar();
 });
 
 if ('serviceWorker' in navigator && usarServiceWorker(location.href)) {

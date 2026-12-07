@@ -258,6 +258,7 @@ textarea.campo { resize: vertical; }
   color: var(--tinta);
   font-size: 0.9375rem;
 }
+.rotulo-enlace { display: block; color: var(--pino-hondo); background: var(--pino-tenue); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .rotulo-bien { background: var(--pino-tenue); color: var(--pino-hondo); font-weight: 600; }
 
 .avisos { display: flex; flex-direction: column; gap: 10px; }
