@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { crearAlmacen } from '../js/datos.js';
 import {
-  apuntarBloque, completarVencido, recienHechoDe, olvidarRecienHecho,
+  apuntarBloque, completarVencido, recienHechoDe, ultimoRecienHecho, olvidarRecienHecho,
   crearTemporizador, restanteMs, pausar, seguir, minutosHechos, terminado, rutaDe
 } from '../js/temporizador.js';
 
@@ -60,6 +60,10 @@ assert.deepEqual(rutaDe('#estudios'), { nombre: 'estudios', parametros: [] });
 assert.deepEqual(rutaDe('#temporizador'), { nombre: 'temporizador', parametros: [] });
 assert.deepEqual(rutaDe('#estudio/2026-12-07/e%201'), { nombre: 'temporizador', parametros: ['2026-12-07', 'e 1'] });
 ok('rutaDe reconoce las rutas con y sin parámetros');
+for (const id of ['e1', 'e 1', 'mañana/tarde', 'a#b?c%d']) {
+  assert.deepEqual(rutaDe('#estudio/2026-12-07/' + encodeURIComponent(id)), { nombre: 'temporizador', parametros: ['2026-12-07', id] }, id);
+}
+ok('un id codificado con encodeURIComponent vuelve intacto (también con «/», «#» o «%»)');
 
 for (const h of ['', '#', '#nada', '#estudio', '#estudio/2026-12-07', '#estudio/2026-12-07/e1/mas', '#estudio//e1', '#%E0%A4%A']) {
   assert.deepEqual(rutaDe(h), { nombre: 'hoy', parametros: [] }, h);
@@ -107,9 +111,11 @@ const memoria = () => {
   assert.deepEqual(recienHechoDe('2026-12-07', 'e1'), { fecha: '2026-12-07', bloque: 'e1', minutos: 30 });
   assert.equal(recienHechoDe('2026-12-07', 'e2'), null);
   assert.equal(recienHechoDe('2026-12-08', 'e1'), null);
+  assert.deepEqual(ultimoRecienHecho(), { fecha: '2026-12-07', bloque: 'e1', minutos: 30 });
   olvidarRecienHecho();
   assert.equal(recienHechoDe('2026-12-07', 'e1'), null);
-  ok('al vencer queda anotado para «¡Bloque hecho!» solo de ese bloque, y se puede olvidar');
+  assert.equal(ultimoRecienHecho(), null);
+  ok('al vencer queda anotado para «¡Bloque hecho!» solo de ese bloque (y como el último, para «#temporizador»), y se puede olvidar');
 }
 
 {

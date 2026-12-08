@@ -4,7 +4,7 @@ import { el, aviso } from '../ui.js';
 import { diaDelPlan } from '../plan.js';
 import {
   crearTemporizador, restanteMs, pausar, seguir, minutosHechos, terminado,
-  apuntarBloque, recienHechoDe, anotarRecienHecho, olvidarRecienHecho
+  apuntarBloque, recienHechoDe, ultimoRecienHecho, anotarRecienHecho, olvidarRecienHecho
 } from '../temporizador.js';
 
 const RADIO = 88;
@@ -156,7 +156,8 @@ export function pintar(contenedor, ctx) {
   const guardado = ctx.almacen.leerAjuste('temporizador');
   let contenido;
 
-  const hecho = fecha && !guardado ? recienHechoDe(fecha, id) : null;
+  // Sin parámetros («#temporizador») se enseña el último bloque terminado, si lo hay.
+  const hecho = guardado ? null : fecha ? recienHechoDe(fecha, id) : ultimoRecienHecho();
   if (hecho) {
     contenido = pantallaHecho(ctx, hecho);
   } else if (!fecha) {
@@ -177,7 +178,7 @@ export function pintar(contenedor, ctx) {
         el('h1', null, 'Ya hay un temporizador en marcha'),
         el('p', { class: 'suave' }, 'Estás cronometrando «' + otro + '». Solo puede haber uno a la vez.'),
         el('div', { class: 'temp-botones' },
-          el('button', { type: 'button', class: 'boton', onclick: () => ctx.ir('estudio/' + guardado.fecha + '/' + guardado.bloque) }, 'Seguir con el otro'),
+          el('button', { type: 'button', class: 'boton', onclick: () => ctx.ir('estudio/' + guardado.fecha + '/' + encodeURIComponent(guardado.bloque)) }, 'Seguir con el otro'),
           el('button', {
             type: 'button', class: 'boton secundario',
             onclick: () => {

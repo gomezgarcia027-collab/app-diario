@@ -161,7 +161,7 @@ function tarjetaAhora(ctx, agenda, cuenta) {
       parte('ahora-titulo', bloque?.titulo || 'Estudio'),
       parte('ahora-dato', restante > 0 ? 'Quedan ' + Math.ceil(restante / 60000) + ' min' : 'Terminado'),
       el('div', { class: 'ahora-acciones' },
-        el('button', { type: 'button', class: 'boton boton-area', onclick: () => ctx.ir('temporizador') }, 'Volver al temporizador')));
+        el('button', { type: 'button', class: 'boton boton-area', onclick: () => ctx.ir('estudio/' + t.fecha + '/' + encodeURIComponent(t.bloque)) }, 'Volver al temporizador')));
   }
 
   const hora = ctx.ahora.slice(11, 16);

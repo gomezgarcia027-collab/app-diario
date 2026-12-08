@@ -51,6 +51,8 @@ export const anotarRecienHecho = h => { recienHecho = h; };
 export const olvidarRecienHecho = () => { recienHecho = null; };
 export const recienHechoDe = (fecha, bloque) =>
   recienHecho && recienHecho.fecha === fecha && recienHecho.bloque === bloque ? recienHecho : null;
+// Para «#temporizador» sin parámetros: el último terminado, sea cual sea.
+export const ultimoRecienHecho = () => recienHecho;
 
 /* Si el temporizador guardado ya se agotó (la app estaba cerrada o en segundo plano), apunta el bloque
    con sus minutos y lo borra. Devuelve el temporizador completado o null (también si no se pudo guardar:
