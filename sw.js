@@ -1,7 +1,7 @@
 /* Service worker: la app y el último plan funcionan sin conexión.
    Cambia VERSION en cada despliegue para renovar la caché. */
 
-const VERSION = "3";
+const VERSION = "4";
 const CACHE = "app-diario-" + VERSION;
 const URL_PLAN = "plan/plan.cifrado.json";
 

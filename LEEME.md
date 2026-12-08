@@ -4,15 +4,49 @@ Diario personal para el móvil: comidas, entreno, estudio, peso y hábitos, con 
 
 URL de la app: https://gomezgarcia027-collab.github.io/app-diario/
 
-## Qué hay en cada pestaña
-- **Hoy**: el día con sus tarjetas (comidas, entreno, estudio, peso, energía, hábitos, nota) y arriba los avisos de los robots. Cada aviso se puede dar por «Hecho» o dejar para «Mañana» (reaparece a las 7:00).
-- **Semana**: los siete días con lo hecho frente a lo planificado. Tocar un día lo abre para apuntar en él.
-- **Compra**: la lista de la semana que viene (o de esta) por secciones del súper, con casillas para tachar. Se puede copiar como texto.
-- **Entreno**: modo gimnasio. Un ejercicio por pantalla, series ya rellenadas con el objetivo y temporizador de descanso.
-- **Más**:
-  - **Estudios**: cada examen con su cuenta atrás y sus temas (estudiado, pendiente, vencido).
-  - **Progreso**: gráficas de peso (con media de 7 días y objetivo) y de máximo kg por sesión de cada ejercicio.
-  - **Ajustes**: «Copiar para Claude», copia de seguridad (exportar e importar) y ajustes del plan.
+## Qué hace
+- **Hoy** es una agenda hora por hora, con un color por área: comidas en naranja, entreno en rojo, estudio en azul y hábitos en verde. Una línea roja marca la hora actual.
+- Arriba ves el avance del día en un anillo y tu racha («🔥 N días»). La tarjeta **Ahora / siguiente** te dice qué toca ya y qué viene después.
+- El **temporizador de estudio** cuenta el rato de cada bloque, aunque cierres la app.
+- **Semana** muestra un día por fila, con barras pequeñas por área y las etiquetas del calendario.
+- El **modo gimnasio** te guía ejercicio a ejercicio, con botones grandes y el descanso entre series.
+- **Estudios** tiene una tarjeta por examen o entrega, con cuenta atrás y progreso por tema.
+- **Compra** ordena la lista por pasillos de Mercadona y calcula cuánto llevas gastado.
+- Si lo conectas, **Google Calendar** aporta tus eventos (ver «Conectar Google Calendar», más abajo).
+
+## Cómo se usa
+Pestañas: **Hoy**, **Semana**, **Compra**, **Entreno** y **Más** (Estudios, Progreso y Ajustes).
+
+### Hoy
+- Para dar algo por hecho, toca el círculo de su fila. Si tocas la fila, se abren sus detalles.
+- La nota del entrenador se pliega a dos líneas. Los avisos de los robots van agrupados en una sola fila; cada uno se puede dar por «Hecho» o dejar para «Mañana» (reaparece a las 7:00).
+- Apuntar rápido, sin salir de Hoy:
+  - **Peso**: botones − y +.
+  - **Agua**: +0,25 L y +0,5 L, con «Deshacer» por si te pasas.
+  - **Pasos**, **hábitos** (toca la etiqueta), **energía** (las caritas) y la **nota del día**.
+- Cuando está todo hecho aparece «¡Día completo!».
+
+### Temporizador de estudio
+En un bloque de estudio, pulsa **Empezar**. Puedes pausarlo, y **Terminar ya** lo cierra antes de tiempo. Si cierras o recargas la app, sigue contando; al acabar el tiempo marca el bloque como hecho.
+
+### Semana
+Cada día es una fila con barras pequeñas por área (comida, entreno, estudio, hábitos). Las etiquetas del calendario son ámbar para exámenes, entregas y plazos, y grises para festivos y eventos de todo el día. Al tocar un día se abre su agenda ahí mismo, para apuntar en él.
+
+### Modo gimnasio (Entreno)
+Muestra «Ejercicio N de M» con una barra de progreso y «La última vez», con lo que hiciste en la sesión anterior. Los botones son grandes. Al acabar una serie sale el anillo de descanso, con «+15 s» para alargarlo y «Saltar» para seguir ya. «Siguiente» te enseña el próximo ejercicio.
+
+### Estudios (Más)
+Una tarjeta por examen o entrega. La cuenta atrás se pone ámbar cuando faltan 3 días o menos. Dentro ves el progreso por tema; lo ya terminado queda en «Pasados».
+
+### Compra
+La lista sale ordenada por pasillos de Mercadona, con los envases a comprar y un precio estimado por producto. Abajo verás «Llevas X € de ~Y €»: lo que llevas tachado frente al total estimado. Se puede copiar como texto.
+
+### Más
+- **Progreso**: gráficas de peso (con media de 7 días y objetivo) y de máximo kg por sesión de cada ejercicio.
+- **Ajustes**: «Copiar para Claude», copia de seguridad (exportar e importar), enlace del calendario y ajustes del plan.
+
+### Calendario
+Para ver tus eventos en Hoy y Semana, conecta Google Calendar con el enlace de Apps Script en **Más → Ajustes → Calendario**. Los pasos están en «Conectar Google Calendar».
 
 ## Los 4 robots (solo informan y proponen, nunca riñen)
 - **Entrenador de progresión**: propone subir el peso (+2,5 kg en compuestos, +1 kg en aislamiento) y, tras 2 sesiones seguidas falladas, bajar alrededor de un 10 %. Las sesiones sin series apuntadas no cuentan como fallo.
