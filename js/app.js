@@ -1,7 +1,9 @@
 /* Arranque de la app: almacén, carga del plan, enrutado por #pantalla y barra inferior. */
 import { crearAlmacen } from './datos.js';
 import { cargarPlan } from './carga-plan.js';
-import { relojDe, usarServiceWorker, hayQueRepintar, hayQueRecargarPlan, cambioLaCarga } from './entorno.js';
+import {
+  relojDe, usarServiceWorker, hayQueRepintar, hayQueRecargarPlan, cambioLaCarga, escribiendoEn, trasDescargarCalendario
+} from './entorno.js';
 import { el } from './ui.js';
 import { hayQueDescargar, descargarCalendario } from './calendario.js';
 import { rutaDe, completarVencido } from './temporizador.js';
@@ -28,6 +30,7 @@ const fetchApp = (...a) => fetch(...a);
 let carga = null;            // { plan, origen, pideContraseña, error? }
 let reloj = relojDe(location.href);
 let ultimaPantalla = null;
+let ultimoPintado = 0;       // Date.now() del último pintado
 let ultimaCarga = 0;         // Date.now() de la última carga del plan
 let recargando = false;
 let descargandoCalendario = false;
@@ -35,6 +38,8 @@ let descargandoCalendario = false;
 // '#estudio/<fecha>/<id>' abre el temporizador con sus parámetros; el resto, por nombre.
 const rutaCompleta = () => rutaDe(location.hash, Object.keys(PANTALLAS));
 const rutaActual = () => rutaCompleta().nombre;
+// Hay un campo de la pantalla con el foco: no se repinta en segundo plano (ver js/entorno.js).
+const escribiendo = () => escribiendoEn(contenedor, document.activeElement);
 
 function pideContraseña() {
   return carga && carga.pideContraseña && !almacen.leerAjuste('usarEjemplo');
@@ -61,6 +66,7 @@ function pintar() {
   const nueva = ruta !== ultimaPantalla;
   if (nueva && ultimaPantalla === 'temporizador') temporizador.salir();
   ultimaPantalla = ruta;
+  ultimoPintado = Date.now();
   barra.hidden = pideContraseña();
   for (const enlace of barra.querySelectorAll('[data-seccion]')) {
     const activa = enlace.dataset.seccion === (SECCION[ruta] || ruta);
@@ -98,7 +104,9 @@ async function recargarPlan() {
 }
 
 /* Descarga el calendario en segundo plano si hay enlace y la copia tiene más de 15 minutos.
-   Nunca bloquea ni rompe el pintado: los errores se quedan en silencio (solo se ven en Ajustes). */
+   Nunca bloquea ni rompe el pintado: los errores se quedan en silencio (solo se ven en Ajustes).
+   Al terminar, trasDescargarCalendario decide si se guarda y si se repinta. Si no se repinta,
+   el siguiente pintado ya lee la copia nueva (contexto()). */
 async function actualizarCalendario() {
   if (descargandoCalendario) return;
   try {
@@ -106,10 +114,12 @@ async function actualizarCalendario() {
     if (!enlace || !hayQueDescargar(almacen.leerAjuste('calendarioCopia'), Date.now())) return;
     descargandoCalendario = true;
     const r = await descargarCalendario({ fetch: fetchApp, enlace, ahoraMs: Date.now() });
-    if (!r.copia) return;
-    almacen.guardarAjuste('calendarioCopia', r.copia);
-    const ruta = rutaActual();
-    if (carga && (ruta === 'hoy' || ruta === 'semana')) pintar();
+    const { guardar, repintar } = trasDescargarCalendario({
+      enlace, enlaceActual: almacen.leerAjuste('calendarioEnlace'), antes: almacen.leerAjuste('calendarioCopia'),
+      copia: r.copia, ruta: ultimaPantalla, escribiendo: escribiendo()
+    });
+    if (guardar) almacen.guardarAjuste('calendarioCopia', r.copia);
+    if (repintar) pintar();
   } catch (e) {
     console.warn('Calendario no actualizado:', e);
   } finally {
@@ -126,28 +136,31 @@ document.getElementById('boton-mas').addEventListener('click', () => hojaMas.sho
 hojaMas.addEventListener('click', e => { if (e.target === hojaMas) hojaMas.close(); });
 
 // Al salir de la app se suelta el campo activo para que guarde lo escrito (los campos guardan
-// en «change»). Al volver se recalcula «hoy»; solo se repinta si cambió el día o venció un «Mañana».
+// en «change»). Al volver se recalcula «hoy» y solo se repinta si hayQueRepintar lo pide: cambió
+// el día, venció un «Mañana», se completó un temporizador o, en Hoy, pasaron 5 minutos.
 // Si cambió el día o pasó más de media hora, además se busca un plan nuevo, y solo se repinta
-// otra vez si llegó otro plan (o cambió su origen).
+// otra vez si llegó otro plan (o cambió su origen) y no se está escribiendo.
 document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState === 'hidden') {
     if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
     return;
   }
   const nuevo = relojDe(location.href);
-  const repintar = hayQueRepintar(reloj, nuevo, almacen.instantanea().resueltos);
   const recargar = carga && !recargando && hayQueRecargarPlan(reloj, nuevo, ultimaCarga, Date.now());
-  reloj = nuevo;
   // pintar() ya completa un temporizador vencido; si no se repinta, se completa aquí (Hoy lo refleja al repintar).
-  const vencido = completarVencido(almacen, Date.now());
-  if (repintar || vencido) pintar();
+  const vencido = !!completarVencido(almacen, Date.now());
+  const repintar = hayQueRepintar(reloj, nuevo, almacen.instantanea().resueltos, {
+    ruta: ultimaPantalla, msDesdePintado: Date.now() - ultimoPintado, vencido, escribiendo: escribiendo()
+  });
+  reloj = nuevo;
+  if (repintar) pintar();
   actualizarCalendario();
   if (!recargar) return;
   recargando = true;
   try {
     const antes = carga;
     carga = await cargar();
-    if (cambioLaCarga(antes, carga)) pintar();
+    if (cambioLaCarga(antes, carga) && !escribiendo()) pintar();
   } finally {
     recargando = false;
   }
