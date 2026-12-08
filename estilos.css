@@ -317,7 +317,7 @@ textarea.campo { resize: vertical; }
 }
 .nota-entrenador.abierta .nota-texto { display: block; -webkit-line-clamp: unset; line-clamp: none; overflow: visible; }
 .nota-entrenador figcaption { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 0.8125rem; font-weight: 600; }
-.nota-entrenador figcaption > span { opacity: 0.85; }
+.nota-entrenador figcaption > span { color: inherit; }
 .nota-boton {
   min-height: 44px;
   padding: 0 2px 0 12px;
@@ -855,6 +855,11 @@ label.boton { cursor: pointer; }
 .compra-detalle { color: var(--suave); font-size: 0.9em; font-variant-numeric: tabular-nums; }
 .fila-compra .casilla input { accent-color: var(--comida); }
 .fila-compra .casilla-titulo, .fila-compra .compra-detalle { overflow-wrap: anywhere; }
+/* El nombre va en línea para que el tachado animado mida lo que mide el texto (y siga cada renglón
+   si ocupa dos); el detalle de envases y precio va en su propia línea, debajo. */
+.fila-compra .casilla > span { display: block; min-width: 0; }
+.fila-compra .casilla-titulo { display: inline; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.fila-compra .compra-detalle { display: block; }
 .fila-compra.tachada .compra-detalle { text-decoration: line-through; }
 /* Tachado animado: solo la línea recién marcada recorre el texto; el resto aparece ya tachado. */
 .fila-compra.recien .casilla-titulo { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 55% / 100% 2px no-repeat; animation: tachar 0.3s ease-out; }

@@ -73,14 +73,18 @@ function recogerEventos() {
   return eventos;
 }
 
-/** Un evento con la forma que lee la app. Las horas van en la hora local del calendario. */
+/** Un evento con la forma que lee la app. Las horas van en la hora local del calendario;
+    las fechas de los de todo el día, en la zona del script (ver abajo). */
 function darFormato(ev, cal, zona) {
   var todoElDia = ev.isAllDayEvent();
   var inicio, fin;
   if (todoElDia) {
     // Los de todo el día van como AAAA-MM-DD y con «fin» exclusivo (el día siguiente al último).
-    inicio = Utilities.formatDate(ev.getAllDayStartDate(), zona, 'yyyy-MM-dd');
-    fin = Utilities.formatDate(ev.getAllDayEndDate(), zona, 'yyyy-MM-dd');
+    // Apps Script los da a medianoche en la zona horaria del SCRIPT, así que se leen en esa zona
+    // (en la del calendario, si es otra, podrían caer en otro día).
+    var zonaScript = Session.getScriptTimeZone();
+    inicio = Utilities.formatDate(ev.getAllDayStartDate(), zonaScript, 'yyyy-MM-dd');
+    fin = Utilities.formatDate(ev.getAllDayEndDate(), zonaScript, 'yyyy-MM-dd');
   } else {
     inicio = Utilities.formatDate(ev.getStartTime(), zona, "yyyy-MM-dd'T'HH:mm");
     fin = Utilities.formatDate(ev.getEndTime(), zona, "yyyy-MM-dd'T'HH:mm");

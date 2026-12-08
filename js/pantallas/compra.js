@@ -70,9 +70,10 @@ export function pintar(contenedor, ctx) {
   const total = lista.reduce((n, s) => n + s.items.length, 0);
   const hechos = lista.reduce((n, s) => n + s.items.filter(i => tachados[i.clave]).length, 0);
   const { total: estimado, tachado: llevas, sinPrecio } = totalCompra(lista, tachados);
-  const resumenPrecio = el('p', { class: 'compra-total' },
+  // Sin ningún precio en el plan no hay nada que estimar: no se enseña «Llevas 0,00 € de ~0 €».
+  const resumenPrecio = estimado > 0 ? el('p', { class: 'compra-total' },
     'Llevas ', el('strong', null, euros(llevas)), ' de ~' + Math.round(estimado) + ' €',
-    sinPrecio ? ' (' + sinPrecio + ' sin precio)' : '');
+    sinPrecio ? ' (' + sinPrecio + ' sin precio)' : '') : null;
   const paraCopiar = el('div', { class: 'pila', hidden: true });
 
   async function compartir() {
