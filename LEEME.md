@@ -21,9 +21,9 @@ Pestañas: **Hoy**, **Semana**, **Compra**, **Entreno** y **Más** (Estudios, Pr
 - Para dar algo por hecho, toca el círculo de su fila. Si tocas la fila, se abren sus detalles.
 - La nota del entrenador se pliega a dos líneas. Los avisos de los robots van agrupados en una sola fila; cada uno se puede dar por «Hecho» o dejar para «Mañana» (reaparece a las 7:00).
 - Apuntar rápido, sin salir de Hoy:
-  - **Peso**: botones − y +.
-  - **Agua**: +0,25 L y +0,5 L, con «Deshacer» por si te pasas.
-  - **Pasos**, **hábitos** (toca la etiqueta), **energía** (las caritas) y la **nota del día**.
+  - **Peso**: botones − y +, y **Guardar**.
+  - Los **hábitos del plan** (agua, pasos…): los de litros, con +0,25 L y +0,5 L y «Deshacer» por si te pasas; los de cantidad, escribiendo la cifra; los de sí o no, tocando su etiqueta.
+  - La **energía** (las caritas) y la **nota del día**.
 - Cuando está todo hecho aparece «¡Día completo!».
 
 ### Temporizador de estudio
@@ -39,7 +39,7 @@ Muestra «Ejercicio N de M» con una barra de progreso y «La última vez», con
 Una tarjeta por examen o entrega. La cuenta atrás se pone ámbar cuando faltan 3 días o menos. Dentro ves el progreso por tema; lo ya terminado queda en «Pasados».
 
 ### Compra
-La lista sale ordenada por pasillos de Mercadona, con los envases a comprar y un precio estimado por producto. Abajo verás «Llevas X € de ~Y €»: lo que llevas tachado frente al total estimado. Se puede copiar como texto.
+La lista sale ordenada por pasillos de Mercadona, con los envases a comprar y un precio estimado por producto. Si el plan trae precios, arriba verás «Llevas X € de ~Y €»: lo que llevas tachado frente al total estimado. Se puede copiar como texto.
 
 ### Más
 - **Progreso**: gráficas de peso (con media de 7 días y objetivo) y de máximo kg por sesión de cada ejercicio.
@@ -120,7 +120,7 @@ La app y el último plan descargado se abren sin conexión. Entonces Hoy muestra
 - `index.html`, `estilos.css`, `manifest.webmanifest`: la página, el aspecto y los datos de instalación.
 - `sw.js`: service worker (caché y modo sin conexión). Aquí está `VERSION`.
 - `js/app.js`: arranque, rutas por `#pantalla` y barra inferior.
-- `js/pantallas/`: una pantalla por archivo (hoy, semana, compra, entreno, estudios, progreso, ajustes, contraseña).
+- `js/pantallas/`: una pantalla por archivo (hoy, semana, compra, entreno, estudios, progreso, ajustes, contraseña, temporizador).
 - `js/robots/`: los robots y `index.js`, que junta sus avisos.
 - `js/carga-plan.js`: red → copia guardada → plan de ejemplo.
 - `js/cifrado.js`: cifrado y descifrado del plan.
@@ -129,7 +129,7 @@ La app y el último plan descargado se abren sin conexión. Entonces Hoy muestra
 - `js/fechas.js`, `js/formato.js`: fechas locales y números con coma decimal.
 - `js/cumplimiento.js`, `js/evolucion.js`, `js/sesiones.js`, `js/gimnasio.js`: cálculos de cumplimiento, series de las gráficas, historial por ejercicio y lógica del modo gimnasio.
 - `js/agenda.js`: arma la agenda del día (horas, áreas, ahora/siguiente, qué eventos cubren una fecha).
-- `js/temporizador.js`: el temporizador de estudio, calculado con la hora guardada.
+- `js/temporizador.js`: los cálculos del temporizador de estudio, con la hora guardada; la pantalla está en `js/pantallas/temporizador.js`.
 - `js/calendario.js`: validación y consulta de la copia del calendario de Google.
 - `js/resumen.js`: el texto de «Copiar para Claude».
 - `js/ui.js`, `js/grafica.js`: ayudantes de interfaz y gráficas SVG.
