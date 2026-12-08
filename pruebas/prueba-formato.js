@@ -1,6 +1,6 @@
 /* Pruebas de los ayudantes de formato de la interfaz. Uso: node pruebas/prueba-formato.js */
 import assert from 'node:assert/strict';
-import { numero, cantidad, textoObjetivo, textoCardio, resumenSesion, pasoHabito } from '../js/formato.js';
+import { numero, cantidad, textoObjetivo, textoCardio, resumenSesion, pasoHabito, euros } from '../js/formato.js';
 import { leerNumero } from '../js/datos.js';
 
 let n = 0;
@@ -40,5 +40,9 @@ assert.equal(pasoHabito({ meta: 8000 }), 1000);
 assert.equal(pasoHabito({ meta: 10 }), 1);
 assert.equal(pasoHabito({}), 1);
 ok('pasoHabito da un paso redondo de 1/8 de la meta');
+
+assert.equal(euros(23.4), '23,40 €');
+assert.equal(euros(0), '0,00 €');
+ok('euros: coma decimal y dos decimales');
 
 console.log(n + ' pruebas de formato correctas');

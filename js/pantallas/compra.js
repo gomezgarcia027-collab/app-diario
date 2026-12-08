@@ -2,10 +2,13 @@
    con casillas para tachar y «Compartir». */
 import { el, aviso, copiarTexto } from '../ui.js';
 import { lunesDe, sumarDias, fechaLarga } from '../fechas.js';
-import { listaCompra, textoCompra } from '../robots/compra.js';
+import { listaCompra, textoCompra, totalCompra } from '../robots/compra.js';
+import { euros } from '../formato.js';
 
 // Lo elegido se recuerda mientras la app sigue abierta.
 let elegida = 'proxima';
+// Última línea tachada: solo ella anima el tachado al repintar.
+let recien = null;
 
 /* Lista de una semana del calendario. Si esa semana no está en el plan pero es posterior a todas,
    se repite la última (como hace «Tu día»). */
@@ -56,6 +59,7 @@ export function pintar(contenedor, ctx) {
       almacen.actualizar(d => {
         const t = (d.compraTachada ??= {})[inicio] ??= {};
         if (marcado) t[clave] = true; else delete t[clave];
+        recien = marcado ? clave : null;
       });
     } catch (e) {
       aviso(e.message);
@@ -65,6 +69,10 @@ export function pintar(contenedor, ctx) {
 
   const total = lista.reduce((n, s) => n + s.items.length, 0);
   const hechos = lista.reduce((n, s) => n + s.items.filter(i => tachados[i.clave]).length, 0);
+  const { total: estimado, tachado: llevas, sinPrecio } = totalCompra(lista, tachados);
+  const resumenPrecio = el('p', { class: 'compra-total' },
+    'Llevas ', el('strong', null, euros(llevas)), ' de ~' + Math.round(estimado) + ' €',
+    sinPrecio ? ' (' + sinPrecio + ' sin precio)' : '');
   const paraCopiar = el('div', { class: 'pila', hidden: true });
 
   async function compartir() {
@@ -92,18 +100,24 @@ export function pintar(contenedor, ctx) {
     titulo, selector,
     nota ? el('p', { class: 'rotulo' }, nota) : null,
     repetida ? el('p', { class: 'rotulo' }, 'Esta semana repite la anterior, así que la compra es la misma') : null,
+    resumenPrecio,
     el('p', { class: 'suave' }, 'Semana del ' + fechaLarga(inicio) + ' · ' + hechos + ' de ' + total + ' tachados'),
     ...lista.map(({ seccion, items }) => el('section', { class: 'bloque' },
       el('h2', null, seccion),
       el('ul', { class: 'lista' }, items.map(i => {
         const casilla = el('input', { type: 'checkbox', checked: !!tachados[i.clave] });
         casilla.addEventListener('change', () => tachar(i.clave, casilla.checked));
-        return el('li', { class: 'fila-casilla' + (tachados[i.clave] ? ' tachada' : '') },
+        const detalle = i.envases == null ? null
+          : i.envases + (i.envases === 1 ? ' envase' : ' envases') + ' · ' + euros(i.euros);
+        return el('li', { class: 'fila-casilla fila-compra' + (tachados[i.clave] ? ' tachada' : '') + (recien === i.clave ? ' recien' : '') },
           el('label', { class: 'casilla' }, casilla,
-            el('span', { class: 'casilla-titulo' }, i.nombre)),
+            el('span', null,
+              el('span', { class: 'casilla-titulo' }, i.nombre),
+              detalle ? el('span', { class: 'compra-detalle' }, detalle) : null)),
           el('span', { class: 'cantidad' }, i.texto));
       })))),
     el('button', { type: 'button', class: 'boton ancho', onclick: compartir }, 'Compartir la lista'),
     paraCopiar
   ].filter(Boolean));
+  recien = null;
 }

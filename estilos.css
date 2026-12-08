@@ -850,6 +850,16 @@ label.boton { cursor: pointer; }
 
 .cantidad { color: var(--suave); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tachada .casilla-titulo { text-decoration: line-through; color: var(--suave); }
+.compra-total { margin: 4px 0; padding: 10px 14px; border-radius: 12px; background: var(--comida-tenue); color: var(--tinta); font-variant-numeric: tabular-nums; }
+.compra-total strong { font-size: 1.25em; }
+.compra-detalle { color: var(--suave); font-size: 0.9em; font-variant-numeric: tabular-nums; }
+.fila-compra .casilla input { accent-color: var(--comida); }
+.fila-compra .casilla-titulo, .fila-compra .compra-detalle { overflow-wrap: anywhere; }
+.fila-compra.tachada .compra-detalle { text-decoration: line-through; }
+/* Tachado animado: solo la línea recién marcada recorre el texto; el resto aparece ya tachado. */
+.fila-compra.recien .casilla-titulo { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 55% / 100% 2px no-repeat; animation: tachar 0.3s ease-out; }
+@keyframes tachar { from { background-size: 0 2px; } to { background-size: 100% 2px; } }
+@media (prefers-reduced-motion: reduce) { .fila-compra.recien .casilla-titulo { animation: none; } }
 .tachada .cantidad { text-decoration: line-through; }
 
 /* ---------- Estudios ---------- */

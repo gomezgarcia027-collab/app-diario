@@ -151,7 +151,7 @@ function validarEntreno(entreno, fecha, catalogo, err) {
   });
 }
 
-const FAMILIA_UNIDAD = { g: 'peso', kg: 'peso', ml: 'volumen', l: 'volumen', ud: 'unidades' };
+export const FAMILIA_UNIDAD = { g: 'peso', kg: 'peso', ml: 'volumen', l: 'volumen', ud: 'unidades' };
 
 /* La unidad del precio debe poder convertirse a la que usan las comidas (g↔kg, ml↔l, ud). */
 function validarUnidadesDePrecio(ingredientes, semanas, err) {

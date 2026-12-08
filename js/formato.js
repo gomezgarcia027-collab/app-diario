@@ -5,6 +5,11 @@ export function numero(n) {
   return String(Math.round(n * 100) / 100).replace('.', ',');
 }
 
+/* Dinero a la española: «23,40 €». */
+export function euros(n) {
+  return n.toFixed(2).replace('.', ',') + ' €';
+}
+
 export function cantidad(ingrediente) {
   return numero(ingrediente.cantidad) + ' ' + ingrediente.unidad;
 }

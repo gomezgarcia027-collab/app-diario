@@ -1,7 +1,7 @@
 /* Pruebas del robot de la lista de la compra. Uso: node pruebas/prueba-compra.js */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { listaCompra, textoCompra } from '../js/robots/compra.js';
+import { listaCompra, textoCompra, totalCompra, SECCIONES } from '../js/robots/compra.js';
 
 let n = 0;
 const ok = t => { n++; console.log('  ✓ ' + t); };
@@ -10,13 +10,13 @@ const ing = (nombre, cantidad, unidad) => ({ nombre, cantidad, unidad });
 const comida = (id, ingredientes) => ({ id, momento: 'comida', nombre: id, ingredientes, kcal: 0, proteina: 0 });
 const plan = {
   ingredientes: {
-    'pollo': { seccion: 'Carne y pescado' },
-    'leche': { seccion: 'Lácteos y huevos' },
-    'avena': { seccion: 'Despensa' },
-    'manzana': { seccion: 'Fruta y verdura' },
-    'pan': { seccion: 'Panadería' },
-    'helado': { seccion: 'Congelados' },
-    'agua': { seccion: 'Bebidas' },
+    'pollo': { seccion: 'Carnicería', precio: { euros: 5, cantidad: 500, unidad: 'g' } },
+    'leche': { seccion: 'Lácteos', precio: { euros: 1.2, cantidad: 1, unidad: 'l' } },
+    'avena': { seccion: 'Despensa', precio: { euros: 1.25, cantidad: 500, unidad: 'g' } },
+    'manzana': { seccion: 'Frutería' },
+    'pan': { seccion: 'Panadería', precio: { euros: 0.5, cantidad: 1, unidad: 'ud' } },
+    'helado': { seccion: 'Congelados', precio: { euros: 2, cantidad: 500, unidad: 'ml' } },
+    'agua': { seccion: 'Verduras' },
     'incienso': { seccion: 'Zeta rara' },
     'canela': { seccion: 'Alfa rara' }
   },
@@ -34,28 +34,29 @@ const plan = {
   }]
 };
 
-const ORDEN = ['Fruta y verdura', 'Carne y pescado', 'Lácteos y huevos', 'Panadería', 'Despensa', 'Congelados', 'Bebidas'];
+const ORDEN = ['Frutería', 'Panadería', 'Carnicería', 'Pescadería', 'Huevos', 'Lácteos', 'Despensa', 'Conservas', 'Aceites', 'Congelados'];
 const lista = listaCompra(plan, '2026-12-07');
 const item = (seccion, nombre) => lista.find(s => s.seccion === seccion).items.find(i => i.nombre.toLowerCase() === nombre);
 
-assert.equal(item('Carne y pescado', 'pollo').texto, '500 g');
-assert.equal(item('Carne y pescado', 'pollo').clave, 'pollo|g');
+assert.equal(item('Carnicería', 'pollo').texto, '500 g');
+assert.equal(item('Carnicería', 'pollo').clave, 'pollo|g');
 ok('200 g + 0,3 kg de pollo dan 500 g (sin error de coma flotante)');
-assert.equal(item('Lácteos y huevos', 'leche').texto, '1,2 L');
-assert.equal(item('Lácteos y huevos', 'leche').unidad, 'ml');
+assert.equal(item('Lácteos', 'leche').texto, '1,2 L');
+assert.equal(item('Lácteos', 'leche').unidad, 'ml');
 ok('600 ml + 0,6 l de leche dan 1,2 L');
 const avenas = lista.find(s => s.seccion === 'Despensa').items.filter(i => i.nombre.toLowerCase() === 'avena');
 assert.equal(avenas.length, 1);
 assert.equal(avenas[0].texto, '500 g');
 assert.equal(avenas[0].nombre, 'Avena');
 ok('«Avena» y «avena» se suman juntas y se muestra la primera grafía');
-assert.equal(item('Fruta y verdura', 'manzana').texto, '1,5 ud');
+assert.equal(item('Frutería', 'manzana').texto, '1,5 ud');
 assert.equal(item('Panadería', 'pan').texto, '2 ud');
 ok('ud: entero si es entero, coma si no');
 assert.equal(item('Otros', 'sal').texto, '5 g');
 ok('un ingrediente fuera de plan.ingredientes sale en «Otros»');
+assert.deepEqual(SECCIONES, ORDEN);
 assert.deepEqual(lista.map(s => s.seccion),
-  [...ORDEN, 'Alfa rara', 'Zeta rara', 'Otros']);
+  ['Frutería', 'Panadería', 'Carnicería', 'Lácteos', 'Despensa', 'Congelados', 'Alfa rara', 'Verduras', 'Zeta rara', 'Otros']);
 ok('orden de secciones: definidas, desconocidas alfabéticas, Otros al final');
 assert.equal(listaCompra(plan, '2026-12-14'), null);
 ok('una semana inexistente da null');
@@ -66,7 +67,7 @@ assert.ok(!txt.includes('Pollo') && !txt.includes('Sal:'));
 assert.ok(txt.includes('- Avena: 500 g'));
 assert.ok(txt.includes('- Leche: 1,2 L'));
 assert.ok(!txt.includes('Otros'));
-assert.ok(!txt.includes('Carne y pescado'));
+assert.ok(!txt.includes('Carnicería'));
 ok('textoCompra omite lo tachado (y las secciones que quedan vacías)');
 assert.ok(textoCompra(lista, {}).includes('Otros\n- Sal: 5 g'));
 ok('textoCompra: una sección por bloque y una línea por item');
@@ -82,5 +83,34 @@ assert.ok(le.length > 0 && le.every(s => s.items.length > 0));
 const posiciones = le.map(s => s.seccion).filter(s => ORDEN.includes(s)).map(s => ORDEN.indexOf(s));
 assert.deepEqual(posiciones, [...posiciones].sort((a, b) => a - b));
 ok('el plan de ejemplo da secciones no vacías en el orden definido');
+
+// Envases y precio
+const una = (ingredientes, precio, cant, unidad) => listaCompra({ ingredientes: { x: { seccion: 'Despensa', precio } },
+  semanas: [{ inicio: 'x', dias: { d: { comidas: [comida('e', [ing('X', cant, unidad)])] } } }] }, 'x')[0].items[0];
+const a = una(0, { euros: 1.25, cantidad: 500, unidad: 'g' }, 1500, 'g');
+assert.equal(a.envases, 3); assert.equal(a.euros, 3.75);
+ok('1500 g con envase de 500 g a 1,25 € dan 3 envases y 3,75 €');
+assert.equal(una(0, { euros: 1.25, cantidad: 500, unidad: 'g' }, 1.2, 'kg').envases, 3);
+ok('1,2 kg con envase de 500 g dan 3 envases');
+assert.equal(una(0, { euros: 3, cantidad: 12, unidad: 'ud' }, 7, 'ud').envases, 1);
+ok('7 ud con envase de 12 ud dan 1');
+assert.equal(una(0, { euros: 2, cantidad: 1, unidad: 'kg' }, 1500, 'g').envases, 2);
+ok('envase en kg con necesidad en g');
+const sin = una(0, { euros: 2, cantidad: 500, unidad: 'ml' }, 300, 'g');
+assert.equal(sin.envases, null); assert.equal(sin.euros, null);
+ok('envase en ml para un ingrediente en g da null');
+const sinPrecio = una(0, undefined, 300, 'g');
+assert.equal(sinPrecio.envases, null); assert.equal(sinPrecio.euros, null);
+ok('sin precio da null');
+
+// Total
+const t = totalCompra(lista, { 'pollo|g': true, 'sal|g': true });
+// pollo 500 g -> 1 envase 5 €; leche 1,2 L -> 2 x 1,2 = 2,4; avena 500 g -> 1,25; pan 2 ud -> 1; helado 100 g sin conversión
+assert.equal(t.total, 9.65);
+assert.equal(t.tachado, 5);
+assert.equal(t.sinPrecio, 6);
+ok('totalCompra: total, tachado y sin precio');
+assert.deepEqual(totalCompra(lista), { total: 9.65, tachado: 0, sinPrecio: 6 });
+ok('totalCompra sin tachados');
 
 console.log(`${n} pruebas OK`);
