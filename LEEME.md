@@ -128,6 +128,8 @@ La app y el último plan descargado se abren sin conexión. Entonces Hoy muestra
 - `js/datos.js`: almacén de registros y copia de seguridad.
 - `js/fechas.js`, `js/formato.js`: fechas locales y números con coma decimal.
 - `js/cumplimiento.js`, `js/evolucion.js`, `js/sesiones.js`, `js/gimnasio.js`: cálculos de cumplimiento, series de las gráficas, historial por ejercicio y lógica del modo gimnasio.
+- `js/agenda.js`: arma la agenda del día (horas, áreas, ahora/siguiente, qué eventos cubren una fecha).
+- `js/temporizador.js`: el temporizador de estudio, calculado con la hora guardada.
 - `js/calendario.js`: validación y consulta de la copia del calendario de Google.
 - `js/resumen.js`: el texto de «Copiar para Claude».
 - `js/ui.js`, `js/grafica.js`: ayudantes de interfaz y gráficas SVG.
