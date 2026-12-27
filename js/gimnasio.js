@@ -1,15 +1,14 @@
 /* Modo gimnasio sin interfaz: a qué día pertenece la sesión, cómo se apunta una serie
    y con qué valores viene rellenada la serie siguiente. */
-import { diaDelPlan } from './plan.js';
+import { entrenoGimnasio } from './sesion.js';
 import { numero } from './formato.js';
 
 /* Tiempo máximo desde la última serie para seguir en la sesión de un día ya pasado. */
 export const MARGEN_SESION_MS = 3 * 60 * 60 * 1000;
 
-/* Todas las series del plan de ese día apuntadas (un día sin pesas cuenta como completo). */
+/* Todas las series de la sesión de ese día apuntadas (un día sin sesión empezada cuenta como completo). */
 export function sesionCompleta(plan, datos, fecha) {
-  const delPlan = plan ? diaDelPlan(plan, fecha) : null;
-  const ejercicios = delPlan?.dia?.entreno?.ejercicios || [];
+  const ejercicios = entrenoGimnasio(plan, datos, fecha)?.ejercicios || [];
   const series = datos.dias?.[fecha]?.series || {};
   return ejercicios.every(e => (series[e.ejercicio]?.hechas?.length || 0) >= e.series);
 }
@@ -46,7 +45,8 @@ export function edicionVigente(edicion, objetivo, indice) {
 /* Textos de los campos de la serie: lo tocado o, si no, el objetivo. */
 export function valoresSerie(edicion) {
   return {
-    kg: edicion.kg ?? numero(edicion.objetivo.peso || 0),
+    // sinPeso: aún no se sabe cuánto; el campo sale vacío para escribirlo.
+    kg: edicion.kg ?? (edicion.objetivo.sinPeso ? '' : numero(edicion.objetivo.peso || 0)),
     reps: edicion.reps ?? String(edicion.objetivo.reps)
   };
 }

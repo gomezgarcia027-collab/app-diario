@@ -1,11 +1,14 @@
 /* Modo gimnasio: un ejercicio por pantalla, series rellenadas con el objetivo y temporizador de descanso. */
 import { el, aviso } from '../ui.js';
 import { fechaLarga } from '../fechas.js';
-import { diaDelPlan, pesoObjetivoEfectivo } from '../plan.js';
+import { pesoObjetivoEfectivo } from '../plan.js';
 import { leerNumero } from '../datos.js';
 import { numero, textoObjetivo, textoCardio, resumenSesion } from '../formato.js';
 import { ultimasSesiones } from '../sesiones.js';
 import { fechaDeSesion, apuntarSerie, edicionVigente, valoresSerie } from '../gimnasio.js';
+import { entrenoGimnasio } from '../sesion.js';
+import { catalogo } from '../ejercicios.js';
+import * as fisico from './fisico.js';
 
 const DESCANSO_POR_DEFECTO = 90;
 
@@ -117,41 +120,36 @@ function panelDescanso() {
       el('button', { type: 'button', class: 'boton secundario', onclick: () => terminarDescanso(false) }, 'Saltar')));
 }
 
+/* Día en el que se está entrenando: hoy o, si la sesión a medias cruzó la medianoche, el suyo. */
+export function fechaEnCurso(plan, datos, hoy) {
+  const sesion = estado.dia ? { fecha: estado.dia, ultimaSerie: estado.ultimaSerie, terminada: estado.terminada } : null;
+  return fechaDeSesion(plan, datos, sesion, hoy, Date.now());
+}
+
 export function pintar(contenedor, ctx) {
   const { plan, almacen, hoy } = ctx;
   const datos = almacen.instantanea();
-  // Una sesión a medias que cruza la medianoche se sigue apuntando en su día.
-  const sesion = estado.dia ? { fecha: estado.dia, ultimaSerie: estado.ultimaSerie, terminada: estado.terminada } : null;
-  const fecha = fechaDeSesion(plan, datos, sesion, hoy, Date.now());
+  const cat = catalogo(plan, datos);
+  const fecha = fechaEnCurso(plan, datos, hoy);
+  const entreno = entrenoGimnasio(plan, datos, fecha, cat);
+  // Sin sesión empezada no hay nada que apuntar: se elige en Físico.
+  if (!entreno) return fisico.pintar(contenedor, ctx);
   if (estado.dia !== fecha) {
     Object.assign(estado, { dia: fecha, indice: 0, edicion: {}, ultimaSerie: 0, terminada: false });
   }
-  const delPlan = plan ? diaDelPlan(plan, fecha) : null;
-  const entreno = delPlan ? delPlan.dia.entreno : null;
-  const ejercicios = entreno?.ejercicios || [];
+  const ejercicios = entreno.ejercicios;
   const reg = { ...registroVacio(), ...(datos.dias[fecha] || {}) };
-
-  if (!ejercicios.length) {
-    contenedor.replaceChildren(
-      el('h1', { class: 'titulo' }, entreno?.nombre || 'Entreno'),
-      !entreno
-        ? el('div', { class: 'vacio' },
-          el('p', null, delPlan ? 'Hoy toca descanso.' : 'Hoy no hay entreno en el plan.'),
-          el('p', { class: 'suave' }, delPlan
-            ? 'El cuerpo también progresa mientras recupera.'
-            : 'Cuando llegue el plan nuevo verás aquí la sesión del día.'))
-        : cardioConHecho(ctx, entreno, reg, fecha));
-    return;
-  }
 
   estado.indice = Math.min(Math.max(estado.indice, 0), ejercicios.length - 1);
   const ep = ejercicios[estado.indice];
   const e = ep.ejercicio;
-  const nombre = plan.ejercicios?.[e]?.nombre ?? e;
+  const nombre = cat[e]?.nombre ?? e;
   const serie = reg.series[e];
   const hechas = serie?.hechas || [];
-  const efectivo = pesoObjetivoEfectivo(plan, ep, datos.ajustesEntreno);
-  const objetivo = serie?.objetivo || { series: ep.series, reps: ep.reps, peso: efectivo };
+  const efectivo = plan ? pesoObjetivoEfectivo(plan, ep, datos.ajustesEntreno) : ep.peso;
+  // Las series que pide la sesión se pueden cambiar en Físico aunque ya haya alguna apuntada.
+  const objetivo = serie?.objetivo ? { ...serie.objetivo, series: ep.series }
+    : { series: ep.series, reps: ep.reps, peso: efectivo, ...(ep.sinPeso && efectivo === undefined ? { sinPeso: true } : {}) };
   const completos = ejercicios.filter(x => (reg.series[x.ejercicio]?.hechas?.length || 0) >= x.series).length;
   const pista = el('p', { class: 'pista', role: 'alert', hidden: true });
 
@@ -189,7 +187,13 @@ export function pintar(contenedor, ctx) {
       pista.hidden = false;
       return;
     }
-    if (!guardar(d => apuntarSerie(d, fecha, e, objetivo, s))) return;
+    // Sin peso previo, el de la primera serie pasa a ser el objetivo.
+    const { sinPeso, ...fijado } = objetivo;
+    if (sinPeso) fijado.peso = s.kg;
+    if (!guardar(d => {
+      apuntarSerie(d, fecha, e, fijado, s);
+      d.dias[fecha].series[e].objetivo.series = ep.series;
+    })) return;
     estado.ultimaSerie = Date.now();
     estado.terminada = false;
     const descanso = ep.descanso ?? DESCANSO_POR_DEFECTO;
@@ -282,7 +286,8 @@ export function pintar(contenedor, ctx) {
   const historial = ultimasSesiones(datos, e, fecha);
   const ultimaVez = historial[0];
   const siguiente = ultimo ? null : ejercicios[estado.indice + 1];
-  const nombreSiguiente = siguiente ? (plan.ejercicios?.[siguiente.ejercicio]?.nombre ?? siguiente.ejercicio) : null;
+  const nombreSiguiente = siguiente ? (cat[siguiente.ejercicio]?.nombre ?? siguiente.ejercicio) : null;
+  const terminar = () => { estado.terminada = true; terminarDescanso(false); ctx.ir('hoy'); };
 
   contenedor.replaceChildren(el('div', { class: 'gimnasio' + (estado.descanso ? ' descansando' : '') },
     el('header', { class: 'gimnasio-cabecera' },
@@ -301,13 +306,15 @@ export function pintar(contenedor, ctx) {
     ultimaVez ? el('p', { class: 'gimnasio-ultima' }, 'La última vez: ' + resumenSesion(ultimaVez.hechas)) : null,
     el('p', { class: 'gimnasio-objetivo' }, textoObjetivo(objetivo)),
     !serie?.objetivo && efectivo !== ep.peso ? el('p', { class: 'suave' }, 'Ajustado por ti; el plan decía ' + numero(ep.peso) + ' kg.') : null,
+    estado.indice === 0 && entreno.calentamiento ? el('p', { class: 'gimnasio-nota' }, entreno.calentamiento) : null,
+    objetivo.sinPeso ? el('p', { class: 'gimnasio-nota' }, 'Primera vez: escribe los kilos que uses y quedarán como referencia.') : null,
     ep.nota ? el('p', { class: 'gimnasio-nota' }, ep.nota) : null,
     el('ol', { class: 'series', 'aria-label': 'Series' }, filas),
     pista,
     hechas.length ? el('button', { type: 'button', class: 'enlace', onclick: deshacer }, 'Deshacer la última serie') : null,
     ejercicioHecho
       ? (ultimo
-        ? el('button', { type: 'button', class: 'boton ancho', onclick: () => { estado.terminada = true; terminarDescanso(false); ctx.ir('hoy'); } }, 'Terminar')
+        ? el('button', { type: 'button', class: 'boton ancho', onclick: terminar }, 'Terminar')
         : el('button', { type: 'button', class: 'boton ancho', onclick: () => ir(1) }, 'Siguiente ejercicio'))
       : null,
     historial.length ? el('section', { class: 'historial' },
@@ -318,5 +325,8 @@ export function pintar(contenedor, ctx) {
       el('h2', null, 'Cardio'),
       cardioConHecho(ctx, entreno, reg, fecha)) : null,
     el('p', { class: 'gimnasio-pie' }, nombreSiguiente ? 'Siguiente: ' + nombreSiguiente : 'Último ejercicio'),
+    el('div', { class: 'gimnasio-acciones' },
+      el('button', { type: 'button', class: 'boton secundario', onclick: () => ctx.ir('fisico') }, 'Cambiar ejercicios'),
+      completos < ejercicios.length ? el('button', { type: 'button', class: 'boton secundario', onclick: terminar }, 'Terminar por hoy') : null),
     panelDescanso()));
 }

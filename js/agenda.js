@@ -3,6 +3,7 @@
 import { sumarDias, nombreDia } from './fechas.js';
 import { diaDelPlan } from './plan.js';
 import { comidasHechas, hayEntrenoHecho, cumpleHabito } from './cumplimiento.js';
+import { entrenoReal } from './sesion.js';
 
 export const DURACION_COMIDA = 30;
 export const DURACION_GIMNASIO = 75;
@@ -90,10 +91,11 @@ export function construirAgenda(plan, datos, fecha, eventos = []) {
     delPlan.push(itemPlan('estudio:' + b.id, 'estudio', b, b.hora, b.minutos || 0, b.asignatura,
       (b.minutos || 0) + ' min' + (b.tipo ? ' · ' + b.tipo : ''), reg.estudio?.[b.id]?.hecho === true));
   }
-  if (dia?.entreno) {
-    const e = dia.entreno;
+  // Lo que se hizo de verdad o, si aún no se eligió nada, lo que propone el plan.
+  const e = entrenoReal(plan, datos, fecha);
+  if (e) {
     delPlan.push(itemPlan('entreno', 'entreno', e, e.hora, duracionEntreno(e), e.nombre || 'Entreno',
-      detalleEntreno(e), hayEntrenoHecho(reg, e)));
+      detalleEntreno(e), hayEntrenoHecho(reg)));
   }
 
   const items = delPlan.filter(i => i.inicio);
@@ -138,9 +140,9 @@ export function elementosDia(plan, datos, fecha) {
   return {
     hechos: comidasHechas(reg, comidas) +
       estudio.filter(b => reg.estudio?.[b.id]?.hecho === true).length +
-      (dia.entreno && hayEntrenoHecho(reg, dia.entreno) ? 1 : 0) +
+      (hayEntrenoHecho(reg) ? 1 : 0) +
       habitos.filter(h => cumpleHabito(h, reg.habitos?.[h.id])).length,
-    total: comidas.length + estudio.length + (dia.entreno ? 1 : 0) + habitos.length
+    total: comidas.length + estudio.length + (dia.entreno || hayEntrenoHecho(reg) ? 1 : 0) + habitos.length
   };
 }
 

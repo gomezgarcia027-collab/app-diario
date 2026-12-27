@@ -70,4 +70,13 @@ ok('si cambia el objetivo (peso aplicado de un aviso), lo tocado antes se descar
 assert.deepEqual(valoresSerie(edicionVigente(null, { series: 3, reps: 12 }, 0)), { kg: '0', reps: '12' });
 ok('sin peso en el objetivo, los kilos vienen a 0');
 
+assert.deepEqual(valoresSerie(edicionVigente(null, { series: 3, reps: 12, sinPeso: true }, 0)), { kg: '', reps: '12' });
+assert.deepEqual(valoresSerie({ ...edicionVigente(null, { series: 3, reps: 12, sinPeso: true }, 0), kg: '40' }), { kg: '40', reps: '12' });
+ok('si aún no se sabe el peso, el campo sale vacío');
+const propia = { dias: { '2026-12-07': { sesion: { empezada: true, ejercicios: [{ ejercicio: 'prensa', series: 2, reps: 10 }] }, series: { prensa: { hechas: [hecha(80, 10)] } } } } };
+assert.equal(fechaDeSesion(plan, propia, sesion, '2026-12-08', a_las(0, 10)), '2026-12-07');
+propia.dias['2026-12-07'].series.prensa.hechas.push(hecha(80, 10));
+assert.equal(sesionCompleta(plan, propia, '2026-12-07'), true);
+ok('la sesión montada por el usuario también cruza la medianoche y se da por completa');
+
 console.log(n + ' pruebas del modo gimnasio correctas');

@@ -23,7 +23,7 @@ export const seguir = (t, ahoraMs) =>
 export const minutosHechos = (t, ahoraMs) =>
   Math.min(t.minutos, Math.max(1, Math.round(transcurridoMs(t, ahoraMs) / MIN)));
 
-const RUTAS = ['hoy', 'semana', 'compra', 'entreno', 'estudios', 'progreso', 'ajustes', 'contraseña', 'temporizador'];
+const RUTAS = ['hoy', 'semana', 'compra', 'fisico', 'entreno', 'estudios', 'progreso', 'ajustes', 'contraseña', 'temporizador'];
 
 /* '#estudio/<fecha>/<id>' abre el temporizador; '#nombre' abre esa pantalla; lo demás, «hoy». */
 export function rutaDe(hash, conocidas = RUTAS) {

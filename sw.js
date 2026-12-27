@@ -1,7 +1,7 @@
 /* Service worker: la app y el último plan funcionan sin conexión.
    Cambia VERSION en cada despliegue para renovar la caché. */
 
-const VERSION = "4";
+const VERSION = "5";
 const CACHE = "app-diario-" + VERSION;
 const URL_PLAN = "plan/plan.cifrado.json";
 
@@ -18,12 +18,14 @@ const ARCHIVOS = [
   "js/cifrado.js",
   "js/cumplimiento.js",
   "js/datos.js",
+  "js/ejercicios.js",
   "js/entorno.js",
   "js/evolucion.js",
   "js/fechas.js",
   "js/formato.js",
   "js/gimnasio.js",
   "js/grafica.js",
+  "js/objetivo.js",
   "js/plan.js",
   "js/resumen.js",
   "js/robots/compra.js",
@@ -31,6 +33,7 @@ const ARCHIVOS = [
   "js/robots/index.js",
   "js/robots/peso-habitos.js",
   "js/robots/progresion.js",
+  "js/sesion.js",
   "js/sesiones.js",
   "js/temporizador.js",
   "js/ui.js",
@@ -39,6 +42,7 @@ const ARCHIVOS = [
   "js/pantallas/contraseña.js",
   "js/pantallas/entreno.js",
   "js/pantallas/estudios.js",
+  "js/pantallas/fisico.js",
   "js/pantallas/hoy.js",
   "js/pantallas/progreso.js",
   "js/pantallas/semana.js",

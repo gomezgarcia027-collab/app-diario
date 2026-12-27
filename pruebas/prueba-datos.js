@@ -27,7 +27,7 @@ assert.equal(leerNumero(null), null);
 ok('leerNumero: coma y punto decimales, espacios, y null si no es número');
 
 // Forma vacía
-const vacio = { dias: {}, temasEstudiados: {}, ajustesEntreno: {}, resueltos: {}, compraTachada: {}, ultimaCopia: null };
+const vacio = { dias: {}, temasEstudiados: {}, ajustesEntreno: {}, resueltos: {}, compraTachada: {}, ejerciciosPropios: {}, ultimaCopia: null };
 {
   const s = falso();
   const a = crearAlmacen(s);
@@ -222,6 +222,25 @@ const vacio = { dias: {}, temasEstudiados: {}, ajustesEntreno: {}, resueltos: {}
   assert.equal(r.ok, false);
   assert.equal(volcado(s), antes);
   ok('importar es todo o nada también si falla la escritura');
+}
+
+{
+  const a = crearAlmacen(falso()), b = crearAlmacen(falso());
+  a.actualizar(d => {
+    d.ejerciciosPropios['propio-x'] = { nombre: 'X', grupo: 'core' };
+    d.dias['2026-12-26'] = { sesion: { empezada: true, ejercicios: [{ ejercicio: 'propio-x', series: 3, reps: 8 }] }, cardio: [{ tipo: 'rodaje', minutos: 30 }], enfermo: true };
+  });
+  const texto = a.exportar('2026-12-26');
+  assert.deepEqual(b.importar(texto), { ok: true });
+  assert.deepEqual(b.instantanea().dias['2026-12-26'].cardio, [{ tipo: 'rodaje', minutos: 30 }]);
+  assert.equal(b.instantanea().ejerciciosPropios['propio-x'].nombre, 'X');
+  const vieja = JSON.parse(texto);
+  delete vieja.datos.ejerciciosPropios;
+  assert.deepEqual(b.importar(JSON.stringify(vieja)), { ok: true });
+  assert.deepEqual(b.instantanea().ejerciciosPropios, {});
+  vieja.datos.ejerciciosPropios = [];
+  assert.equal(b.importar(JSON.stringify(vieja)).ok, false);
+  ok('sesión, actividades y ejercicios propios van en la copia; una copia antigua sin ellos también vale');
 }
 
 console.log(`${n} comprobaciones correctas`);

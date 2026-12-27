@@ -6,6 +6,8 @@ import { todosLosAvisos } from './robots/index.js';
 import { media7 } from './robots/peso-habitos.js';
 import { estadoExamenes } from './robots/examenes.js';
 import { cumplimientoFechas, minutosHechos } from './cumplimiento.js';
+import { entrenoReal } from './sesion.js';
+import { progresoSemana } from './objetivo.js';
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio',
   'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -69,7 +71,7 @@ function seccionEntreno(plan, datos, fechas) {
   const ejercicios = new Map(); // clave -> { plan, dias: [{ fecha, hechas }] } en orden de aparición
   const cardio = [];
   for (const f of fechas) {
-    const entreno = diaDelPlan(plan, f)?.dia.entreno;
+    const entreno = entrenoReal(plan, datos, f); // lo hecho o, si no eligió nada, lo previsto
     if (!entreno) continue;
     const reg = registro(datos, f);
     for (const e of entreno.ejercicios || []) {
@@ -82,10 +84,15 @@ function seccionEntreno(plan, datos, fechas) {
     }
     for (const c of entreno.cardio || []) {
       const medida = [positivo(c.minutos) ? num(c.minutos) + ' min' : '', positivo(c.km) ? num(c.km) + ' km' : ''].filter(Boolean).join(' · ');
-      cardio.push(`Cardio ${c.nombre}${medida ? ' ' + medida : ''} — ${dia3(f)}: ${reg.entrenoHecho === true ? 'hecho' : 'sin apuntar'}`);
+      cardio.push(`Cardio ${c.nombre}${medida ? ' ' + medida : ''} — ${dia3(f)}: ${c.real || reg.entrenoHecho === true ? 'hecho' : 'sin apuntar'}`);
     }
   }
   const lineas = [];
+  const p = progresoSemana(plan, datos, fechas.at(-1));
+  if (!p.sinMeta) {
+    lineas.push(`Objetivo semanal: gimnasio ${p.gimnasio.hechas}/${p.gimnasio.meta} · carrera ${p.carrera.hechas}/${p.carrera.meta}` +
+      (p.minimas.usadas ? ` · mínimas ${p.minimas.usadas}` : '') + (p.enfermos ? ` · días enfermo ${p.enfermos}` : ''));
+  }
   for (const [clave, { objetivo, dias }] of ejercicios) {
     const nombre = plan.ejercicios?.[clave]?.nombre || clave;
     const sesiones = dias.map(({ fecha, hechas }) => `${dia3(fecha)}: ` +

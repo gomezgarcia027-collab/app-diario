@@ -10,7 +10,7 @@ const VERSION = 1;
 const AJUSTES_PRIVADOS = ['clavePlan', 'calendarioEnlace', 'calendarioCopia', 'temporizador'];
 
 const datosVacios = () => ({
-  dias: {}, temasEstudiados: {}, ajustesEntreno: {}, resueltos: {}, compraTachada: {}, ultimaCopia: null,
+  dias: {}, temasEstudiados: {}, ajustesEntreno: {}, resueltos: {}, compraTachada: {}, ejerciciosPropios: {}, ultimaCopia: null,
 });
 const registroVacio = () => ({ comidas: {}, series: {}, estudio: {}, habitos: {} });
 const esObjeto = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -28,7 +28,7 @@ export function leerNumero(texto) {
 function validarDatos(d) {
   if (!esObjeto(d)) return { error: 'La copia no trae datos válidos.' };
   const limpio = datosVacios();
-  for (const campo of ['dias', 'temasEstudiados', 'ajustesEntreno', 'resueltos', 'compraTachada']) {
+  for (const campo of ['dias', 'temasEstudiados', 'ajustesEntreno', 'resueltos', 'compraTachada', 'ejerciciosPropios']) {
     if (d[campo] === undefined) continue;
     if (!esObjeto(d[campo])) return { error: `La copia tiene «${campo}» dañado.` };
     limpio[campo] = d[campo];

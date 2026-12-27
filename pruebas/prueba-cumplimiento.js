@@ -44,6 +44,14 @@ assert.deepEqual(cumplimientoDia(plan, datos, '2026-12-12').entreno, { hecho: 1,
 assert.deepEqual(cumplimientoDia(plan, datos, '2026-12-09').entreno, { hecho: 0, plan: 1 });
 ok('cumplimientoDia: el cardio cuenta con entrenoHecho; sin series ni marca, no');
 
+// Se entrena un día de descanso y no el que tocaba: en la semana queda compensado.
+const cambiado = { dias: { '2026-12-08': { sesion: { empezada: true, ejercicios: [] }, series: { prensa: { hechas: [{ kg: 80, reps: 10 }] } } } } };
+assert.deepEqual(cumplimientoDia(plan, cambiado, '2026-12-08').entreno, { hecho: 1, plan: 0 });
+assert.deepEqual(cumplimientoFechas(plan, cambiado, ['2026-12-07', '2026-12-08']).entreno, { hecho: 1, plan: 1 });
+assert.ok(textoDia(cumplimientoDia(plan, cambiado, '2026-12-08'), false).includes('entreno ✓'));
+assert.equal(porcentaje({ hecho: 5, plan: 4 }), 100);
+ok('entrenar otro día u otra cosa cuenta, y el porcentaje no pasa de 100');
+
 const sinPlan = cumplimientoDia(plan, datos, '2026-11-20');
 assert.equal(sinPlan.conPlan, false);
 assert.deepEqual(sinPlan.comidas, { hecho: 0, plan: 0 });

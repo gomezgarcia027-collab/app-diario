@@ -203,4 +203,15 @@ assert.equal(esHora('9:30'), false);
 assert.equal(esHora(undefined), false);
 ok('esHora acepta HH:MM y rechaza lo demás');
 
+{
+  const p = copia();
+  p.semanas[0].objetivo = { gimnasio: 4, carrera: 2, minimos: 1 };
+  assert.equal(validarPlan(p).ok, true);
+  p.semanas[0].objetivo = { gimnasio: 9 };
+  assert.ok(validarPlan(p).errores.some(e => e.includes('«gimnasio» no válido')));
+  p.semanas[0].objetivo = 'cuatro';
+  assert.equal(validarPlan(p).ok, false);
+  ok('el objetivo semanal es opcional y se valida');
+}
+
 console.log(n + ' pruebas del plan correctas');

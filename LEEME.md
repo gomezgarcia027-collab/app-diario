@@ -5,6 +5,8 @@ Diario personal para el móvil: comidas, entreno, estudio, peso y hábitos, con 
 URL de la app: https://gomezgarcia027-collab.github.io/app-diario/
 
 ## Qué hace
+- **Tu objetivo**, lo primero de Hoy: cuánto peso falta, las semanas que quedan, las sesiones de la semana y qué tocaría entrenar.
+- **Físico** propone una sesión y deja montar otra con la lista de ejercicios por grupos. Se registra lo que se hace, no lo previsto.
 - **Hoy** es una agenda hora por hora, con un color por área: comidas en naranja, entreno en rojo, estudio en azul y hábitos en verde. Una línea roja marca la hora actual.
 - Arriba ves el avance del día en un anillo y tu racha («🔥 N días»). La tarjeta **Ahora / siguiente** te dice qué toca ya y qué viene después.
 - El **temporizador de estudio** cuenta el rato de cada bloque, aunque cierres la app.
@@ -15,7 +17,7 @@ URL de la app: https://gomezgarcia027-collab.github.io/app-diario/
 - Si lo conectas, **Google Calendar** aporta tus eventos (ver «Conectar Google Calendar», más abajo).
 
 ## Cómo se usa
-Pestañas: **Hoy**, **Semana**, **Compra**, **Entreno** y **Más** (Estudios, Progreso y Ajustes).
+Pestañas: **Hoy**, **Semana**, **Compra**, **Físico** y **Más** (Estudios, Progreso y Ajustes).
 
 ### Hoy
 - Para dar algo por hecho, toca el círculo de su fila. Si tocas la fila, se abren sus detalles.
@@ -32,8 +34,13 @@ En un bloque de estudio, pulsa **Empezar**. Puedes pausarlo, y **Terminar ya** l
 ### Semana
 Cada día es una fila con barras pequeñas por área (comida, entreno, estudio, hábitos). Las etiquetas del calendario son ámbar para exámenes, entregas y plazos, y grises para festivos y eventos de todo el día. Al tocar un día se abre su agenda ahí mismo, para apuntar en él.
 
-### Modo gimnasio (Entreno)
-Muestra «Ejercicio N de M» con una barra de progreso y «La última vez», con lo que hiciste en la sesión anterior. Los botones son grandes. Al acabar una serie sale el anillo de descanso, con «+15 s» para alargarlo y «Saltar» para seguir ya. «Siguiente» te enseña el próximo ejercicio.
+### Físico
+- **Hacer la propuesta** empieza la sesión sugerida; **Cambiarla** la carga para quitar, añadir u ordenar ejercicios. También puedes empezar de cero o crear ejercicios propios.
+- El objetivo es semanal: cuentan las sesiones, no el día. Una sesión de gimnasio cuenta entera desde 10 series y como mínima desde 3; una carrera (o tenis o pádel), desde 20 y desde 10 minutos. Solo suma una sesión mínima por semana, salvo que el plan diga otra cosa.
+- En **¿Un mal día?** están la sesión mínima y la marca de enfermo, que quita una sesión del objetivo de la semana.
+
+### Modo gimnasio
+Se abre al empezar una sesión en Físico. Muestra «Ejercicio N de M» con una barra de progreso y «La última vez», con lo que hiciste en la sesión anterior. Los botones son grandes. Al acabar una serie sale el anillo de descanso, con «+15 s» para alargarlo y «Saltar» para seguir ya. «Siguiente» te enseña el próximo ejercicio.
 
 ### Estudios (Más)
 Una tarjeta por examen o entrega. La cuenta atrás se pone ámbar cuando faltan 3 días o menos. Dentro ves el progreso por tema; lo ya terminado queda en «Pasados».
@@ -86,7 +93,7 @@ Notas:
 - **Hábitos**: `id` único, `nombre`, `tipo` `"cantidad"` o `"si-no"`; con `"cantidad"`, `meta` mayor que 0. Opcional: `unidad`.
 - **Exámenes**: `id` único, `asignatura`, `fecha`. Temas (opcional): `id` único entre todos los exámenes y `limite` (fecha); conviene poner `nombre`.
 - **Catálogos**: cada ingrediente (clave en minúsculas) con `seccion` y, opcional, `precio` (lo que cuesta un envase: `{ "euros": 1.15, "cantidad": 500, "unidad": "g" }`, con `euros` y `cantidad` mayores que 0 y `unidad` entre `g`, `kg`, `ml`, `l`, `ud`; usa una unidad de la misma familia que la de las comidas); cada ejercicio con `nombre` y `tipo` `"compuesto"` o `"aislamiento"` (opcional `incremento`).
-- **Semanas**: `inicio` en lunes y sin repetir; `dias` con fechas de esa semana.
+- **Semanas**: `inicio` en lunes y sin repetir; `dias` con fechas de esa semana. Opcional: `objetivo` con `gimnasio`, `carrera` y `minimos` (enteros de 0 a 7); sin él se cuentan las sesiones de la semana.
 - **Comidas** (opcional): `id` único en el día, `momento` (`desayuno`, `comida`, `merienda`, `cena`, `snack`); cada ingrediente con `nombre`, `cantidad` mayor que 0 y `unidad` (`g`, `kg`, `ml`, `l`, `ud`).
 - **Entreno**: `null` (descanso) u objeto. `ejercicios` (lista): `ejercicio` del catálogo, `series` y `reps` enteros mayores que 0; opcionales `peso` (kg, 0 o más; sin peso = con el propio cuerpo), `descanso` (segundos) y `nota`. `cardio` (lista): `nombre`; opcionales `minutos` y `km` (números).
 - **Estudio** (opcional): `id` único en el día; `examen` y `tema`, si van, deben existir; `tipo` (`teoria`, `ejercicios`, `repaso`, `simulacro`).
@@ -120,7 +127,8 @@ La app y el último plan descargado se abren sin conexión. Entonces Hoy muestra
 - `index.html`, `estilos.css`, `manifest.webmanifest`: la página, el aspecto y los datos de instalación.
 - `sw.js`: service worker (caché y modo sin conexión). Aquí está `VERSION`.
 - `js/app.js`: arranque, rutas por `#pantalla` y barra inferior.
-- `js/pantallas/`: una pantalla por archivo (hoy, semana, compra, entreno, estudios, progreso, ajustes, contraseña, temporizador).
+- `js/pantallas/`: una pantalla por archivo (hoy, semana, compra, fisico, entreno, estudios, progreso, ajustes, contraseña, temporizador).
+- `js/ejercicios.js`, `js/sesion.js`, `js/objetivo.js`: lista de ejercicios, sesión elegida y objetivo semanal.
 - `js/robots/`: los robots y `index.js`, que junta sus avisos.
 - `js/carga-plan.js`: red → copia guardada → plan de ejemplo.
 - `js/cifrado.js`: cifrado y descifrado del plan.

@@ -83,6 +83,13 @@ export function validarPlan(plan) {
     if (lunesDe(s.inicio) !== s.inicio) err('La semana que empieza el ' + s.inicio + ' no empieza en lunes.');
     if (iniciosVistos.has(s.inicio)) err('La semana del ' + s.inicio + ' está repetida.');
     iniciosVistos.add(s.inicio);
+    if (s.objetivo !== undefined) {
+      if (!esObjeto(s.objetivo)) err('El objetivo de la semana del ' + s.inicio + ' no es válido.');
+      else for (const campo of ['gimnasio', 'carrera', 'minimos']) {
+        const v = s.objetivo[campo];
+        if (v !== undefined && !(Number.isInteger(v) && v >= 0 && v <= 7)) err('El objetivo de la semana del ' + s.inicio + ' tiene «' + campo + '» no válido (un número entero de 0 a 7).');
+      }
+    }
     if (!esObjeto(s.dias)) return err('La semana del ' + s.inicio + ' no tiene días.');
 
     for (const [fecha, dia] of Object.entries(s.dias)) {

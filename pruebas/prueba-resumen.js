@@ -143,8 +143,20 @@ assert.ok(cardio(true).includes('Entreno 1/4 sesiones'));
 ok('cardio hecho con entrenoHecho cuenta como sesión hecha');
 
 const sinEntreno = generarResumen(plan, { dias: {} }, '2026-12-08', '2026-12-08', '');
-assert.ok(sinEntreno.includes('== Entreno ==\n(sin entreno esta semana)'));
-ok('semana sin entreno');
+assert.ok(sinEntreno.includes('== Entreno ==\nObjetivo semanal: gimnasio 0/3 · carrera 0/1\n'));
+assert.ok(generarResumen({ ...plan, semanas: [{ inicio: '2026-12-07', dias: { '2026-12-08': { comidas: [], entreno: null } } }] },
+  { dias: {} }, '2026-12-07', '2026-12-08', '').includes('== Entreno ==\n(sin entreno esta semana)'));
+ok('semana sin entreno todavía, y semana sin entreno en el plan');
+
+const elegido = generarResumen(plan, { dias: { '2026-12-07': {
+  sesion: { empezada: true, ejercicios: [{ ejercicio: 'press-banca', series: 3, reps: 8 }] },
+  series: { 'press-banca': { objetivo: { series: 3, reps: 8, peso: 50 }, hechas: Array(3).fill({ kg: 50, reps: 8 }) } },
+  cardio: [{ tipo: 'padel', minutos: 60 }] } } }, '2026-12-07', '2026-12-07', '');
+assert.ok(elegido.includes('Press de banca — plan 3×8 @ 50 kg — lun: 50×8, 50×8, 50×8'));
+assert.ok(elegido.includes('Cardio Pádel 60 min — lun: hecho'));
+assert.ok(elegido.includes('gimnasio 1/3 · carrera 1/1 · mínimas 1'));
+assert.ok(!elegido.includes('Sentadilla'));
+ok('el resumen cuenta lo que se eligió y se hizo, no lo previsto');
 
 // Ejercicio con el propio cuerpo (sin peso) y días de solo cardio sin «ejercicios».
 {
