@@ -19,66 +19,11 @@ const plan = (ex, dias = {}, semanaHoy = {}) => ({
 });
 const hecho = (id, minutos) => ({ [id]: { hecho: true, minutos } });
 
-// Tema vencido
+// Ni temas atrasados ni ritmo: qué estudiar lo dice el usuario
 const exTema = examen('2027-01-20', [tema('fis1-t1', 'Cinemática', '2026-12-06')]);
-let a = robotExamenes(plan(exTema), { dias: {} }, HOY);
-assert.equal(a.length, 1);
-assert.equal(a[0].id, 'examen:tema:fis1-t1');
-assert.equal(a[0].robot, 'examenes');
-assert.equal(a[0].nivel, 'atencion');
-assert.deepEqual(a[0].accion, { tipo: 'ir', pantalla: 'estudios' });
-assert.equal(a[0].texto, '"Cinemática" (Física) debía estar listo el 6 de diciembre. Quedan 44 días para el examen: recupéralo esta semana');
-ok('tema con límite ayer y sin bloques hechos: aviso');
-
-a = robotExamenes(plan(exTema), { dias: {}, temasEstudiados: { 'fis1-t1': true } }, HOY);
+let a = robotExamenes(plan(exTema, { '2026-12-01': [bloque('a', 100, { tema: 'fis1-t1' })] }), { dias: {} }, HOY);
 assert.equal(a.length, 0);
-ok('tema marcado en temasEstudiados: sin aviso');
-
-const bloquesTema = { '2026-12-02': [bloque('e1', 60, { tema: 'fis1-t1' })], '2026-12-04': [bloque('e2', 60, { tema: 'fis1-t1' })] };
-a = robotExamenes(plan(exTema, bloquesTema), { dias: { '2026-12-02': { estudio: hecho('e1', 60) }, '2026-12-04': { estudio: hecho('e2', 60) } } }, HOY);
-assert.equal(a.filter(x => x.id.startsWith('examen:tema')).length, 0);
-ok('tema con todos sus bloques pasados hechos: sin aviso');
-
-a = robotExamenes(plan(exTema, bloquesTema), { dias: { '2026-12-02': { estudio: hecho('e1', 60) } } }, HOY);
-assert.equal(a.filter(x => x.id.startsWith('examen:tema')).length, 1);
-ok('tema con un bloque sin hacer: aviso');
-
-a = robotExamenes(plan(exTema), { dias: {} }, HOY).concat(robotExamenes(plan(examen('2027-01-20', [tema('t', 'X', '2026-12-07')])), { dias: {} }, HOY));
-assert.equal(a.length, 1);
-ok('límite hoy no está vencido');
-
-// Ritmo
-const lejano = examen('2027-02-01', []);
-const bl = { '2026-12-01': [bloque('a', 100)], '2026-12-03': [bloque('b', 100)], '2026-12-05': [bloque('c', 100)] };
-a = robotExamenes(plan(lejano, bl), { dias: { '2026-12-01': { estudio: hecho('a', 100) }, '2026-12-03': { estudio: hecho('b', 80) } } }, HOY);
-assert.equal(a.length, 1);
-assert.equal(a[0].id, 'examen:ritmo:fis1:2026-12-07');
-assert.equal(a[0].nivel, 'atencion');
-ok('300 planificados y 180 hechos (60 %): aviso de ritmo');
-
-a = robotExamenes(plan(lejano, bl), { dias: { '2026-12-01': { estudio: hecho('a', 100) }, '2026-12-03': { estudio: hecho('b', 100) }, '2026-12-05': { estudio: hecho('c', 10) } } }, HOY);
-assert.equal(a.length, 0);
-ok('210 hechos (70 %): sin aviso');
-
-a = robotExamenes(plan(lejano, bl), { dias: { '2026-12-01': { estudio: { a: { hecho: false, minutos: 100 } } } } }, HOY);
-assert.equal(a.length, 1);
-ok('bloques no hechos no suman');
-
-a = robotExamenes(plan(lejano, bl), { dias: { '2026-12-01': { estudio: { a: { hecho: true } }, }, '2026-12-03': { estudio: { b: { hecho: true } } }, '2026-12-05': { estudio: { c: { hecho: true } } } } }, HOY);
-assert.equal(a.length, 0);
-ok('hecho sin minutos usa los minutos del bloque');
-
-a = robotExamenes(plan(lejano, {}), { dias: {} }, HOY);
-assert.equal(a.length, 0);
-ok('sin minutos planificados: sin aviso de ritmo');
-
-a = robotExamenes(plan(lejano, { '2026-12-01': [bloque('a', 100, { examen: undefined, asignatura: 'Álgebra' })] }), { dias: {} }, HOY);
-assert.equal(a.length, 0);
-ok('bloques de otra asignatura no cuentan');
-
-a = robotExamenes(plan(lejano, { '2026-12-01': [bloque('a', 100, { examen: undefined })] }), { dias: {} }, HOY);
-assert.equal(a.length, 1);
-ok('bloque sin examen se asigna por asignatura');
+ok('un tema atrasado o una semana sin estudiar no generan avisos');
 
 // Cuenta atrás
 a = robotExamenes(plan(examen('2026-12-21', [])), { dias: {} }, HOY);
@@ -130,7 +75,6 @@ ok('estadoExamenes: ordenado, sin pasados, con días y temas');
   const exV = examen('2027-01-20', [tema('fis1-t2', 'Dinámica', '2026-12-06')]);
   const pV = plan(exV, { '2026-12-02': [bloque('e1', 60, { tema: 'fis1-t2' })] }, { '2026-12-09': [bloque('e1', 60, { tema: 'fis1-t2' })] });
   assert.deepEqual(estadoExamenes(pV, soloPrimero, HOY)[0].temas.map(t => [t.estudiado, t.vencido]), [[false, false]]);
-  assert.equal(robotExamenes(pV, soloPrimero, HOY).filter(x => x.id.startsWith('examen:tema')).length, 0);
   assert.deepEqual(estadoExamenes(pV, { dias: {} }, HOY)[0].temas.map(t => [t.estudiado, t.vencido]), [[false, true]]);
   ok('vencido solo mira los bloques hasta hoy');
 }

@@ -6,7 +6,6 @@ import { crearAlmacen } from '../js/datos.js';
 import { cargarPlan, introducirContraseña } from '../js/carga-plan.js';
 import { sumarDias } from '../js/fechas.js';
 import { estadoExamenes } from '../js/robots/examenes.js';
-import { todosLosAvisos } from '../js/robots/index.js';
 import { generarResumen } from '../js/resumen.js';
 import { cumplimientoSemanas } from '../js/cumplimiento.js';
 
@@ -258,7 +257,6 @@ const registrosIntactos = a => assert.deepEqual(a.leerDia('2026-12-07'), registr
     '2026-12-01': { estudio: { e1: { hecho: true, minutos: 90 } } } }, resueltos: {}, ultimaCopia: '2026-12-15' };
   const t1 = plan => estadoExamenes(plan, datos, '2026-12-15')[0].temas[0];
   assert.deepEqual([t1(r.plan).estudiado, t1(r.plan).vencido], [true, false]);
-  assert.ok(!todosLosAvisos(r.plan, datos, '2026-12-15').some(x => x.id === 'examen:tema:fis1-t1'));
   ok('un tema completado en una semana que el plan nuevo ya no trae sigue estudiado');
 
   // El lunes 14 se resume la semana del 7; el lunes 7 (con el plan nuevo ya publicado), la del 30 nov.

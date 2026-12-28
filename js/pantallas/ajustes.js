@@ -1,9 +1,10 @@
-/* Pantalla «Ajustes»: «Copiar para Claude», copia de seguridad (exportar e importar),
+/* Pantalla «Ajustes»: «Copiar para Claude», clave de Claude para dictar, copia de seguridad (exportar e importar),
    contraseña del plan y una ayuda breve del flujo semanal. */
 import { el, aviso, copiarTexto } from '../ui.js';
 import { lunesDe, sumarDias, nombreDia, fechaLarga } from '../fechas.js';
 import { generarResumen } from '../resumen.js';
 import { esEnlaceValido, descargarCalendario, estadoCalendario, validarCalendario } from '../calendario.js';
+import { MODELOS, limpiarClave, modeloValido, probarClave } from '../claude.js';
 
 // Lo escrito se conserva mientras la app sigue abierta, aunque se repinte.
 let comentarios = '';
@@ -81,7 +82,7 @@ function bloqueClaude(ctx) {
   return el('section', { class: 'bloque' }, titulo,
     el('p', { class: 'suave' }, 'Resumen de la semana del ' + fechaLarga(inicio) +
       (inicio < lunesDe(hoy) ? ' (la que acaba de terminar).' : ' (hasta hoy).')),
-    el('label', { for: 'comentarios', class: 'etiqueta' }, 'Comentarios para el entrenador'),
+    el('label', { for: 'comentarios', class: 'campo-titulo' }, 'Comentarios para el entrenador'),
     campo,
     el('button', { type: 'button', class: 'boton ancho', onclick: copiar }, 'Copiar para Claude'),
     estado,
@@ -148,7 +149,7 @@ function bloqueCopia(ctx) {
   return el('section', { class: 'bloque' },
     el('h2', null, 'Copia de seguridad'),
     el('p', { class: 'suave' }, ultima ? 'Última copia: ' + fechaLarga(ultima) + '.' : 'Aún no has hecho ninguna copia.'),
-    el('p', { class: 'suave' }, 'Tus registros solo están en este móvil. La copia va sin cifrar y no incluye la contraseña del plan.'),
+    el('p', { class: 'suave' }, 'Tus registros solo están en este móvil. La copia va sin cifrar y no incluye la contraseña del plan ni la clave de Claude.'),
     el('button', { type: 'button', class: 'boton ancho', onclick: exportar }, 'Exportar copia de seguridad'),
     entrada,
     el('label', { for: 'importar', class: 'boton secundario ancho' }, 'Importar copia'),
@@ -215,13 +216,69 @@ function bloqueCalendario(ctx) {
   return el('section', { class: 'bloque' },
     el('h2', null, 'Calendario'),
     el('p', { class: 'suave' }, 'Muestra tus eventos de Google Calendar en Hoy y en la Semana. El enlace solo se guarda en este móvil.'),
-    el('label', { for: 'enlace-calendario', class: 'etiqueta' }, 'Enlace del calendario'),
+    el('label', { for: 'enlace-calendario', class: 'campo-titulo' }, 'Enlace del calendario'),
     campo,
     guardar,
     enlaceGuardado ? quitar : null,
     estado,
     error,
     el('p', { class: 'suave' }, 'Cómo conseguir el enlace: sigue «Conectar Google Calendar» en el LEEME.md del proyecto.'));
+}
+
+/* La clave se guarda solo en este dispositivo; nunca se vuelve a enseñar ni sale en la copia. */
+function bloqueClave(ctx) {
+  const { almacen } = ctx;
+  const hay = !!almacen.leerAjuste('claveClaude');
+  const campo = el('input', {
+    type: 'password', id: 'clave-claude', class: 'campo', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', placeholder: 'sk-ant-…'
+  });
+  const estado = el('p', { class: 'suave', role: 'status' }, hay ? 'Clave guardada en este dispositivo.' : 'Aún no hay ninguna clave.');
+  const error = el('p', { class: 'rotulo rotulo-error', role: 'alert', hidden: true });
+  const mostrarError = texto => { error.textContent = texto; error.hidden = !texto; };
+  const modelo = el('select', { id: 'modelo-claude', class: 'campo', onchange: e => {
+    try { almacen.guardarAjuste('modeloClaude', e.target.value); aviso('Modelo guardado'); } catch (x) { mostrarError(x.message); }
+  } }, Object.entries(MODELOS).map(([id, m]) => el('option', { value: id, selected: modeloValido(almacen.leerAjuste('modeloClaude')) === id }, m.nombre + ' (' + m.nota + ')')));
+
+  const probar = el('button', { type: 'submit', class: 'boton ancho' }, 'Guardar y probar');
+  async function guardar(e) {
+    e.preventDefault();
+    mostrarError('');
+    const clave = limpiarClave(campo.value);
+    if (!clave) return mostrarError('Pega la clave entera: empieza por sk-ant-. No se ha cambiado nada.');
+    probar.disabled = true;
+    estado.textContent = 'Comprobando…';
+    const r = await probarClave({ fetch: ctx.fetch, clave, modelo: modelo.value });
+    probar.disabled = false;
+    // Sin conexión no se puede comprobar: se guarda igual y se dice.
+    if (!r.ok && r.motivo !== 'conexion' && r.motivo !== 'espera') {
+      estado.textContent = hay ? 'Sigue guardada la clave anterior.' : 'Aún no hay ninguna clave.';
+      return mostrarError(r.error);
+    }
+    try { almacen.guardarAjuste('claveClaude', clave); } catch (x) { return mostrarError(x.message); }
+    campo.value = '';
+    aviso(r.ok ? 'Clave guardada: ya puedes dictar' : 'Clave guardada sin comprobar');
+    ctx.refrescar();
+  }
+
+  return el('section', { class: 'bloque' },
+    el('h2', null, 'Clave de Claude para dictar'),
+    el('p', { class: 'suave' }, 'Claude ordena lo que dictas. Es un servicio de pago aparte de claude.ai. La clave solo se guarda en este dispositivo: ponla también en el otro si dictas desde los dos.'),
+    estado,
+    el('form', { class: 'pila', onsubmit: guardar },
+      el('label', { for: 'clave-claude', class: 'campo-titulo' }, hay ? 'Cambiar la clave' : 'Tu clave'),
+      campo,
+      probar),
+    error,
+    el('label', { for: 'modelo-claude', class: 'campo-titulo' }, 'Modelo'),
+    modelo,
+    hay ? el('button', { type: 'button', class: 'boton secundario ancho', onclick: () => { almacen.guardarAjuste('claveClaude', null); aviso('Clave quitada'); ctx.refrescar(); } }, 'Quitar la clave') : null,
+    el('details', { class: 'desplegable' }, el('summary', null, 'Cómo conseguir la clave'),
+      el('ol', { class: 'pasos' },
+        el('li', null, 'Entra en ', el('a', { href: 'https://platform.claude.com/keys/api-keys', target: '_blank', rel: 'noopener noreferrer' }, 'platform.claude.com'), ' y crea una cuenta si no la tienes.'),
+        el('li', null, 'En Billing, añade saldo y pon un límite de gasto bajo.'),
+        el('li', null, 'En API keys, pulsa «Create key» y elige un solo espacio de trabajo (workspace).'),
+        el('li', null, 'Cópiala y pégala aquí. No se la mandes a nadie.'))),
+    el('p', { class: 'suave' }, 'Al dictar se envían a Claude el texto, tus tareas y tus entrenos de esos días. Claude Opus 5.6 guarda lo enviado 30 días.'));
 }
 
 export function pintar(contenedor, ctx) {
@@ -235,6 +292,7 @@ export function pintar(contenedor, ctx) {
   contenedor.replaceChildren(
     el('h1', { class: 'titulo' }, 'Ajustes'),
     claude,
+    bloqueClave(ctx),
     bloqueCopia(ctx),
     bloqueCalendario(ctx),
     el('section', { class: 'bloque' },

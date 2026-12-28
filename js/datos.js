@@ -6,11 +6,12 @@ const PREFIJO_AJUSTE = 'diario:ajuste:';
 const CLAVE_INDICE = 'diario:ajustes-indice';
 const FORMATO = 'app-diario-copia';
 const VERSION = 1;
-// Ajustes privados de este móvil (clave que descifra el plan, enlace y copia del calendario): nunca salen en la copia ni se importan.
-const AJUSTES_PRIVADOS = ['clavePlan', 'calendarioEnlace', 'calendarioCopia', 'temporizador'];
+// Ajustes privados de este móvil (clave que descifra el plan, enlace y copia del calendario, clave de
+// Claude y dictado sin organizar): nunca salen en la copia ni se importan.
+const AJUSTES_PRIVADOS = ['clavePlan', 'calendarioEnlace', 'calendarioCopia', 'temporizador', 'claveClaude', 'dictadoPendiente'];
 
 const datosVacios = () => ({
-  dias: {}, temasEstudiados: {}, ajustesEntreno: {}, resueltos: {}, compraTachada: {}, ejerciciosPropios: {}, ultimaCopia: null,
+  dias: {}, temasEstudiados: {}, ajustesEntreno: {}, resueltos: {}, compraTachada: {}, ejerciciosPropios: {}, tareas: {}, ultimaCopia: null,
 });
 const registroVacio = () => ({ comidas: {}, series: {}, estudio: {}, habitos: {} });
 const esObjeto = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -28,7 +29,7 @@ export function leerNumero(texto) {
 function validarDatos(d) {
   if (!esObjeto(d)) return { error: 'La copia no trae datos válidos.' };
   const limpio = datosVacios();
-  for (const campo of ['dias', 'temasEstudiados', 'ajustesEntreno', 'resueltos', 'compraTachada', 'ejerciciosPropios']) {
+  for (const campo of ['dias', 'temasEstudiados', 'ajustesEntreno', 'resueltos', 'compraTachada', 'ejerciciosPropios', 'tareas']) {
     if (d[campo] === undefined) continue;
     if (!esObjeto(d[campo])) return { error: `La copia tiene «${campo}» dañado.` };
     limpio[campo] = d[campo];

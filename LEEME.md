@@ -7,8 +7,9 @@ URL de la app: https://gomezgarcia027-collab.github.io/app-diario/
 ## Qué hace
 - **Tu objetivo**, lo primero de Hoy: cuánto peso falta, las semanas que quedan, las sesiones de la semana y qué tocaría entrenar.
 - **Físico** propone una sesión y deja montar otra con la lista de ejercicios por grupos. Se registra lo que se hace, no lo previsto.
-- **Hoy** es una agenda hora por hora, con un color por área: comidas en naranja, entreno en rojo, estudio en azul y hábitos en verde. Una línea roja marca la hora actual.
-- Arriba ves el avance del día en un anillo y tu racha («🔥 N días»). La tarjeta **Ahora / siguiente** te dice qué toca ya y qué viene después.
+- **Dictar**: cuentas de viva voz qué vas a hacer o qué has hecho y Claude lo ordena: monta el entreno, crea tareas y las marca. Lo que dejas abierto sale cada día en **Pendiente** hasta que lo marcas.
+- **Hoy** va por secciones, sin horario: tu entreno, comidas, pendiente, calendario y registro rápido. Cada área tiene su color: comidas en naranja, entreno en rojo, estudio en azul y hábitos en verde.
+- Arriba ves el avance del día en un anillo (comidas, entreno y hábitos) y tu racha («🔥 N días»).
 - El **temporizador de estudio** cuenta el rato de cada bloque, aunque cierres la app.
 - **Semana** muestra un día por fila, con barras pequeñas por área y las etiquetas del calendario.
 - El **modo gimnasio** te guía ejercicio a ejercicio, con botones grandes y el descanso entre series.
@@ -20,7 +21,9 @@ URL de la app: https://gomezgarcia027-collab.github.io/app-diario/
 Pestañas: **Hoy**, **Semana**, **Compra**, **Físico** y **Más** (Estudios, Progreso y Ajustes).
 
 ### Hoy
-- Para dar algo por hecho, toca el círculo de su fila. Si tocas la fila, se abren sus detalles.
+- Para dar algo por hecho, toca el círculo de su fila. Si tocas la fila de una comida o una tarea, se abren sus detalles.
+- Tocar el círculo de un ejercicio apunta las series que falten tal como estaban previstas; tocarlo otra vez las quita. Las que escribiste una a una se quedan.
+- **Escribir una tarea** la añade sin dictar y sin conexión.
 - La nota del entrenador se pliega a dos líneas. Los avisos de los robots van agrupados en una sola fila; cada uno se puede dar por «Hecho» o dejar para «Mañana» (reaparece a las 7:00).
 - Apuntar rápido, sin salir de Hoy:
   - **Peso**: botones − y +, y **Guardar**.
@@ -28,8 +31,15 @@ Pestañas: **Hoy**, **Semana**, **Compra**, **Físico** y **Más** (Estudios, Pr
   - La **energía** (las caritas) y la **nota del día**.
 - Cuando está todo hecho aparece «¡Día completo!».
 
+### Dictar
+1. Pulsa **Dictar** en Hoy o en Físico, toca el cuadro y usa el micrófono del teclado (o escribe).
+2. Pulsa **Organizar**. La app comprueba lo que propone Claude, lo aplica y te lo enseña con **Deshacer**.
+3. Si algo no está claro, pregunta. Antes de borrar una tarea o cambiar un entreno con series apuntadas, pide confirmación.
+
+Hace falta conexión y una **clave de la API de Claude**, de pago y aparte de claude.ai. Se pone en **Más → Ajustes → Clave de Claude para dictar**, donde están los pasos. La clave se queda en ese dispositivo: no va en la copia de seguridad ni en el resumen. Se envían el texto dictado, la fecha, la lista de ejercicios, los entrenos de esos días y las tareas; no se envían el peso corporal, las comidas, las notas ni el calendario. Si falla, el texto se conserva para reintentarlo. Las tareas no se sincronizan entre dispositivos y la app solo recuerda cuando la abres.
+
 ### Temporizador de estudio
-En un bloque de estudio, pulsa **Empezar**. Puedes pausarlo, y **Terminar ya** lo cierra antes de tiempo. Si cierras o recargas la app, sigue contando; al acabar el tiempo marca el bloque como hecho.
+En un bloque de estudio del plan (en **Semana**, al abrir el día de hoy), pulsa **Empezar**. Puedes pausarlo, y **Terminar ya** lo cierra antes de tiempo. Si cierras o recargas la app, sigue contando; al acabar el tiempo marca el bloque como hecho.
 
 ### Semana
 Cada día es una fila con barras pequeñas por área (comida, entreno, estudio, hábitos). Las etiquetas del calendario son ámbar para exámenes, entregas y plazos, y grises para festivos y eventos de todo el día. Al tocar un día se abre su agenda ahí mismo, para apuntar en él.
@@ -57,7 +67,7 @@ Para ver tus eventos en Hoy y Semana, conecta Google Calendar con el enlace de A
 
 ## Los 4 robots (solo informan y proponen, nunca riñen)
 - **Entrenador de progresión**: propone subir el peso (+2,5 kg en compuestos, +1 kg en aislamiento) y, tras 2 sesiones seguidas falladas, bajar alrededor de un 10 %. Las sesiones sin series apuntadas no cuentan como fallo.
-- **Vigilante de exámenes**: avisa de temas atrasados, del ritmo de estudio y de la cuenta atrás.
+- **Vigilante de exámenes**: avisa de la cuenta atrás. Qué estudiar lo decides tú con tus tareas.
 - **Vigilante de peso y hábitos**: avisa si el peso cambia a más del 1 % semanal (media de 7 días), si se estanca, o si un hábito o comida lleva 3 días o más sin cumplirse.
 - **Compra**: suma los ingredientes de la semana en la lista, por secciones.
 
@@ -103,7 +113,7 @@ Notas:
 
 ## Copia de seguridad
 - **Más → Ajustes → Exportar**: guarda un archivo JSON con todos tus registros. Hazlo cada 2 semanas (la app avisa a los 14 días).
-- La copia **no está cifrada y no incluye la contraseña** del plan. Guárdala en un sitio privado.
+- La copia **no está cifrada y no incluye la contraseña** del plan ni la clave de Claude. Guárdala en un sitio privado.
 - **Importar** restaura una copia; si el archivo está dañado o es de otra versión, lo rechaza con un mensaje y no toca nada.
 
 ## Conectar Google Calendar
@@ -127,8 +137,9 @@ La app y el último plan descargado se abren sin conexión. Entonces Hoy muestra
 - `index.html`, `estilos.css`, `manifest.webmanifest`: la página, el aspecto y los datos de instalación.
 - `sw.js`: service worker (caché y modo sin conexión). Aquí está `VERSION`.
 - `js/app.js`: arranque, rutas por `#pantalla` y barra inferior.
-- `js/pantallas/`: una pantalla por archivo (hoy, semana, compra, fisico, entreno, estudios, progreso, ajustes, contraseña, temporizador).
+- `js/pantallas/`: una pantalla por archivo (hoy, dictar, semana, compra, fisico, entreno, estudios, progreso, ajustes, contraseña, temporizador).
 - `js/ejercicios.js`, `js/sesion.js`, `js/objetivo.js`: lista de ejercicios, sesión elegida y objetivo semanal.
+- `js/dictado.js`, `js/claude.js`, `js/tareas.js`: qué se le pide a Claude y cómo se aplica su respuesta, la llamada a la API y las tareas. `js/pantallas/tarjetas-hoy.js` pinta el entreno y lo pendiente en Hoy.
 - `js/robots/`: los robots y `index.js`, que junta sus avisos.
 - `js/carga-plan.js`: red → copia guardada → plan de ejemplo.
 - `js/cifrado.js`: cifrado y descifrado del plan.
@@ -136,7 +147,7 @@ La app y el último plan descargado se abren sin conexión. Entonces Hoy muestra
 - `js/datos.js`: almacén de registros y copia de seguridad.
 - `js/fechas.js`, `js/formato.js`: fechas locales y números con coma decimal.
 - `js/cumplimiento.js`, `js/evolucion.js`, `js/sesiones.js`, `js/gimnasio.js`: cálculos de cumplimiento, series de las gráficas, historial por ejercicio y lógica del modo gimnasio.
-- `js/agenda.js`: arma la agenda del día (horas, áreas, ahora/siguiente, qué eventos cubren una fecha).
+- `js/agenda.js`: arma la agenda del día (horas, áreas, qué eventos cubren una fecha), el anillo y la racha.
 - `js/temporizador.js`: los cálculos del temporizador de estudio, con la hora guardada; la pantalla está en `js/pantallas/temporizador.js`.
 - `js/calendario.js`: validación y consulta de la copia del calendario de Google.
 - `js/resumen.js`: el texto de «Copiar para Claude».

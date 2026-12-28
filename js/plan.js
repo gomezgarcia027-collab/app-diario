@@ -223,8 +223,10 @@ export function ajusteAceptado(plan, peso, hoy) {
 }
 
 /* El peso aceptado de un aviso solo vale mientras siga el plan con el que se aceptó:
-   en cuanto el entrenador publica otro, manda el peso del plan nuevo. */
+   en cuanto el entrenador publica otro, manda el peso del plan nuevo.
+   Si el peso lo dijo el usuario (pesoPropio), manda siempre el suyo. */
 export function pesoObjetivoEfectivo(plan, ejercicioPlan, ajustesEntreno) {
+  if (ejercicioPlan.pesoPropio) return ejercicioPlan.peso;
   const ajuste = ajustesEntreno && ajustesEntreno[ejercicioPlan.ejercicio];
   if (ajuste && ajuste.plan === plan.actualizado) return ajuste.peso;
   return ejercicioPlan.peso;

@@ -8,6 +8,7 @@ import { estadoExamenes } from './robots/examenes.js';
 import { cumplimientoFechas, minutosHechos } from './cumplimiento.js';
 import { entrenoReal } from './sesion.js';
 import { progresoSemana } from './objetivo.js';
+import { AREAS_TAREA, listaTareas } from './tareas.js';
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio',
   'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -51,7 +52,7 @@ function seccionCumplimiento(plan, datos, fechas) {
   const { comidas, entreno, estudio, habitos } = cumplimientoFechas(plan, datos, fechas);
   return `Comidas ${comidas.hecho}/${comidas.plan}${pct(comidas.hecho, comidas.plan)} · ` +
     `Entreno ${entreno.hecho}/${entreno.plan} sesiones · ` +
-    `Estudio ${duracion(estudio.hecho)} de ${duracion(estudio.plan)}${pct(estudio.hecho, estudio.plan)} · ` +
+    (estudio.plan ? `Estudio ${duracion(estudio.hecho)} de ${duracion(estudio.plan)}${pct(estudio.hecho, estudio.plan)} · ` : '') +
     `Hábitos ${habitos.hecho}/${habitos.plan}${pct(habitos.hecho, habitos.plan)}`;
 }
 
@@ -128,6 +129,20 @@ function seccionEstudio(plan, datos, fechas, hoy) {
   });
 }
 
+/* Las tareas que puso el usuario: las que marcó esa semana y las que siguen abiertas. */
+function seccionTareas(datos, fechas) {
+  const corta = f => `${diaDelMes(f)} ${MESES_CORTOS[Number(f.slice(5, 7)) - 1]}`;
+  const ultimo = fechas.at(-1);
+  const lineas = [];
+  for (const t of listaTareas(datos)) {
+    if (t.hecha ? t.hecha < fechas[0] : t.creada > ultimo) continue;
+    const hecha = t.hecha && t.hecha <= ultimo;
+    lineas.push(`${hecha ? '✓' : '·'} ${t.nombre} [${AREAS_TAREA[t.area]}] — ` + (hecha ? `hecha ${dia3(t.hecha)}`
+      : ['pendiente', t.creada ? `desde el ${corta(t.creada)}` : null].filter(Boolean).join(' ')) + (t.limite ? ` · plazo ${corta(t.limite)}` : ''));
+  }
+  return lineas.length ? lineas : ['(ninguna)'];
+}
+
 function seccionHabitos(plan, datos, fechas) {
   const habitos = plan.habitos || [];
   if (!habitos.length) return ['(sin hábitos)'];
@@ -172,6 +187,7 @@ export function generarResumen(plan, datos, inicioSemana, hoy, comentarios) {
     ...bloque('Comidas saltadas o cambiadas', seccionComidas(plan, datos, fechas)),
     ...bloque('Entreno', seccionEntreno(plan, datos, fechas)),
     ...bloque('Estudio', seccionEstudio(plan, datos, fechas, hoy)),
+    ...bloque('Tareas', seccionTareas(datos, fechas)),
     ...bloque('Hábitos', seccionHabitos(plan, datos, fechas)),
     ...bloque('Energía y notas', seccionEnergia(datos, fechas)),
     ...bloque('Avisos de los robots', seccionAvisos(plan, datos, hoy)),

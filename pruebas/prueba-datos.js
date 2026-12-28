@@ -27,7 +27,7 @@ assert.equal(leerNumero(null), null);
 ok('leerNumero: coma y punto decimales, espacios, y null si no es número');
 
 // Forma vacía
-const vacio = { dias: {}, temasEstudiados: {}, ajustesEntreno: {}, resueltos: {}, compraTachada: {}, ejerciciosPropios: {}, ultimaCopia: null };
+const vacio = { dias: {}, temasEstudiados: {}, ajustesEntreno: {}, resueltos: {}, compraTachada: {}, ejerciciosPropios: {}, tareas: {}, ultimaCopia: null };
 {
   const s = falso();
   const a = crearAlmacen(s);
@@ -97,6 +97,8 @@ const vacio = { dias: {}, temasEstudiados: {}, ajustesEntreno: {}, resueltos: {}
   a.guardarAjuste('sal', 'SAL1');
   a.guardarAjuste('planCache', { version: 1 });
   a.guardarAjuste('clavePlan', 'SECRETA');
+  a.guardarAjuste('claveClaude', 'sk-ant-SECRETA2');
+  a.guardarAjuste('dictadoPendiente', 'TEXTO SIN ORGANIZAR');
   a.guardarAjuste('calendarioEnlace', 'https://ENLACE_SECRETO');
   a.guardarAjuste('calendarioCopia', { eventos: ['COPIA_SECRETA'] });
   a.guardarAjuste('temporizador', { fecha: 'TEMP_LOCAL', bloque: 'e1', minutos: 30 });
@@ -112,7 +114,8 @@ const vacio = { dias: {}, temasEstudiados: {}, ajustesEntreno: {}, resueltos: {}
   assert.ok(!texto.includes('SECRETA'));
   assert.equal(c.ajustes.clavePlan, undefined);
   assert.equal(c.ajustes.sal, 'SAL1');
-  ok('exportar NO incluye clavePlan');
+  assert.ok(!texto.includes('SECRETA') && !texto.includes('SIN ORGANIZAR'));
+  ok('exportar NO incluye clavePlan, la clave de Claude ni el dictado a medias');
 
   assert.ok(!texto.includes('ENLACE_SECRETO') && !texto.includes('COPIA_SECRETA'));
   assert.equal(c.ajustes.calendarioEnlace, undefined);
@@ -227,6 +230,7 @@ const vacio = { dias: {}, temasEstudiados: {}, ajustesEntreno: {}, resueltos: {}
 {
   const a = crearAlmacen(falso()), b = crearAlmacen(falso());
   a.actualizar(d => {
+    d.tareas.t1 = { nombre: 'Actividad 2', area: 'master', creada: '2026-12-26', dia: null, limite: null, hecha: null };
     d.ejerciciosPropios['propio-x'] = { nombre: 'X', grupo: 'core' };
     d.dias['2026-12-26'] = { sesion: { empezada: true, ejercicios: [{ ejercicio: 'propio-x', series: 3, reps: 8 }] }, cardio: [{ tipo: 'rodaje', minutos: 30 }], enfermo: true };
   });
@@ -234,13 +238,15 @@ const vacio = { dias: {}, temasEstudiados: {}, ajustesEntreno: {}, resueltos: {}
   assert.deepEqual(b.importar(texto), { ok: true });
   assert.deepEqual(b.instantanea().dias['2026-12-26'].cardio, [{ tipo: 'rodaje', minutos: 30 }]);
   assert.equal(b.instantanea().ejerciciosPropios['propio-x'].nombre, 'X');
+  assert.equal(b.instantanea().tareas.t1.nombre, 'Actividad 2');
   const vieja = JSON.parse(texto);
+  delete vieja.datos.tareas;
   delete vieja.datos.ejerciciosPropios;
   assert.deepEqual(b.importar(JSON.stringify(vieja)), { ok: true });
-  assert.deepEqual(b.instantanea().ejerciciosPropios, {});
+  assert.deepEqual([b.instantanea().ejerciciosPropios, b.instantanea().tareas], [{}, {}]);
   vieja.datos.ejerciciosPropios = [];
   assert.equal(b.importar(JSON.stringify(vieja)).ok, false);
-  ok('sesión, actividades y ejercicios propios van en la copia; una copia antigua sin ellos también vale');
+  ok('sesión, actividades, tareas y ejercicios propios van en la copia; una copia antigua sin ellos también vale');
 }
 
 console.log(`${n} comprobaciones correctas`);

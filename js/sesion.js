@@ -138,3 +138,25 @@ export function tipoCardio(nombre) {
   return /tirada/.test(t) ? 'tirada' : /series|intervalos/.test(t) ? 'series'
     : /^tenis/.test(t) ? 'tenis' : /^p[aá]del/.test(t) ? 'padel' : 'rodaje';
 }
+
+/* Da por hecho un ejercicio de un toque: apunta las series que falten tal como estaban previstas.
+   Llevan tic: true para distinguirlas de las apuntadas una a una. Muta datos. */
+export function marcarEjercicio(datos, fecha, e, peso = e.peso) {
+  datos.dias ??= {};
+  const r = datos.dias[fecha] ??= { comidas: {}, series: {}, estudio: {}, habitos: {} };
+  r.series ??= {};
+  const s = r.series[e.ejercicio] ??= { hechas: [] };
+  s.objetivo ??= { series: e.series, reps: e.reps, ...(peso > 0 ? { peso } : {}) };
+  s.hechas ??= [];
+  while (s.hechas.length < e.series) s.hechas.push({ kg: peso > 0 ? peso : 0, reps: e.reps, tic: true });
+}
+
+/* Quita solo las series apuntadas de un toque; las escritas a mano se quedan. true si quitó alguna. */
+export function desmarcarEjercicio(datos, fecha, clave) {
+  const series = datos.dias?.[fecha]?.series;
+  const hechas = series?.[clave]?.hechas;
+  if (!hechas?.some(h => h.tic)) return false;
+  series[clave].hechas = hechas.filter(h => !h.tic);
+  if (!series[clave].hechas.length) delete series[clave];
+  return true;
+}

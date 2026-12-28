@@ -11,6 +11,7 @@ import { planConCatalogo } from './ejercicios.js';
 import * as hoy from './pantallas/hoy.js';
 import * as semana from './pantallas/semana.js';
 import * as compra from './pantallas/compra.js';
+import * as dictar from './pantallas/dictar.js';
 import * as fisico from './pantallas/fisico.js';
 import * as entreno from './pantallas/entreno.js';
 import * as estudios from './pantallas/estudios.js';
@@ -19,9 +20,9 @@ import * as ajustes from './pantallas/ajustes.js';
 import * as contraseña from './pantallas/contraseña.js';
 import * as temporizador from './pantallas/temporizador.js';
 
-const PANTALLAS = { hoy, semana, compra, fisico, entreno, estudios, progreso, ajustes, contraseña, temporizador };
+const PANTALLAS = { hoy, dictar, semana, compra, fisico, entreno, estudios, progreso, ajustes, contraseña, temporizador };
 // Las que no tienen pestaña propia se encienden en «Más».
-const SECCION = { estudios: 'mas', progreso: 'mas', ajustes: 'mas', contraseña: 'mas', temporizador: 'hoy', entreno: 'fisico' };
+const SECCION = { estudios: 'mas', progreso: 'mas', ajustes: 'mas', contraseña: 'mas', temporizador: 'hoy', dictar: 'hoy', entreno: 'fisico' };
 
 const contenedor = document.getElementById('pantalla');
 const barra = document.getElementById('barra');
@@ -56,7 +57,9 @@ function contexto() {
   return {
     plan: planConCatalogo(carga.plan, almacen.instantanea()), origen: carga.origen, error: carga.error || null, pideContraseña: !!carga.pideContraseña,
     almacen, fetch: fetchApp, calendario: almacen.leerAjuste('calendarioCopia'), hoy: reloj.hoy, ahora: reloj.ahora,
-    parametros: rutaCompleta().parametros, ir, refrescar: pintar, recargarPlan
+    parametros: rutaCompleta().parametros, ir, refrescar: pintar,
+    // Para lo que termina en segundo plano: no quita de delante un campo en el que se está escribiendo.
+    refrescarSiLibre: () => { if (!escribiendo()) pintar(); }, recargarPlan
   };
 }
 

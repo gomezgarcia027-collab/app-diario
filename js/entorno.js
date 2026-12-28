@@ -34,7 +34,7 @@ const CINCO_MINUTOS = 5 * 60 * 1000;
 
 /* Al volver a la app se repinta si cambió el día, venció un «Mañana» o se completó un temporizador
    entretanto; y en «Hoy», además, si pasaron 5 minutos desde el último pintado, para que
-   «Ahora / siguiente» y la línea de la hora no se queden viejos (iOS reanuda la app sin recargarla).
+   la fecha y lo pendiente no se queden viejos (iOS reanuda la app sin recargarla).
    Opciones: ruta (la pantalla pintada), msDesdePintado, vencido (se completó un temporizador)
    y escribiendo (hay un campo con el foco: entonces nunca). */
 export function hayQueRepintar(antes, despues, resueltos, { ruta = null, msDesdePintado = 0, vencido = false, escribiendo = false } = {}) {

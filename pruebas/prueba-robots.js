@@ -11,8 +11,8 @@ const AHORA = HOY + 'T09:00';
 const planVacio = { objetivos: { pesoObjetivo: 76 }, habitos: [], examenes: [], semanas: [] };
 const planExamen = {
   ...planVacio,
-  examenes: [{ id: 'fis1', asignatura: 'Física', fecha: '2027-01-20',
-    temas: [{ id: 'fis1-t1', nombre: 'Cinemática', limite: '2026-12-06' }] }]
+  examenes: [{ id: 'fis1', asignatura: 'Física', fecha: '2026-12-15',
+    temas: [] }]
 };
 const reciente = { dias: {}, ultimaCopia: HOY, resueltos: {} };
 const sinCopia = { dias: {}, ultimaCopia: null, resueltos: {} };
@@ -37,13 +37,15 @@ ok('ultimaCopia null: aviso de copia');
 let datos = { ...sinCopia, resueltos: {} };
 resolverAviso(datos, 'copia:2026-12-07', 'hecho', HOY);
 a = todosLosAvisos(planExamen, datos, HOY);
-assert.deepEqual(ids(a), ['examen:tema:fis1-t1', 'copia:2026-12-07']);
+assert.deepEqual(ids(a), ['examen:pronto:fis1', 'copia:2026-12-07']);
 ok('todosLosAvisos incluye los resueltos');
 
 // Ordenación y filtro
 datos = { ...sinCopia, resueltos: {} };
-a = ejecutarRobots(planExamen, datos, HOY, AHORA);
-assert.deepEqual(a.map(x => x.nivel), ['atencion', 'info']);
+const conPeso = { ...datos, dias: {} };
+for (let i = 1; i <= 14; i++) conPeso.dias[sumarDias(HOY, -i)] = { peso: i <= 7 ? 82 : 80 };
+a = ejecutarRobots(planExamen, conPeso, HOY, AHORA);
+assert.deepEqual(a.map(x => x.nivel), ['atencion', 'info', 'info']);
 ok('orden: atencion primero y después info');
 
 // Resuelto "hecho"
@@ -52,7 +54,7 @@ assert.deepEqual(datos.resueltos['copia:2026-12-07'], { estado: 'hecho' });
 for (const ahora of [AHORA, '2027-03-01T10:00']) {
   assert.ok(!ids(ejecutarRobots(planExamen, datos, HOY, ahora)).includes('copia:2026-12-07'));
 }
-assert.ok(ids(ejecutarRobots(planExamen, datos, HOY, AHORA)).includes('examen:tema:fis1-t1'));
+assert.ok(ids(ejecutarRobots(planExamen, datos, HOY, AHORA)).includes('examen:pronto:fis1'));
 ok('un aviso resuelto con "hecho" no reaparece');
 
 // Resuelto "mañana"
@@ -81,8 +83,8 @@ ok('se unen los robots de exámenes, peso-hábitos y copia (orden estable)');
   const original = console.error;
   console.error = (...x) => errores.push(x);
   try {
-    assert.deepEqual(ids(todosLosAvisos(roto, d, HOY)), ['examen:tema:fis1-t1', 'copia:2026-12-07']);
-    assert.deepEqual(ids(ejecutarRobots(roto, d, HOY, AHORA)), ['examen:tema:fis1-t1', 'copia:2026-12-07']);
+    assert.deepEqual(ids(todosLosAvisos(roto, d, HOY)), ['examen:pronto:fis1', 'copia:2026-12-07']);
+    assert.deepEqual(ids(ejecutarRobots(roto, d, HOY, AHORA)), ['examen:pronto:fis1', 'copia:2026-12-07']);
   } finally {
     console.error = original;
   }

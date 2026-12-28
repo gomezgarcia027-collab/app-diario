@@ -11,6 +11,7 @@ import {
 } from '../sesion.js';
 import { progresoSemana, propuesta, sesionesPlan, diasEnfermo } from '../objetivo.js';
 import { fechaEnCurso } from './entreno.js';
+import { botonDictar } from './tarjetas-hoy.js';
 
 // Se conserva al repintar mientras la app sigue abierta.
 const estado = {
@@ -360,6 +361,7 @@ export function pintar(contenedor, ctx) {
 
   contenedor.replaceChildren(...[
     el('h1', { class: 'titulo', 'data-pantalla': 'fisico' }, 'Físico'),
+    botonDictar(),
     tarjetaHoy(),
     tarjetaSemana(),
     el('h2', { class: 'agenda-seccion' }, 'Elige qué entrenar'),

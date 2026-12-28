@@ -128,6 +128,17 @@ const finDeAnio = generarResumen(plan, { dias: {} }, '2026-12-28', '2027-01-03',
 assert.equal(finDeAnio.split('\n')[0], 'RESUMEN APP DIARIO · semana del 28 de diciembre al 3 de enero');
 ok('cabecera de semana a caballo entre dos meses');
 
+{
+  const t = (nombre, extra) => ({ nombre, area: 'master', creada: '2026-12-01', dia: null, limite: null, hecha: null, ...extra });
+  const conTareas = { dias: {}, tareas: {
+    t1: t('Actividad 2', { limite: '2027-01-10' }), t2: t('Leer', { area: 'estudio', hecha: '2026-12-09' }),
+    t3: t('Vieja', { hecha: '2026-12-03' }), t4: t('Posterior', { creada: '2026-12-20' })
+  } };
+  assert.ok(generarResumen(plan, conTareas, '2026-12-07', '2026-12-13', '').includes(
+    '== Tareas ==\n· Actividad 2 [Máster] — pendiente desde el 1 dic · plazo 10 ene\n✓ Leer [Estudio] — hecha mié\n== '));
+  ok('tareas: las hechas esa semana y las que siguen abiertas');
+}
+
 const vacio = generarResumen(plan, { dias: {} }, '2026-12-07', '2026-12-07', '');
 assert.ok(vacio.includes('== Comidas saltadas o cambiadas ==\n(ninguna)'));
 assert.ok(vacio.includes('media 7 días: — (semana anterior: —)'));

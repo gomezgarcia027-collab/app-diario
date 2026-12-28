@@ -1,9 +1,9 @@
-/* Agenda del día: plan y calendario en una sola línea de tiempo, «ahora / siguiente», elementos
-   del día, racha y avisos compactos. Funciones puras: sin DOM. Las horas son "HH:MM". */
+/* Agenda del día: plan y calendario en una sola línea de tiempo, elementos del día,
+   racha y avisos compactos. Funciones puras: sin DOM. Las horas son "HH:MM". */
 import { sumarDias, nombreDia } from './fechas.js';
 import { diaDelPlan } from './plan.js';
 import { comidasHechas, hayEntrenoHecho, cumpleHabito } from './cumplimiento.js';
-import { entrenoReal } from './sesion.js';
+import { entrenoReal, ejerciciosDe } from './sesion.js';
 
 export const DURACION_COMIDA = 30;
 export const DURACION_GIMNASIO = 75;
@@ -111,38 +111,21 @@ export function construirAgenda(plan, datos, fecha, eventos = []) {
   };
 }
 
-/* Ahora: lo pendiente que cubre esa hora (inicio <= ahora < fin). Gana el plan sobre el calendario
-   y, entre iguales, el que empezó más tarde. Siguiente: lo pendiente que empieza después de ahora
-   o, si no queda nada con hora, lo primero pendiente sin hora. */
-export function ahoraYSiguiente(agenda, ahoraHHMM) {
-  const pendientes = agenda.items.filter(i => !i.hecho);
-  const cubren = pendientes.filter(i => i.inicio <= ahoraHHMM && ahoraHHMM < i.fin);
-  let ahora = null;
-  for (const i of cubren) {
-    const mejor = !ahora ||
-      (i.area === 'calendario') < (ahora.area === 'calendario') ||
-      ((i.area === 'calendario') === (ahora.area === 'calendario') && i.inicio >= ahora.inicio);
-    if (mejor) ahora = i;
-  }
-  const siguiente = pendientes.find(i => i.inicio > ahoraHHMM) || agenda.sinHora.find(i => !i.hecho) || null;
-  return { ahora, siguiente };
-}
-
 /* { hechos, total } con las reglas de «hecho» de cumplimiento.js. Cuenta elementos, no minutos:
-   cada comida, cada bloque de estudio, el entreno (si hay) y cada hábito. Sin plan: 0 de 0. */
+   cada comida, el entreno (si lo hay en el plan, lo puso el usuario o se hizo) y cada hábito. El estudio
+   no cuenta: lo decide el usuario con sus tareas, que siguen abiertas hasta que las marca. Sin plan: 0 de 0. */
 export function elementosDia(plan, datos, fecha) {
   const dia = plan ? diaDelPlan(plan, fecha)?.dia : null;
   if (!dia) return { hechos: 0, total: 0 };
   const reg = registro(datos, fecha);
   const comidas = dia.comidas || [];
-  const estudio = dia.estudio || [];
   const habitos = plan.habitos || [];
+  const hayEntreno = !!dia.entreno || hayEntrenoHecho(reg) || ejerciciosDe(reg).length > 0;
   return {
     hechos: comidasHechas(reg, comidas) +
-      estudio.filter(b => reg.estudio?.[b.id]?.hecho === true).length +
       (hayEntrenoHecho(reg) ? 1 : 0) +
       habitos.filter(h => cumpleHabito(h, reg.habitos?.[h.id])).length,
-    total: comidas.length + estudio.length + (dia.entreno || hayEntrenoHecho(reg) ? 1 : 0) + habitos.length
+    total: comidas.length + (hayEntreno ? 1 : 0) + habitos.length
   };
 }
 

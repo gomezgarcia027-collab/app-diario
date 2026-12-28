@@ -1,6 +1,7 @@
-/* Pantalla «Tu día»: cabecera con anillo y racha, «ahora / siguiente», nota del entrenador, rótulos,
-   avisos compactos y la agenda de hoy con el registro rápido.
-   pintarDia pinta la agenda de cualquier fecha (también la usa «Semana») y solo escribe en esa fecha.
+/* Pantalla «Tu día»: cabecera con anillo y racha, el objetivo, el entreno que puso el usuario, comidas,
+   sus tareas pendientes, los eventos del calendario y el registro rápido. Sin horario: qué hacer lo dice
+   el usuario («Dictar»), no el plan.
+   pintarDia pinta un día: Hoy, por secciones; cualquier otra fecha (desde «Semana»), como agenda.
    Cada toque se guarda al momento. Los campos de texto guardan al salir de ellos sin repintar,
    para no quitar de debajo del dedo el botón que se toca justo después. */
 import { el, aviso } from '../ui.js';
@@ -9,11 +10,12 @@ import { diaDelPlan, pesoObjetivoEfectivo, ajusteAceptado } from '../plan.js';
 import { leerNumero } from '../datos.js';
 import { ejecutarRobots, resolverAviso } from '../robots/index.js';
 import { numero, cantidad, textoObjetivo, textoCardio, resumenSesion } from '../formato.js';
-import { construirAgenda, ahoraYSiguiente, elementosDia, rachaDias, compactarAvisos } from '../agenda.js';
+import { construirAgenda, elementosDia, rachaDias, compactarAvisos } from '../agenda.js';
 import { cumpleHabito } from '../cumplimiento.js';
 import { eventosDelDia } from '../calendario.js';
 import { restanteMs } from '../temporizador.js';
 import { cardioDe } from '../sesion.js';
+import { botonDictar, tarjetaEntreno, tarjetaPendiente } from './tarjetas-hoy.js';
 import { progresoSemana, propuesta, rachaSemanas, resumenPeso } from '../objetivo.js';
 import { contadoresSemana, fraseSemana, textoPropuesta } from './fisico.js';
 
@@ -27,7 +29,7 @@ const SUMAS_LITROS = [0.25, 0.5];
 const PASO_PESO = 0.1;
 const EJEMPLO_PESO = 78.4; // el del campo vacío y la base de −/+ si aún no hay ningún peso
 const DURACION_CELEBRACION = 2500;
-const AREAS_ANILLO = ['comida', 'estudio', 'entreno', 'habitos'];
+const AREAS_ANILLO = ['comida', 'entreno', 'habitos'];
 const SVG = 'http://www.w3.org/2000/svg';
 
 // Lo desplegado y lo escrito sin guardar se recuerda mientras la app sigue abierta, aunque se repinte.
@@ -140,8 +142,9 @@ function cabecera(ctx, datos, agenda, cuenta) {
 
 /* ---------- Tu objetivo ---------- */
 
-/* Lo primero de Hoy: el camino hasta el peso objetivo, las sesiones de la semana y qué tocaría hoy. */
-function tarjetaObjetivo(ctx, datos) {
+/* Lo primero de Hoy: el camino hasta el peso objetivo, las sesiones de la semana y, si aún no hay
+   entreno puesto, cuál tocaría. */
+function tarjetaObjetivo(ctx, datos, conEntreno) {
   const { plan, hoy } = ctx;
   if (!plan) return null;
   const peso = resumenPeso(plan, datos, hoy);
@@ -178,82 +181,27 @@ function tarjetaObjetivo(ctx, datos) {
     semana.sinMeta ? null : contadoresSemana(semana),
     semana.sinMeta ? null : el('p', { class: 'objetivo-dato' }, fraseSemana(semana)),
     racha > 0 ? el('p', { class: 'objetivo-dato' }, el('strong', null, racha + (racha === 1 ? ' semana cumplida' : ' semanas seguidas cumplidas'))) : null,
-    el('div', { class: 'objetivo-hoy' },
+    conEntreno ? null : el('div', { class: 'objetivo-hoy' },
       el('p', null, el('span', { class: 'objetivo-etiqueta' }, 'Hoy'), el('strong', null, textoPropuesta(toca))),
       el('button', { type: 'button', class: 'boton ' + (porEntrenar ? 'boton-area area-entreno' : 'secundario'), onclick: () => ctx.ir('fisico') },
         porEntrenar ? 'Entrenar' : 'Ver Físico')));
 }
 
-/* ---------- Ahora / siguiente ---------- */
+/* ---------- Temporizador en marcha ---------- */
 
-const horario = i => (i.inicio ? i.inicio + '–' + i.fin : '');
-
-function datoBreve(item) {
-  if (item.area === 'comida') return [MOMENTO[item.ref.momento], item.ref.kcal ? item.ref.kcal + ' kcal' : null].filter(Boolean).join(' · ');
-  if (item.area === 'estudio') return [(item.ref.minutos || 0) + ' min', TIPO_ESTUDIO[item.ref.tipo]].filter(Boolean).join(' · ');
-  if (item.area === 'calendario') return item.ref.calendario || '';
-  return item.detalle;
-}
-
-function tarjetaAhora(ctx, agenda, cuenta) {
-  const { hoy } = ctx;
-  const parte = (clase, ...hijos) => el('p', { class: clase }, ...hijos);
-
-  // Un temporizador en marcha hoy manda: se enseña lo que le queda (calculado al pintar).
+/* Solo si hay uno de hoy: enseña lo que le queda (calculado al pintar). */
+function tarjetaTemporizador(ctx, agenda) {
   const t = ctx.almacen.leerAjuste('temporizador');
-  if (t && t.fecha === hoy) {
-    const bloque = [...agenda.items, ...agenda.sinHora].find(i => i.area === 'estudio' && i.ref.id === t.bloque);
-    const restante = restanteMs(t, Date.now());
-    const pausado = t.pausaDesdeMs !== null && t.pausaDesdeMs !== undefined;
-    return el('section', { class: 'ahora area-estudio', 'aria-label': 'Ahora' },
-      parte('ahora-cuando', pausado ? 'Temporizador en pausa' : 'Estudiando ahora'),
-      parte('ahora-titulo', bloque?.titulo || 'Estudio'),
-      parte('ahora-dato', restante > 0 ? 'Quedan ' + Math.ceil(restante / 60000) + ' min' : 'Terminado'),
-      el('div', { class: 'ahora-acciones' },
-        el('button', { type: 'button', class: 'boton boton-area', onclick: () => ctx.ir('estudio/' + t.fecha + '/' + encodeURIComponent(t.bloque)) }, 'Volver al temporizador')));
-  }
-
-  const hora = ctx.ahora.slice(11, 16);
-  const { ahora, siguiente } = ahoraYSiguiente(agenda, hora);
-  const principal = ahora || siguiente;
-  if (!principal) {
-    const todo = cuenta.total > 0 && cuenta.hechos === cuenta.total;
-    return el('section', { class: 'ahora ahora-vacia', 'aria-label': 'Ahora' },
-      parte('ahora-titulo', todo ? 'Todo hecho por hoy' : 'Nada más previsto'));
-  }
-
-  // Después: lo que sigue al principal (si «ahora» es algo, es el siguiente; si no, el de detrás).
-  let despues = siguiente;
-  if (!ahora) {
-    const pendientes = [...agenda.items.filter(i => !i.hecho && i.inicio > hora), ...agenda.sinHora.filter(i => !i.hecho)];
-    despues = pendientes[pendientes.indexOf(siguiente) + 1] || null;
-  }
-
-  const enCurso = principal === ahora;
-  const calendario = principal.area === 'calendario';
-  const cuando = enCurso ? 'Ahora' : principal.inicio ? 'Siguiente · ' + horario(principal) : 'Siguiente';
-  const titulo = calendario && enCurso ? principal.titulo + ' hasta las ' + principal.fin : principal.titulo;
-  const acciones = [];
-  if (principal.area === 'estudio') {
-    const b = principal.ref;
-    acciones.push(
-      el('button', { type: 'button', class: 'boton boton-area', 'aria-label': 'Empezar: ' + principal.titulo,
-        onclick: () => ctx.ir('estudio/' + hoy + '/' + encodeURIComponent(b.id)) }, 'Empezar'),
-      el('button', { type: 'button', class: 'boton secundario', 'aria-label': 'Hecho: ' + principal.titulo,
-        onclick: () => alternarBloque(ctx, hoy, b) }, 'Hecho'));
-  } else if (principal.area === 'entreno') {
-    acciones.push(el('button', { type: 'button', class: 'boton boton-area', onclick: () => ctx.ir('entreno') }, 'Empezar entreno'));
-  } else if (principal.area === 'comida') {
-    acciones.push(el('button', { type: 'button', class: 'boton boton-area', 'aria-label': 'Hecha: ' + principal.titulo,
-      onclick: () => alternarComida(ctx, hoy, principal.ref) }, 'Hecha'));
-  }
-  const dato = datoBreve(principal);
-  return el('section', { class: 'ahora area-' + principal.area, 'aria-label': enCurso ? 'Ahora' : 'Siguiente' },
-    parte('ahora-cuando', enCurso && principal.inicio && !calendario ? cuando + ' · ' + horario(principal) : cuando),
-    parte('ahora-titulo', titulo),
-    dato ? parte('ahora-dato', dato) : null,
-    acciones.length ? el('div', { class: 'ahora-acciones' }, acciones) : null,
-    despues ? parte('ahora-despues', 'Después: ' + [despues.inicio, despues.titulo].filter(Boolean).join(' ')) : null);
+  if (!t || t.fecha !== ctx.hoy) return null;
+  const bloque = [...agenda.items, ...agenda.sinHora].find(i => i.area === 'estudio' && i.ref.id === t.bloque);
+  const restante = restanteMs(t, Date.now());
+  const pausado = t.pausaDesdeMs !== null && t.pausaDesdeMs !== undefined;
+  return el('section', { class: 'ahora area-estudio', 'aria-label': 'Temporizador' },
+    el('p', { class: 'ahora-cuando' }, pausado ? 'Temporizador en pausa' : 'Estudiando ahora'),
+    el('p', { class: 'ahora-titulo' }, bloque?.titulo || 'Estudio'),
+    el('p', { class: 'ahora-dato' }, restante > 0 ? 'Quedan ' + Math.ceil(restante / 60000) + ' min' : 'Terminado'),
+    el('div', { class: 'ahora-acciones' },
+      el('button', { type: 'button', class: 'boton boton-area', onclick: () => ctx.ir('estudio/' + t.fecha + '/' + encodeURIComponent(t.bloque)) }, 'Volver al temporizador')));
 }
 
 /* ---------- Nota del entrenador ---------- */
@@ -313,19 +261,13 @@ function celebrar(ctx, cuenta) {
   setTimeout(() => capa.remove(), DURACION_CELEBRACION);
 }
 
-/* En Hoy, el entreno aún sin hacer va en «Tu objetivo», donde se elige: en la agenda solo sale el hecho. */
-function sinEntrenoPrevisto(agenda) {
-  const vale = i => i.area !== 'entreno' || i.hecho;
-  return { ...agenda, items: agenda.items.filter(vale), sinHora: agenda.sinHora.filter(vale) };
-}
-
 /* ---------- Pantalla ---------- */
 
 export function pintar(contenedor, ctx) {
   const { plan, almacen, hoy, ahora } = ctx;
   const datos = almacen.instantanea();
   const delPlan = plan ? diaDelPlan(plan, hoy) : null;
-  const agenda = sinEntrenoPrevisto(construirAgenda(plan, datos, hoy, eventosDelDia(ctx.calendario, hoy)));
+  const agenda = construirAgenda(plan, datos, hoy, eventosDelDia(ctx.calendario, hoy));
   const cuenta = elementosDia(plan, datos, hoy);
 
   // Resolver el aviso agrupado de entregas resuelve cada cuenta atrás que agrupa.
@@ -400,11 +342,13 @@ export function pintar(contenedor, ctx) {
   /* ---------- Montaje ---------- */
 
   const nota = notaEntrenador(ctx);
+  const entreno = tarjetaEntreno(ctx, datos);
   const zona = el('div', { class: 'dia' });
   contenedor.replaceChildren(...[
     cabecera(ctx, datos, agenda, cuenta),
-    tarjetaObjetivo(ctx, datos),
-    tarjetaAhora(ctx, agenda, cuenta),
+    tarjetaObjetivo(ctx, datos, !!entreno),
+    tarjetaTemporizador(ctx, agenda),
+    entreno,
     nota,
     rotulos.length || ctx.pideContraseña ? el('div', { class: 'rotulos' },
       rotulos.map(t => el('p', { class: 'rotulo' }, t)),
@@ -414,17 +358,19 @@ export function pintar(contenedor, ctx) {
     DIAS_RESUMEN.includes(nombreDia(hoy)) ? el('a', { class: 'tarjeta-claude', href: '#ajustes' },
       el('strong', null, 'Copiar para Claude'),
       el('span', null, 'Prepara el resumen de la semana para pegarlo en el chat y recibir el plan siguiente.')) : null,
-    zona
+    zona,
+    botonDictar(true)
   ].filter(Boolean));
-  pintarDia(zona, ctx, hoy, { sinPrevisto: true });
+  pintarDia(zona, ctx, hoy, { pendiente: tarjetaPendiente(ctx, datos) });
   nota?.medir();
   celebrar(ctx, cuenta);
 }
 
-/* Un día (hoy o cualquier otro) como agenda: etiquetas de todo el día, una línea de tiempo por horas
-   con un círculo para marcar de un toque, «Sin hora» al final y, hasta hoy, el registro rápido
-   (peso, hábitos, energía y nota del día). Todo lo que se toca se guarda en esa fecha. */
-export function pintarDia(contenedor, ctx, fecha, { sinPrevisto = false } = {}) {
+/* Un día como agenda: etiquetas de todo el día, una línea de tiempo por horas con un círculo para marcar
+   de un toque, «Sin hora» al final y, hasta hoy, el registro rápido (peso, hábitos, energía y nota del
+   día). Con pendiente (la tarjeta de tareas de Hoy) va por secciones y sin horario: comidas, pendiente y
+   calendario. Todo lo que se toca se guarda en esa fecha. */
+export function pintarDia(contenedor, ctx, fecha, { pendiente = null } = {}) {
   const { plan, almacen } = ctx;
   const esHoy = fecha === ctx.hoy;
   const futuro = fecha > ctx.hoy;
@@ -432,8 +378,7 @@ export function pintarDia(contenedor, ctx, fecha, { sinPrevisto = false } = {}) 
   const reg = { comidas: {}, series: {}, estudio: {}, habitos: {}, ...(datos.dias[fecha] || {}) };
   const delPlan = plan ? diaDelPlan(plan, fecha) : null;
   const dia = delPlan ? delPlan.dia : null;
-  const completa = construirAgenda(plan, datos, fecha, eventosDelDia(ctx.calendario, fecha));
-  const agenda = sinPrevisto ? sinEntrenoPrevisto(completa) : completa;
+  const agenda = construirAgenda(plan, datos, fecha, eventosDelDia(ctx.calendario, fecha));
 
   /* Guarda en el registro de esa fecha. Con repintar: false solo escribe (campos de texto). */
   function guardar(cambio, { repintar = true } = {}) {
@@ -584,7 +529,7 @@ export function pintarDia(contenedor, ctx, fecha, { sinPrevisto = false } = {}) 
     if (item.area === 'comida') {
       const c = item.ref;
       const estado = reg.comidas[c.id]?.estado;
-      return [item.inicio ? MOMENTO[c.momento] : null, c.kcal ? c.kcal + ' kcal' : null,
+      return [item.inicio && !pendiente ? MOMENTO[c.momento] : null, c.kcal ? c.kcal + ' kcal' : null,
         estado === 'saltada' ? 'Saltada' : estado === 'cambiada' ? 'Cambiada' : null].filter(Boolean).join(' · ');
     }
     if (item.area === 'estudio') {
@@ -603,8 +548,9 @@ export function pintarDia(contenedor, ctx, fecha, { sinPrevisto = false } = {}) 
 
   function fila(item) {
     const calendario = item.area === 'calendario';
+    const conHora = item.inicio && (calendario || !pendiente);
     const textos = [
-      el('span', { class: 'agenda-hora' }, item.inicio ? item.inicio + '–' + item.fin : cuandoSinHora(item)),
+      el('span', { class: 'agenda-hora' }, conHora ? item.inicio + '–' + item.fin : cuandoSinHora(item)),
       el('span', { class: 'agenda-titulo' }, item.titulo),
       dato(item) ? el('span', { class: 'agenda-dato' }, dato(item)) : null
     ];
@@ -654,7 +600,7 @@ export function pintarDia(contenedor, ctx, fecha, { sinPrevisto = false } = {}) 
       el('span', { class: 'agenda-punto', 'aria-hidden': 'true', style: color ? 'background-color: ' + color : null }),
       e.titulo);
   });
-  if (!esHoy && dia && !dia.entreno && !completa.items.concat(completa.sinHora).some(i => i.area === 'entreno')) {
+  if (!esHoy && dia && !dia.entreno && !agenda.items.concat(agenda.sinHora).some(i => i.area === 'entreno')) {
     etiquetas.push(el('li', { class: 'etiqueta-dia' }, 'Día de descanso'));
   }
 
@@ -821,6 +767,13 @@ export function pintarDia(contenedor, ctx, fecha, { sinPrevisto = false } = {}) 
         filaNota()));
   }
 
+  function seccion(id, titulo, items) {
+    return items.length ? el('section', { class: 'agenda-sin-hora', 'aria-labelledby': id },
+      el('h2', { class: 'agenda-seccion', id }, titulo),
+      el('ol', { class: 'agenda' }, items.map(fila))) : null;
+  }
+  const deArea = area => [...agenda.items, ...agenda.sinHora].filter(i => i.area === area);
+
   contenedor.replaceChildren(...[
     !dia ? el('div', { class: 'vacio' },
       el('p', null, !plan ? 'Todavía no hay ningún plan cargado.' : esHoy ? 'Hoy no hay nada planificado.' : 'Este día no tiene nada planificado.'),
@@ -828,10 +781,14 @@ export function pintarDia(contenedor, ctx, fecha, { sinPrevisto = false } = {}) 
         ? 'Cuando llegue el plan nuevo lo verás aquí. Mientras tanto puedes apuntar el peso, los hábitos y cómo te encuentras.'
         : 'Puedes apuntar igualmente el peso, los hábitos y cómo te encontraste.')) : null,
     etiquetas.length ? el('ul', { class: 'etiquetas-dia', 'aria-label': 'Todo el día' }, etiquetas) : null,
-    agenda.items.length ? lineaAgenda() : null,
-    agenda.sinHora.length ? el('section', { class: 'agenda-sin-hora', 'aria-labelledby': 'titulo-sin-hora' },
-      el('h2', { class: 'agenda-seccion', id: 'titulo-sin-hora' }, 'Sin hora'),
-      el('ol', { class: 'agenda' }, agenda.sinHora.map(fila))) : null,
+    ...(pendiente ? [
+      seccion('titulo-comidas', 'Comidas', deArea('comida')),
+      pendiente,
+      seccion('titulo-calendario', 'Calendario', deArea('calendario'))
+    ] : [
+      agenda.items.length ? lineaAgenda() : null,
+      seccion('titulo-sin-hora', 'Sin hora', agenda.sinHora)
+    ]),
     futuro ? null : registroRapido()
   ].filter(Boolean));
 }

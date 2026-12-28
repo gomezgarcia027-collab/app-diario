@@ -1,7 +1,7 @@
 /* Pruebas de la lógica de la agenda. Uso: node pruebas/prueba-agenda.js */
 import assert from 'node:assert/strict';
 import {
-  construirAgenda, ahoraYSiguiente, elementosDia, rachaDias, compactarAvisos, cubreFecha,
+  construirAgenda, elementosDia, rachaDias, compactarAvisos, cubreFecha,
   DURACION_COMIDA, DURACION_GIMNASIO
 } from '../js/agenda.js';
 
@@ -125,69 +125,6 @@ assert.equal(construirAgenda(planH, { dias: {} }, HOY).items.find(i => i.clave =
 assert.equal(construirAgenda(planCon({ comidas: [], estudio: [], entreno: gym({ hora: '12:00' }) }), { dias: { [HOY]: { entrenoHecho: true } } }, HOY).items[0].hecho, true);
 ok('hecho: comida solo «hecha», bloque con hecho true, entreno según hayEntrenoHecho');
 
-// Ahora y siguiente
-const planA = planCon({
-  comidas: [comida('c1', 'comida', '16:00')],
-  estudio: [bloque('e1', '09:30', 55)],
-  entreno: gym({ hora: '12:30' })
-});
-const evA = [evento('clase', '2026-12-09T16:00', '2026-12-09T21:00')];
-let a = construirAgenda(planA, { dias: {} }, HOY, evA);
-let r = ahoraYSiguiente(a, '10:00');
-assert.equal(r.ahora.clave, 'estudio:e1');
-assert.equal(r.siguiente.clave, 'entreno');
-r = ahoraYSiguiente(a, '16:15');
-assert.equal(r.ahora.clave, 'comida:c1');
-assert.equal(r.siguiente, null);
-r = ahoraYSiguiente(a, '11:00');
-assert.equal(r.ahora, null);
-assert.equal(r.siguiente.clave, 'entreno');
-r = ahoraYSiguiente(a, '07:00');
-assert.equal(r.ahora, null);
-assert.equal(r.siguiente.clave, 'estudio:e1');
-r = ahoraYSiguiente(a, '10:25'); // el fin es exclusivo
-assert.equal(r.ahora, null);
-ok('ahora y siguiente: estudio, hueco y antes de empezar');
-
-const datosC = { dias: { [HOY]: { comidas: { c1: { estado: 'hecha' } } } } };
-a = construirAgenda(planA, datosC, HOY, evA);
-r = ahoraYSiguiente(a, '16:15');
-assert.equal(r.ahora.clave, 'cal:clase');
-ok('hecha la comida, ahora es la clase');
-
-// El fin de la comida (16:00 + 30 min) es exclusivo: a las 16:30 ya manda la clase.
-a = construirAgenda(planA, { dias: {} }, HOY, evA);
-assert.equal(ahoraYSiguiente(a, '16:30').ahora.clave, 'cal:clase');
-assert.equal(ahoraYSiguiente(a, '16:29').ahora.clave, 'comida:c1');
-ok('fin exclusivo: a las 16:30 la comida ya no cubre y ahora es la clase');
-
-const datosT = { dias: { [HOY]: {
-  comidas: { c1: { estado: 'hecha' } }, estudio: { e1: { hecho: true } }, entrenoHecho: true
-} } };
-a = construirAgenda(planA, datosT, HOY, [evento('clase', '2026-12-09T16:00', '2026-12-09T21:00')]);
-r = ahoraYSiguiente(a, '23:00');
-assert.deepEqual(r, { ahora: null, siguiente: null });
-r = ahoraYSiguiente(a, '09:45');
-assert.equal(r.ahora, null); // el estudio ya está hecho
-assert.equal(r.siguiente.clave, 'cal:clase');
-ok('a las 23:00 todo terminado: ambos null; lo hecho nunca es ahora');
-
-// Entre varios del mismo tipo gana el que empezó más tarde
-a = construirAgenda(pl, { dias: {} }, HOY, [
-  evento('largo', '2026-12-09T09:00', '2026-12-09T18:00'), evento('corto', '2026-12-09T10:00', '2026-12-09T11:00')
-]);
-assert.equal(ahoraYSiguiente(a, '10:30').ahora.clave, 'cal:corto');
-ok('entre varios del mismo tipo gana el que empezó más tarde');
-
-// Sin horas: siguiente es el primer pendiente sin hora
-a = construirAgenda(planCon({ comidas: [comida('c1', 'desayuno'), comida('c2', 'comida')], estudio: [], entreno: null }),
-  { dias: { [HOY]: { comidas: { c1: { estado: 'hecha' } } } } }, HOY);
-r = ahoraYSiguiente(a, '10:00');
-assert.equal(r.ahora, null);
-assert.equal(r.siguiente.clave, 'comida:c2');
-assert.deepEqual(ahoraYSiguiente({ items: [], sinHora: [], todoElDia: [] }, '10:00'), { ahora: null, siguiente: null });
-ok('agenda vacía con elementos sin hora: siguiente es el primer pendiente sin hora');
-
 // elementosDia
 const planE = planCon({
   comidas: [comida('c1', 'desayuno'), comida('c2', 'comida'), comida('c3', 'cena')],
@@ -196,18 +133,20 @@ const planE = planCon({
 }, { habitos: [
   { id: 'agua', tipo: 'cantidad', meta: 8 }, { id: 'leer', tipo: 'check' }, { id: 'a', tipo: 'check' }, { id: 'b', tipo: 'check' }
 ] });
-assert.deepEqual(elementosDia(planE, { dias: {} }, HOY), { hechos: 0, total: 10 });
+assert.deepEqual(elementosDia(planE, { dias: {} }, HOY), { hechos: 0, total: 8 });
 const datosE = { dias: { [HOY]: {
   comidas: { c1: { estado: 'hecha' }, c2: { estado: 'hecha' }, c3: { estado: 'saltada' } },
   estudio: { e1: { hecho: true } },
   habitos: { agua: 5, leer: true }
 } } };
-assert.deepEqual(elementosDia(planE, datosE, HOY), { hechos: 4, total: 10 });
+assert.deepEqual(elementosDia(planE, datosE, HOY), { hechos: 3, total: 8 }, 'el estudio no cuenta');
+const descanso = planCon({ comidas: [comida('c1', 'comida')], estudio: [], entreno: null });
+assert.deepEqual(elementosDia(descanso, { dias: { [HOY]: { sesion: { empezada: true, ejercicios: [{ ejercicio: 'x', series: 3, reps: 8 }] } } } }, HOY), { hechos: 0, total: 2 }, 'el entreno que puso el usuario cuenta aunque el plan diga descanso');
 assert.deepEqual(elementosDia(planCon({ comidas: [comida('c1', 'comida')], estudio: [], entreno: null }), { dias: {} }, HOY), { hechos: 0, total: 1 });
-assert.deepEqual(elementosDia(planE, { dias: {} }, '2026-12-16'), { hechos: 0, total: 10 }, 'repite la última semana');
+assert.deepEqual(elementosDia(planE, { dias: {} }, '2026-12-16'), { hechos: 0, total: 8 }, 'repite la última semana');
 assert.deepEqual(elementosDia(planE, { dias: {} }, '2026-11-01'), { hechos: 0, total: 0 });
 assert.deepEqual(elementosDia(null, { dias: {} }, HOY), { hechos: 0, total: 0 });
-ok('elementosDia: comidas, bloques, entreno y hábitos; el descanso no cuenta entreno');
+ok('elementosDia: comidas, entreno y hábitos, sin estudio; el descanso no cuenta entreno');
 
 // rachaDias: un plan simple con una comida y 10 hábitos... se usa un hábito por elemento
 const planR = { habitos: [], semanas: [] };

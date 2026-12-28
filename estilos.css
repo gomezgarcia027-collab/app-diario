@@ -229,6 +229,7 @@ button { cursor: pointer; }
   font-size: 1.0625rem;
 }
 textarea.campo { resize: vertical; }
+.campo::placeholder { color: var(--suave); opacity: 1; }
 .campo:focus { border-color: var(--pino); outline: none; box-shadow: 0 0 0 3px var(--pino-tenue); }
 .campo-corto { width: 5.5ch; text-align: center; font-variant-numeric: tabular-nums; padding-inline: 6px; }
 
@@ -275,7 +276,7 @@ textarea.campo { resize: vertical; }
 .anillo-texto span { color: var(--suave); font-size: 0.6875rem; font-weight: 600; }
 .anillo.completo .anillo-texto strong { color: var(--habitos); }
 
-/* Ahora / siguiente: el fondo tenue y la franja del área de lo que toca. */
+/* Tarjeta de lo que toca (Físico y el temporizador en Hoy): fondo tenue y franja del área. */
 .ahora {
   padding: 12px 16px 14px;
   border-radius: var(--radio);
@@ -286,18 +287,11 @@ textarea.campo { resize: vertical; }
   flex-direction: column;
   gap: 2px;
 }
-.ahora-vacia { background: var(--superficie); border-left-color: var(--habitos); }
 .ahora-cuando { color: var(--area, var(--suave)); font-size: 0.8125rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .ahora-titulo { font-size: 1.25rem; line-height: 1.25; font-weight: 700; }
 .ahora-dato { font-size: 0.9375rem; }
 .ahora-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .ahora-acciones .boton { min-height: 44px; flex: 1 1 auto; }
-.ahora-despues {
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px solid color-mix(in srgb, var(--area, var(--linea)) 30%, transparent);
-  font-size: 0.9375rem;
-}
 
 /* Nota del entrenador: dos líneas y «Ver más». */
 .nota-entrenador {
@@ -997,6 +991,47 @@ label.boton { cursor: pointer; }
 .gimnasio .boton-redondo { width: 56px; height: 56px; }
 .gimnasio .boton { min-height: 56px; }
 .gimnasio .enlace { min-height: 56px; }
+
+/* ---------- Dictar y las tarjetas de Hoy ---------- */
+
+.boton-dictar { gap: 8px; min-height: 52px; font-size: 1.0625rem; }
+.boton-dictar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Siempre a mano en Hoy, justo encima de la barra. */
+.boton-dictar.flotante {
+  position: sticky;
+  bottom: calc(var(--alto-barra) + env(safe-area-inset-bottom) + 10px);
+  z-index: 5;
+  align-self: center;
+  min-height: 56px;
+  padding-inline: 28px;
+  border-radius: 999px;
+  box-shadow: 0 6px 20px rgb(8 16 13 / 0.25);
+}
+.dictado-campo { min-height: 11rem; line-height: 1.45; }
+.dictado-cita { padding: 10px 14px; border-radius: 12px; background: var(--fondo); white-space: pre-wrap; overflow-wrap: anywhere; }
+.dictado-pensando::before {
+  content: "";
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin-right: 10px;
+  vertical-align: -3px;
+  border: 3px solid var(--pino-tenue);
+  border-top-color: var(--pino);
+  border-radius: 50%;
+  animation: girar 0.9s linear infinite;
+}
+@keyframes girar { to { transform: rotate(1turn); } }
+.dictado-pregunta { font-size: 1.125rem; font-weight: 650; }
+.rotulo-error { background: var(--ambar-tenue); border-left: 5px solid var(--ambar-borde); }
+.rotulo-error .enlace { display: inline-flex; align-items: center; padding-inline: 0; }
+#titulo-dictar:focus { outline: none; }
+
+.tarjeta-hoy { display: flex; flex-direction: column; gap: 8px; }
+.tarjeta-hoy-dato { padding-left: 4px; }
+.tarjeta-hoy-botones { display: flex; flex-wrap: wrap; gap: 8px; }
+.tarjeta-hoy-botones .boton { flex: 1 1 auto; }
+.tarjeta-hoy .desplegable { padding-inline: 4px; }
 
 /* ---------- Tu objetivo (Hoy) y Físico ---------- */
 
